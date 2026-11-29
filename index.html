@@ -172,6 +172,14 @@ body.dragging .tlist.dover{outline:2.5px dashed var(--acc);outline-offset:4px}
 .fq{min-height:38px;font-size:14px;padding:4px 12px;white-space:nowrap}
 .fbody{padding:0 16px 16px}
 @media(min-width:760px){.fold[data-fold=rt] .fbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px}.fold[data-fold=rt] .fbody>p:nth-of-type(1){grid-area:1/1}.fold[data-fold=rt] .fbody>ul:nth-of-type(1){grid-area:2/1}.fold[data-fold=rt] .fbody>p:nth-of-type(2){grid-area:1/2}.fold[data-fold=rt] .fbody>ul:nth-of-type(2){grid-area:2/2}.fold[data-fold=rt] .fbody>p:nth-of-type(3){grid-column:1/-1}}
+.itag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.5px;color:#7a4b00;background:#ffd76a;border-radius:6px;padding:0 6px;margin-right:6px;vertical-align:1px}
+.tlist li.idea{grid-template-columns:auto minmax(0,1fr) auto;background:color-mix(in srgb,#ffd76a 22%,transparent);border:1.5px dashed #e0a800;padding:4px 6px 4px 10px}
+.tlist li.idea .ic{min-height:36px;padding:2px 10px;font-size:13px;border-color:#e0a800}
+.ideal{display:block;font-size:12.5px;color:var(--mut);margin-top:3px;padding:2px 6px;border-left:3px solid #e0a800;background:color-mix(in srgb,#ffd76a 18%,transparent);border-radius:0 6px 6px 0}
+.tlist li.fromidea{background:color-mix(in srgb,#ffd76a 9%,transparent)}
+.tlist li.idea:has(.convbox){display:block}.convbox{width:100%}.convbox .add1{flex-wrap:wrap}.convbox .add1 input{min-width:180px}
+.clist li.convli{display:block}
+.tklink{display:block;color:var(--acc);font-weight:600}
 .sgroup{font-size:13px;color:var(--mut);margin:14px 0 8px}
 .flash{background:var(--acc2);border-radius:var(--r);padding:12px 16px;margin:0 0 16px}
 .banner{border:1px dashed var(--warn);color:var(--warn);border-radius:var(--r);padding:10px 14px;margin:0 0 16px;font-size:14px}
@@ -489,9 +497,9 @@ const KN=Object.fromEntries(KINDS);
 const CK=[['idea','想法'],['learn','想学'],['skill','小技能']];const CKN=Object.fromEntries(CK);
 const TOMATO_STYLES=[['tomato','熟番茄','你原来番茄钟的样子'],['green','青番茄','清爽的叶子绿'],['berry','蓝莓味','安静的蓝紫色'],['night','夜读','一直是深色，晚上不刺眼']];
 const OTHER_STYLES=[['min','清晨','极简干净，一眼看清今天'],['note','手账','点阵纸、钢笔蓝、手写标题'],['crag','岩壁','攀岩等级：达标 3 天升一级，连断两天降一级']];
-const TABS=[['today','今天'],['focus','番茄钟'],['tl','时间轴'],['job','打工'],['ideas','好奇心'],['review','复盘'],['week','周报'],['setup','设置']];
+const TABS=[['today','今天'],['focus','番茄钟'],['tl','时间轴'],['job','打工'],['ideas','Idea'],['review','复盘'],['week','周报'],['setup','设置']];
 const EST=[0,30,45,60,90,120,150,180,240];
-const DISTR=['好奇心','游戏','视频','手机','发呆','其他'];
+const DISTR=['Idea','游戏','视频','手机','发呆','其他'];
 const TPLN={wd:'工作日',sat:'周六',sun:'周日'};
 const B=(s,e,t,k)=>({s,e,t,k});
 const DEF_TPL={
@@ -878,8 +886,8 @@ function blockEditor(bl,scope){return`<div class="bed">${bl.map((b,i)=>`<div cla
 function jobSum(k){const list=dayJobs(k),left=list.filter(e=>!e.done&&e.base>0),earned=list.filter(e=>e.done).reduce((a,e)=>a+(+e.price||0),0),op=S.job.open.length;return`<div class="jsum"><div class="row between"><b>今天的打工</b><button class="link" data-act="jv" data-v="today">去打工页</button></div><p class="small" style="margin:4px 0 0">${left.length?left.map(e=>`${e.at?e.at+' ':''}${esc(e.name)}`).join('、'):'今天要赚钱的都做完了'}${op?` · 还有 ${op} 件做了一半`:''}</p><p class="mut small" style="margin:2px 0 0">今天已赚 ${money(earned)} · 本月 ${money(earnIn(k.slice(0,7)+'-01',k))} / ${money(S.job.goal)}</p></div>`}
 function vIdeas(){const wk=monday(today()),items=S.curio.items;const mine=items.filter(x=>x.week===wk);
  const list=items.filter(x=>x.week!==wk&&(S.ui.cf==='all'||x.kind===S.ui.cf)&&(S.ui.cdone||!x.done));
- const li=x=>`<li class="${x.done?'done':''}"><label class="ck"><input type="checkbox" data-ch="c-done" data-id="${esc(x.id)}" ${x.done?'checked':''} aria-label="处理完了"><span></span></label><div><b>${esc(x.text)}</b><span class="mut small">${CKN[x.kind]||'想法'} · ${md(dkey(new Date(x.t)))}</span></div>${x.week===wk?`<button class="btn ghost" data-act="c-unweek" data-id="${esc(x.id)}">移出本周</button>`:`<button class="btn ghost" data-act="c-week" data-id="${esc(x.id)}">本周做</button>`}<button class="x ${S.ui.delKey==='c'+x.id?'confirm':''}" data-act="c-del" data-id="${esc(x.id)}" aria-label="删除">${S.ui.delKey==='c'+x.id?'删除?':'×'}</button></li>`;
- return`<section class="card" style="margin-bottom:20px"><h2>好奇心清单</h2><p class="mut small">冒出来的念头先停在这里，周末的探索时间再处理。每周小技能也放这里，点"本周做"。</p><div class="add"><input type="text" id="cnew" placeholder="想查一下神经元是怎么放电的" aria-label="新念头"><select id="ckind" aria-label="类型">${CK.map(([v,n])=>`<option value="${v}" ${S.ui.ckind===v?'selected':''}>${n}</option>`).join('')}</select><button class="btn pri" data-act="c-add">放进清单</button></div><p class="err" id="cerr"></p></section>
+ const li=x=>{const tk=x.task&&taskById(x.task);if(S.ui.conv===x.id)return`<li class="convli">${convBox(x)}</li>`;return`<li class="${x.done?'done':''}"><label class="ck"><input type="checkbox" data-ch="c-done" data-id="${esc(x.id)}" ${x.done?'checked':''} aria-label="处理完了"><span></span></label><div><b>${esc(x.text)}</b><span class="mut small">${CKN[x.kind]||'想法'} · ${md(dkey(new Date(x.t)))}</span>${tk?`<span class="tklink small">→ 任务：${esc(tk.t)}${tk.done?'（做完了）':''}</span>`:x.done?'':`<button class="link small" data-act="conv" data-id="${esc(x.id)}" style="min-height:32px;padding:2px 0;display:block">写成任务</button>`}</div>${x.week===wk?`<button class="btn ghost" data-act="c-unweek" data-id="${esc(x.id)}">移出本周</button>`:`<button class="btn ghost" data-act="c-week" data-id="${esc(x.id)}">本周做</button>`}<button class="x ${S.ui.delKey==='c'+x.id?'confirm':''}" data-act="c-del" data-id="${esc(x.id)}" aria-label="删除">${S.ui.delKey==='c'+x.id?'删除?':'×'}</button></li>`};
+ return`<section class="card" style="margin-bottom:20px"><h2>Idea 清单</h2><p class="mut small">冒出来的念头先停在这里。想做的话点"写成任务"，把它改成一件能动手的事，它就会出现在"今天"页的总任务栏里。没写成任务的 idea 也会在总任务栏里，用黄色标出来。</p><div class="add"><input type="text" id="cnew" placeholder="想查一下神经元是怎么放电的" aria-label="新念头"><select id="ckind" aria-label="类型">${CK.map(([v,n])=>`<option value="${v}" ${S.ui.ckind===v?'selected':''}>${n}</option>`).join('')}</select><button class="btn pri" data-act="c-add">放进清单</button></div><p class="err" id="cerr"></p></section>
  <div class="grid g2"><section class="card"><h2>本周要做</h2>${mine.length?`<ul class="clist">${mine.map(x=>li(x)+`<li style="display:block;border-top:0;padding-top:0"><input type="text" data-in="c-out" data-id="${esc(x.id)}" value="${esc(x.out||'')}" placeholder="周日要交付的成果，比如：学会 3 道菜，拍照" aria-label="交付成果"></li>`).join('')}</ul>`:'<p class="mut">这周还没选。从右边挑一个，点"本周做"。</p>'}</section>
  <section class="card"><div class="row between"><h2>全部</h2><label class="row small mut"><input type="checkbox" data-ch="c-showdone" ${S.ui.cdone?'checked':''}>显示处理完的</label></div><div class="row" style="margin-bottom:8px">${[['all','全部'],...CK].map(([v,n])=>`<button class="chip ${S.ui.cf===v?'on':''}" data-act="c-filter" data-v="${v}">${n}</button>`).join('')}</div>${list.length?`<ul class="clist">${list.map(li).join('')}</ul>`:'<p class="mut">这里是空的。下次想去做别的事时，先写在上面。</p>'}</section></div>`}
 
@@ -1008,8 +1016,9 @@ function vPool(d){const refs=dayRefs(d),items=S.tasks.items.filter(t=>!t.done&&!
  <div class="add1"><input type="text" id="tknew" placeholder="新任务，回车加上" aria-label="新任务"><button class="btn pri" data-act="tk-add">加</button></div>
  <ul class="tlist plist" data-drop="pool">${items.map(t=>`<li data-drop="pool" data-id="${esc(t.id)}" class="${t.idea?'fromidea':''}">${GRIP('pool',null,t.id)}<label class="ck"><input type="checkbox" data-ch="tk-done" data-id="${esc(t.id)}" aria-label="完成"><span></span></label><span class="tkt">${esc(t.t)}${t.idea?ideaLine(t.idea):''}</span><button class="x ${del(t.id)?'warn':''}" data-act="tk-del" data-id="${esc(t.id)}" aria-label="删除">${del(t.id)?'删?':'×'}</button>${tkMenu('pool',null,t.id)}</li>`).join('')}${ideas}${items.length||ideas?'':'<li class="hintli mut small">还没有任务。想到要做的就写在上面，早上再挑几件拖到左边。</li>'}</ul>
  ${done.length?`<details class="pdone" data-fold="pdone" ${S.ui.fold&&S.ui.fold.pdone?'open':''}><summary class="mut small">已完成 ${done.length}</summary><ul class="tlist">${done.slice(0,30).map(t=>`<li class="done"><span class="grip off"></span><label class="ck"><input type="checkbox" data-ch="tk-done" data-id="${esc(t.id)}" checked aria-label="改回没做完"><span></span></label><span class="tkt">${esc(t.t)}</span><span></span></li>`).join('')}</ul></details>`:''}</aside>`}
-function ideaLine(id){return''}
-function poolIdeas(){return''}
+function ideaLine(id){const c=S.curio.items.find(x=>x.id===id);return c?`<span class="ideal"><span class="itag">IDEA</span>${esc(c.text)}</span>`:''}
+function poolIdeas(){return S.curio.items.filter(x=>!x.done&&!(x.task&&taskById(x.task))).map(x=>`<li class="idea">${S.ui.conv===x.id?convBox(x):`<span class="itag">IDEA</span><span class="tkt">${esc(x.text)}</span><button class="chip ic" data-act="conv" data-id="${esc(x.id)}">写成任务</button>`}</li>`).join('')}
+function convBox(x){return`<div class="convbox"><span class="ideal"><span class="itag">IDEA</span>${esc(x.text)}</span><div class="add1"><input type="text" id="convIn" value="${esc(x.text)}" placeholder="改成一件能动手的事，比如：周六上午去店里试穿 3 双" aria-label="写成任务"><button class="btn pri" data-act="conv-ok" data-id="${esc(x.id)}">好</button><button class="btn ghost" data-act="conv-x">取消</button></div></div>`}
 function vNowBar(k){const c=P.cur,t=tgt(k),h=(S.stats.days[k]?.min||0)/60,pct=t?Math.min(100,h/t*100):0;
  const head=c?`<span class="cdot c-${c.kind==='break'?'break':c.cat}"></span><b>${c.kind==='break'?'休息':esc(c.act)}</b><span class="mut small">${hhmm(c.s)} 开始 · ${durTxt(Date.now()-c.s)}</span>`:'<span class="mut">现在没在记录</span>';
  return`<section class="card nowbar"><div class="nowtop"><div class="nowcur">${head}<a class="link" href="#focus">${c?'去番茄钟':'开始记录'}</a><a class="link" href="#tl">时间轴</a></div><div class="nowstat"><span class="small mut">有效学习</span><b class="num">${fmtH(h)}</b><span class="small mut">/ ${t?t+' 小时':'休息日'}</span><span class="minimeter"><i style="width:${pct}%"></i></span><span class="small mut">番茄 <b>${tcount()}</b> 颗</span></div></div>${dayBar(k)}</section>`}
@@ -1145,7 +1154,7 @@ function xPaint(ctx,dry,k,C,cards){const W=1080,PX=48,IN=36,d=S.days[k],now=Date
  if(dzs.length||urges.length){cardStart('分心');dzs.forEach(x=>para(`${hhmm(x.s)}–${hhmm(x.e)}  ${x.act} ${durTxt(x.e-x.s)}${x.label?' · '+x.label:''}`,PX+IN,CW,25,C.ink));urges.forEach(x=>para(`${hhmm(x.t)}  想去${x.what}${x.doing?'（当时在'+x.doing+'）':''}`,PX+IN,CW,24,C.mut));cardEnd()}
  // curiosity
  const ideas=((S.curio&&S.curio.items)||[]).filter(x=>okNum(x.t)&&dkey(new Date(x.t))===k);
- if(ideas.length){cardStart('好奇心');ideas.forEach(x=>para(`【${CKN[x.kind]||'想法'}】${x.text}`,PX+IN,CW,26,C.ink));cardEnd()}
+ if(ideas.length){cardStart('Idea');ideas.forEach(x=>para(`【${CKN[x.kind]||'想法'}】${x.text}`,PX+IN,CW,26,C.ink));cardEnd()}
  // notes
  if((d.notes||[]).length){cardStart('随手记');d.notes.slice().sort((a,b)=>a.t-b.t).forEach(n=>para(`${hhmm(n.t)}  ${n.text}`,PX+IN,CW,25,C.ink));cardEnd()}
  txt(`Belay 每日计划 · 导出于 ${md(today())} ${hhmm(now)}`,W/2,y+22,C.mut,20,400,'center');y+=50;
@@ -1168,7 +1177,7 @@ function vDzCard(){const z=P.dz;if(!z)return'';const now=Date.now(),L=z.len*MIN,
  const svg=`<svg viewBox="0 0 280 200" aria-hidden="true"><path d="M30 64q10-24 32-18q-2-16 16-18" stroke="#7a3b1f" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="70" cy="114" r="54" fill="#ffd9b6" stroke="#eaa27c" stroke-width="3"/><ellipse cx="40" cy="128" rx="11" ry="7" fill="#ff8fb8" opacity=".65"/>${face}${bub}${splat}${boom}</svg>`;
  let right;
  if(cls){const chips=acats().map(([cat,cn])=>{const a=(S.settings.acts||[]).filter(x=>x.c===cat);return a.length?`<div class="agroup"><span class="small">${cn}</span><div class="row">${a.map(x=>`<button class="chip achip" data-act="dz5-fill" data-n="${esc(x.n)}">${esc(x.n)}</button>`).join('')}</div></div>`:''}).join('');
-  right=`<p class="dzlab">刚才分心了 ${durTxt(e)}（${hhmm(z.s)}–${hhmm(z.e)}），做了什么？</p><input type="text" data-in="dz5-note" value="${esc(S.ui.dzNote||'')}" placeholder="具体干了什么 / 想查什么（可选，先写再点下面）" aria-label="具体干了什么" style="margin-top:10px"><label class="dzl"><input type="checkbox" data-ch="dz5-curio" ${S.ui.dzCurio?'checked':''}>把它记进好奇心清单</label><p class="err" id="dz5err"></p><p class="small" style="margin:10px 0 0;font-weight:600">点一下它属于哪件事，就记下了：</p><div class="acts" style="margin-top:4px;max-width:none">${chips}</div><div class="row" style="margin-top:10px"><button class="btn ghost" data-act="dz5-skip">不记了</button></div>`}
+  right=`<p class="dzlab">刚才分心了 ${durTxt(e)}（${hhmm(z.s)}–${hhmm(z.e)}），做了什么？</p><input type="text" data-in="dz5-note" value="${esc(S.ui.dzNote||'')}" placeholder="具体干了什么 / 想查什么（可选，先写再点下面）" aria-label="具体干了什么" style="margin-top:10px"><label class="dzl"><input type="checkbox" data-ch="dz5-curio" ${S.ui.dzCurio?'checked':''}>把它记进Idea 清单</label><p class="err" id="dz5err"></p><p class="small" style="margin:10px 0 0;font-weight:600">点一下它属于哪件事，就记下了：</p><div class="acts" style="margin-top:4px;max-width:none">${chips}</div><div class="row" style="margin-top:10px"><button class="btn ghost" data-act="dz5-skip">不记了</button></div>`}
  else right=`<p class="dzlab">${popped?'泡泡破了！该回来了':`给自己 ${z.len} 分钟 · ${esc(z.what||'分心')}`}</p><div class="dzT" id="dzT">${popped?'+'+fmtUp(e-L):fmt(L-e)}</div><p class="dzsub">${popped?'超出的时间也算进这次分心。':'泡泡吹破就回来。'}${z.doing?`回来接着：${esc(z.doing)}`:''}</p><div class="row"><button class="btn dzbtn" data-act="dz5-back">回来了</button></div>`;
  return`<section class="dzcard" id="dzcard" data-w="0" aria-label="5 分钟分心计时">${svg}<div>${right}</div></section>`}
 function dzTick(now){const z=P.dz;if(!z)return;const L=z.len*MIN,e=(z.e||now)-z.s;
@@ -1328,7 +1337,7 @@ const CH={
  'tk-done':el=>{setTaskDone(el.dataset.id,el.checked);const d=curDay();[...d.three,...d.want].forEach(x=>{if(x.tid===el.dataset.id)x.done=el.checked});saveDay(today());render()},
  'three-est':el=>{const x3=curDay().three[+el.dataset.i];x3.est=+el.value;if(x3.tid){const t=taskById(x3.tid);if(t){t.est=x3.est;saveTasks(700)}}saveDay(today());const o=$id('over');if(o)o.textContent=overMsg(today())},
  tsub:el=>{S.ui.sub=el.value},
- 'c-done':el=>{const x=S.curio.items.find(x=>x.id===el.dataset.id);if(x){x.done=el.checked;save('curio',S.curio);render()}},
+ 'c-done':el=>{const x=S.curio.items.find(x=>x.id===el.dataset.id);if(x){x.done=el.checked;save('curio',S.curio);const t=x.task&&taskById(x.task);if(t&&t.done!==x.done){t.done=x.done;t.doneAt=x.done?Date.now():0;saveTasks()}render()}},
  'c-showdone':el=>{S.ui.cdone=el.checked;render()},
  sunrest:el=>{S.settings.sunRest=el.checked;save('settings',S.settings);render()},
  clip:el=>{if(P.decoded){setClip(+el.value);playPreview('custom')}},
@@ -1344,12 +1353,12 @@ const ACT={
  'go-pomoset':()=>{S.ui.setPg='pomo';if(S.tab==='setup')render();else location.hash='setup'},
  'set-pg':b=>{S.ui.setPg=b.dataset.v||null;render();window.scrollTo(0,0)},
  'distr-open':()=>{S.ui.distrOpen=true;S.ui.ddoing=null;render();setTimeout(()=>$id('ddoing')?.focus(),0)},
- 'dz5-go':()=>{if(P.dz)return;const now=Date.now(),d=curDay(),what=S.ui.distrWhat,doing=String(S.ui.ddoing??defaultDoing()).trim();d.distr.push({t:now,what,doing});saveDay(today());P.dz={s:now,len:5,what,doing,rung:0,e:null};S.ui.distrOpen=false;S.ui.ddoing=null;S.ui.dzNote='';S.ui.dzCurio=what==='好奇心';buildTrack();saveRun(0);render();window.scrollTo({top:0,behavior:'smooth'})},
+ 'dz5-go':()=>{if(P.dz)return;const now=Date.now(),d=curDay(),what=S.ui.distrWhat,doing=String(S.ui.ddoing??defaultDoing()).trim();d.distr.push({t:now,what,doing});saveDay(today());P.dz={s:now,len:5,what,doing,rung:0,e:null};S.ui.distrOpen=false;S.ui.ddoing=null;S.ui.dzNote='';S.ui.dzCurio=what==='Idea';buildTrack();saveRun(0);render();window.scrollTo({top:0,behavior:'smooth'})},
  'dz5-back':()=>{const z=P.dz;if(!z||z.e)return;z.e=Date.now();saveRun(0);buildTrack();render()},
  'dz5-skip':()=>{P.dz=null;S.ui.dzNote='';saveRun(0);render()},
- 'dz5-fill':b=>{const z=P.dz;if(!z||!z.e)return;const n=b.dataset.n,note=(S.ui.dzNote||'').trim();if(S.ui.dzCurio&&!note){const er=$id('dz5err');if(er)er.textContent='写一句想查或想做的东西，才能放进好奇心清单。';return}
+ 'dz5-fill':b=>{const z=P.dz;if(!z||!z.e)return;const n=b.dataset.n,note=(S.ui.dzNote||'').trim();if(S.ui.dzCurio&&!note){const er=$id('dz5err');if(er)er.textContent='写一句想查或想做的东西，才能放进Idea 清单。';return}
   const k=dkey(new Date(z.s));loadDay(k).then(()=>{const r=placeSeg(k,mkSegFrom(n,z.s,Math.max(z.e,z.s+6e4),note,true));if(S.ui.dzCurio&&note){S.curio.items.unshift({id:uid(),text:note,kind:'idea',t:Date.now(),done:false,week:'',out:''});save('curio',S.curio)}
-   P.dz=null;S.ui.dzNote='';saveRun(0);S.ui.flash={msg:`记下了：分心 · ${r.seg.act} ${durTxt(r.seg.e-r.seg.s)}。${placeMsg(r)}${S.ui.dzCurio&&note?'已放进好奇心清单。':''}欢迎回来。`,until:Date.now()+7000};S.ui.dzCurio=false;render()})},
+   P.dz=null;S.ui.dzNote='';saveRun(0);S.ui.flash={msg:`记下了：分心 · ${r.seg.act} ${durTxt(r.seg.e-r.seg.s)}。${placeMsg(r)}${S.ui.dzCurio&&note?'已放进Idea 清单。':''}欢迎回来。`,until:Date.now()+7000};S.ui.dzCurio=false;render()})},
  'distr-close':()=>{S.ui.distrOpen=false;render()},
  'distr-what':b=>{S.ui.distrWhat=b.dataset.w;render()},
  'distr-save':()=>{const d=curDay();d.distr.push({t:Date.now(),what:S.ui.distrWhat,doing:String(S.ui.ddoing??defaultDoing()).trim()});saveDay(today());S.ui.distrOpen=false;S.ui.ddoing=null;S.ui.flash={msg:'记下了。现在定 10 分钟，只做下一个最小的动作。',until:Date.now()+7000};render()},
@@ -1363,7 +1372,7 @@ const ACT={
  'c-add':()=>{const el=$id('cnew');if(!el)return;const v=el.value.trim();if(!v){$id('cerr').textContent='先写下这个念头';el.focus();return}const kind=$id('ckind').value;S.ui.ckind=kind;S.curio.items.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),text:v,kind,t:Date.now(),done:false,week:'',out:''});save('curio',S.curio);render();setTimeout(()=>$id('cnew')?.focus(),0)},
  'c-week':b=>{const x=S.curio.items.find(x=>x.id===b.dataset.id);if(x){x.week=monday(today());save('curio',S.curio);render()}},
  'c-unweek':b=>{const x=S.curio.items.find(x=>x.id===b.dataset.id);if(x){x.week='';save('curio',S.curio);render()}},
- 'c-del':b=>{const key='c'+b.dataset.id;if(S.ui.delKey!==key){S.ui.delKey=key;render();return}S.curio.items=S.curio.items.filter(x=>x.id!==b.dataset.id);S.ui.delKey=null;save('curio',S.curio);render()},
+ 'c-del':b=>{const key='c'+b.dataset.id;if(S.ui.delKey!==key){S.ui.delKey=key;render();return}S.curio.items=S.curio.items.filter(x=>x.id!==b.dataset.id);S.tasks.items.forEach(t=>{if(t.idea===b.dataset.id){delete t.idea;saveTasks()}});S.ui.delKey=null;save('curio',S.curio);render()},
  'c-filter':b=>{S.ui.cf=b.dataset.v;render()},
  };
 const splitList=s=>String(s||'').split(/[\n,，、;；]+/).map(x=>x.trim()).filter(Boolean);
@@ -1526,6 +1535,9 @@ Object.assign(ACT,{
  'tk-to':b=>{const m=S.ui.tkMenu;if(!m)return;const[dst,i]=b.dataset.v.split(':');S.ui.tkMenu=null;moveTask({src:m.src,i:m.i,id:m.id},{dst,i:i===''?undefined:i})},
  'tk-menu-x':()=>{S.ui.tkMenu=null;render()},
  'rt-next':b=>CH.rt({dataset:{k:b.dataset.k},checked:true}),
+ conv:b=>{S.ui.conv=b.dataset.id;render();setTimeout(()=>{const el=$id('convIn');if(el){el.focus();el.select()}},0)},
+ 'conv-x':()=>{S.ui.conv=null;render()},
+ 'conv-ok':b=>{const id=b?b.dataset.id:S.ui.conv,c=S.curio.items.find(x=>x.id===id),el=$id('convIn');if(!c||!el)return;const v=el.value.trim();if(!v){el.focus();return}const t=newTask(v);t.idea=c.id;c.task=t.id;S.ui.conv=null;saveTasks();save('curio',S.curio);flash('写成任务了，在"今天"页的总任务栏里。');render()},
  'cat-add':()=>{const cols=['#ef4444','#14b8a6','#ec4899','#84cc16','#0ea5e9','#f97316','#6366f1','#78716c'],used=CATS().map(x=>x.col),col=cols.find(c=>!used.includes(c))||cols[0];S.settings.cats.push({id:'k'+uid(),n:'新类别',col,as:'study'});saveSet();render()},
  'cat-del':b=>{const id=b.dataset.id,x=catOf(id);if(!x||BASE_CATS.some(c=>c.id===id))return;if(S.ui.delKey!=='c'+id){S.ui.delKey='c'+id;render();return}S.ui.delKey=null;x.del=true;S.settings.acts.forEach(a=>{if(a.c===id)a.c=x.as});saveSet();render()}});
 
@@ -1591,7 +1603,7 @@ Object.assign(CH,{
   try{const p=parseBackup(await f.text());const cur=await allDocs();p.name=f.name;p.curDays=Object.keys(cur).filter(k=>k.startsWith('d-')).length;S.ui.imp=p;S.ui.impBk=!p.curDays}catch(e){S.ui.imp=null;S.ui.impMsg=e&&e.message||'读不了这个文件'}
   render();const bx=$id('impbox')||$id('dataset');if(bx)bx.scrollIntoView({block:'start'})}});
 async function safeLoadWeek(){try{await loadWeek(S.ui.weekOf||monday(today()))}catch(e){S.err=errMsg(e);syncUI()}}
-async function route(){const h=location.hash.slice(1);S.tab=TABS.some(t=>t[0]===h)?h:'today';S.ui.delKey=null;if(S.tab!=='focus'){S.ui.segPre=null;S.ui.dzF=null}S.ui.custT=null;S.ui.pick=null;S.ui.bkMsg='';S.ui.bfOpen=false;S.ui.bfWarn='';S.ui.tlFill=null;S.ui.tlSel=null;S.ui.editDay=S.ui.editDay&&S.tab==='today';
+async function route(){const h=location.hash.slice(1);S.tab=TABS.some(t=>t[0]===h)?h:'today';S.ui.delKey=null;if(S.tab!=='focus'){S.ui.segPre=null;S.ui.dzF=null}S.ui.custT=null;S.ui.pick=null;S.ui.conv=null;S.ui.tkMenu=null;S.ui.bkMsg='';S.ui.bfOpen=false;S.ui.bfWarn='';S.ui.tlFill=null;S.ui.tlSel=null;S.ui.editDay=S.ui.editDay&&S.tab==='today';
  if(S.mode==='cloud'||S.mode==='local'){try{if(S.tab==='review')await loadDay(addDays(today(),1));if(S.tab==='week')await loadWeek(S.ui.weekOf||monday(today()));if(S.tab==='tl')await loadDay(tlDayKey())}catch(e){S.err=errMsg(e)}}
  render();if(S.ui.scrollTo){const el=$id(S.ui.scrollTo);S.ui.scrollTo=null;if(el)el.scrollIntoView({block:'start'})}else window.scrollTo(0,0)}
 const isEditing=()=>{if(DRG)return true;const a=document.activeElement;return!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
@@ -1604,7 +1616,7 @@ document.addEventListener('input',e=>{const el=e.target;if(el.dataset.in&&IN[el.
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$id('expov'))closeExport()});
 document.addEventListener('focusout',e=>{const el=e.target;if(!el.classList||!el.classList.contains('tin'))return;const v=el.value.trim();if(!v){el.removeAttribute('aria-invalid');return}const q=parseHM(v);if(q){el.value=q;el.removeAttribute('aria-invalid')}else el.setAttribute('aria-invalid','true')});
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset.ch&&CH[el.dataset.ch])CH[el.dataset.ch](el);else if(el.dataset.be)BE(el)});
-document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;if(e.target.id==='bfIn'){e.preventDefault();ACT['bf-ok']();return}if(e.target.classList&&e.target.classList.contains('tin')){e.preventDefault();e.target.blur();return}if(e.target.id==='cnew'){e.preventDefault();ACT['c-add']()}else if(e.target.id==='tknew'){e.preventDefault();ACT['tk-add']()}else if(e.target.id==='wantnew'){e.preventDefault();ACT['want-add']()}else if(e.target.id==='tipnew'){e.preventDefault();ACT['tip-add']()}else if(e.target.id==='custMin'){e.preventDefault();const b=document.querySelector('[data-act="cust-ok"]');if(b)ACT['cust-ok'](b)}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;if(e.target.id==='bfIn'){e.preventDefault();ACT['bf-ok']();return}if(e.target.classList&&e.target.classList.contains('tin')){e.preventDefault();e.target.blur();return}if(e.target.id==='cnew'){e.preventDefault();ACT['c-add']()}else if(e.target.id==='tknew'){e.preventDefault();ACT['tk-add']()}else if(e.target.id==='convIn'){e.preventDefault();ACT['conv-ok']()}else if(e.target.id==='wantnew'){e.preventDefault();ACT['want-add']()}else if(e.target.id==='tipnew'){e.preventDefault();ACT['tip-add']()}else if(e.target.id==='custMin'){e.preventDefault();const b=document.querySelector('[data-act="cust-ok"]');if(b)ACT['cust-ok'](b)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(P.cur&&P.audio==='ok'&&!track.paused)resync();if(P.away&&!isEditing()&&S.settings&&(S.mode==='cloud'||S.mode==='local'))render();else ptick(true)}});
 window.addEventListener('pageshow',()=>ptick(true));
 window.addEventListener('hashchange',route);
