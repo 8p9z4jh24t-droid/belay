@@ -1,6 +1,6 @@
 /* Belay 的 service worker：把应用存在 iPad 上，没网也能打开。
    每次发布新版本都要改 VERSION（随便改成新的日期加序号），iPad 才会发现有更新。 */
-const VERSION = '2026-11-30-6';
+const VERSION = '2026-11-30-7';
 const CACHE = 'belay-' + VERSION;
 const FONTS = 'belay-fonts';
 const SHELL = ['./', './index.html', './manifest.json', './icons/icon.svg', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];

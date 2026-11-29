@@ -1563,8 +1563,13 @@ async function buildBackup(){await flushSaves();const all=await allDocs(),docs={
 async function saveFile(blob,name){const f=new File([blob],name,{type:blob.type});
  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return'saved'}}catch(e){if(e&&e.name==='AbortError')return'cancel'}
  try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return'saved'}catch(e){return'fail'}}
-async function doBackup(b){if(S.ui.bkBusy)return'busy';S.ui.bkBusy=true;if(b)b.textContent='正在打包…';let r='fail';
- try{const bk=await buildBackup();r=await saveFile(new Blob([JSON.stringify(bk,null,1)],{type:'application/json'}),'belay-'+today()+'.json');if(r==='saved'){S.meta.lastBackup=Date.now();save('meta',S.meta)}}catch(e){console.error(e)}
+/* 备份快一点：手指一按下按钮就开始打包，松手时文件已经好了，分享菜单马上弹出来。
+   Safari 只在"刚点完"的那一下允许弹分享菜单，所以点击之后不能再先等别的事。 */
+let BKP=null;
+function prepBackup(){const p=buildBackup().then(bk=>new Blob([JSON.stringify(bk)],{type:'application/json'}));const o={p,blob:null,t:0};BKP=o;p.then(x=>{o.blob=x;o.t=Date.now()},()=>{});return p}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('[data-act="bk-save"],[data-act="imp-bk"]');if(b&&!S.ui.bkBusy)prepBackup()},true);
+async function doBackup(b){if(S.ui.bkBusy)return'busy';S.ui.bkBusy=true;let r='fail';
+ try{const ready=BKP&&BKP.blob&&Date.now()-BKP.t<20000?BKP.blob:null;BKP=null;if(!ready&&b)b.textContent='正在打包…';const blob=ready||await prepBackup();if(b)b.textContent='正在打开分享…';r=await saveFile(blob,'belay-'+today()+'.json');if(r==='saved'){S.meta.lastBackup=Date.now();save('meta',S.meta)}}catch(e){console.error(e)}
  S.ui.bkBusy=false;S.ui.bkMsg=r==='cancel'?'取消了，这次没有备份。':r==='fail'?'备份没成功，再试一次。':'备份好了。iPad 上选"存储到文件"，放进 iCloud 云盘或"我的 iPad"，旧的那份可以删掉。';render();return r}
 function bkAgo(){const t=S.meta&&S.meta.lastBackup;if(!t)return{txt:'还没备份过',red:true};const n=Math.round((parseD(today())-parseD(dkey(new Date(t))))/864e5);return{txt:n<=0?'今天备份过了':`距离上次备份已 ${n} 天`,red:n>2}}
 function vBackupCard(){const a=bkAgo();return`<section class="card" style="margin-top:20px"><div class="row between"><div><h2 style="margin-bottom:4px">备份</h2><p class="small ${a.red?'warn':'mut'}" style="margin:0">${a.txt}${a.red?'，今晚存一份吧':''}</p></div><button class="btn pri" data-act="bk-save" ${S.ui.bkBusy?'disabled':''}>备份全部数据</button></div>${S.ui.bkMsg?`<p class="small" style="margin:10px 0 0">${esc(S.ui.bkMsg)}</p>`:''}<p class="mut small" style="margin:8px 0 0">要从备份恢复，去"设置"最下面。</p></section>`}
