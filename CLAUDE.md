@@ -13,6 +13,13 @@
 - 不要破坏已有数据：旧数据缺字段时在 `loadCore` 里补默认值，用 `settings.mig` 标记只跑一次。
 - 每个文档保存时带 `_u`（更新时间），合并导入时用它判断哪份较新。
 - 备份格式：`{app:'belay', format:1, exportedAt, docs:{<id>:{updatedAt, data}}}`。
+- 自动快照存在 IndexedDB `belay-snap`（meta / data 两个表，id 是日期或 `undo`），留 14 天。
+
+## 时区（重要）
+
+- 时间一律存绝对毫秒。**显示钟点、判断属于哪一天，只能用 `hhmm` / `hm` / `LD(t)` / `dayOf(t)` / `today()`；把"某天几点"变成毫秒用 `atDay` / `wallAt`；一天的开始用 `dayStart(k)`。** 不要直接 `new Date(t).getHours()` 或 `parseD(k).getTime()`，否则旅行后时间会错位。
+- 时区变化记在 `settings.tzh`（`{at, tz, trip?, dev?}`），行程在 `settings.trips`，改了行程要调 `rebuildTzh()`。
+- 换时区的那天可能不是 24 小时（`dayLenH(k)`）。
 
 ## 测试
 

@@ -518,6 +518,35 @@ body[data-cool=club][data-st=ringing] .pomo{animation-duration:.4s}
 .pva .pvb i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--acc)}
 .pva .pvb i.over{background:#e8762c}
 .pva .pvb em{position:absolute;top:-3px;bottom:-3px;width:2.5px;border-radius:2px;background:var(--ink);opacity:.7}
+
+/* 旅行：飞行中的天空背景（白天 1、夜里 2），飞行卡片，时间轴上的飞行段和时区变化 */
+body[data-fly="1"]{background:linear-gradient(180deg,#a9d0ff 0%,#dcecff 48%,#ffe7d8 100%) fixed}
+body[data-fly="2"]{background:linear-gradient(180deg,#b9bdf3 0%,#dcdcfb 50%,#f3e4f6 100%) fixed}
+body[data-fly="1"]::before,body[data-fly="2"]::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='440'%3E%3Cg fill='white' opacity='.8'%3E%3Cellipse cx='120' cy='120' rx='95' ry='24'/%3E%3Cellipse cx='165' cy='104' rx='52' ry='30'/%3E%3Cellipse cx='95' cy='110' rx='38' ry='22'/%3E%3Cellipse cx='620' cy='310' rx='125' ry='28'/%3E%3Cellipse cx='670' cy='290' rx='62' ry='34'/%3E%3Cellipse cx='420' cy='52' rx='70' ry='16'/%3E%3Cellipse cx='820' cy='170' rx='60' ry='14'/%3E%3C/g%3E%3C/svg%3E");background-size:900px 440px;animation:skyflow 100s linear infinite}
+body[data-fly="2"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='240'%3E%3Cg fill='%236c6fc9' opacity='.55'%3E%3Ccircle cx='20' cy='30' r='1.6'/%3E%3Ccircle cx='130' cy='90' r='1.2'/%3E%3Ccircle cx='220' cy='160' r='1.8'/%3E%3Ccircle cx='310' cy='40' r='1.1'/%3E%3Ccircle cx='80' cy='200' r='1.3'/%3E%3Ccircle cx='270' cy='220' r='1'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='440'%3E%3Cg fill='white' opacity='.8'%3E%3Cellipse cx='120' cy='120' rx='95' ry='24'/%3E%3Cellipse cx='165' cy='104' rx='52' ry='30'/%3E%3Cellipse cx='95' cy='110' rx='38' ry='22'/%3E%3Cellipse cx='620' cy='310' rx='125' ry='28'/%3E%3Cellipse cx='670' cy='290' rx='62' ry='34'/%3E%3Cellipse cx='420' cy='52' rx='70' ry='16'/%3E%3Cellipse cx='820' cy='170' rx='60' ry='14'/%3E%3C/g%3E%3C/svg%3E");background-size:360px 240px,900px 440px;opacity:.75}
+@keyframes skyflow{to{background-position:-900px 0}}
+body[data-fly="2"]::before{animation-name:skyflow2}@keyframes skyflow2{to{background-position:-360px 0,-900px 0}}
+.flycard{background:linear-gradient(135deg,#eef6ff,#fff6ee);border:1px solid #bcd6f5;color:#1f2b44;margin-bottom:20px}
+.flycard .mut{color:#5c6b86}
+.flyhead{display:flex;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;align-items:baseline}
+.flybar{position:relative;height:8px;border-radius:4px;background:#d6e6fb;margin:18px 0 4px}
+.flybar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#8bbcf7,#3b82f6)}
+.flyplane{position:absolute;top:50%;transform:translate(-50%,-56%);font-size:24px;color:#1e4fa8;line-height:1}
+.flyword{font-size:18px;margin:14px 0 10px;color:#29436e;font-weight:600}
+.flytip{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.75);border-radius:12px;padding:8px 12px}
+.jetcard{border-left:4px solid #3b82f6;margin-bottom:20px}
+.tlfly{position:absolute;left:0;right:0;border-radius:10px;background:linear-gradient(180deg,rgba(169,208,255,.6),rgba(255,231,216,.6));border:1.5px dashed #6aa0e6;overflow:hidden}
+.tlfly span{position:absolute;right:8px;top:6px;font-size:12.5px;font-weight:700;color:#1e4fa8;background:rgba(255,255,255,.8);padding:1px 8px;border-radius:999px}
+.tlplane{position:absolute;left:50%;transform:translate(-50%,-50%) rotate(90deg);font-style:normal;font-size:20px;color:#1e4fa8}
+.tlzone{position:absolute;left:0;right:0;border-top:2.5px dashed #3b82f6}
+.tlrn.zone{color:#1e4fa8;font-weight:600}
+.zonetag{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:#dbeafe;color:#1e4fa8;font-weight:400}
+.trrow{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.trrow label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.trrow input[type=date]{min-width:170px;background:var(--bg);border:1px solid var(--line);border-radius:calc(var(--r) - 2px);padding:9px 12px;min-height:44px;color:inherit}
+.trdur{display:flex;align-items:center;gap:6px;color:var(--ink)}.trdur input{width:78px}
+.trcalc{background:var(--acc2,#eef5ff);border-radius:12px;padding:10px 12px;margin:14px 0 4px;line-height:1.7}
+.trlist{list-style:none;margin:0;padding:0}.trlist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 0;border-top:1px solid var(--line)}.trlist li:first-child{border-top:0}.trlist li.past{opacity:.7}
+.tzbig{font-size:34px;font-weight:700}
 </style>
 </head>
 <body data-st="idle" data-phase="idle" data-face="idle">
@@ -538,11 +567,35 @@ const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parseD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const addDays=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return dkey(d)};
 const monday=s=>{const d=parseD(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return dkey(d)};
-const today=()=>dkey(new Date());
+/* ============ 时区 ============
+   所有时间都存成绝对时刻（毫秒）。显示时按"那一刻人在哪个时区"换算成当地钟点。
+   时区的变化记在 settings.tzh = [{at:毫秒, tz:'Asia/Shanghai'}, …]：旅行落地、或者发现 iPad 的时区变了，就加一条。
+   一直没换过时区的人只有一条，结果和以前完全一样。 */
+let _dtz='',_dtzT=0;
+const devTz=()=>{const n=Date.now();if(n-_dtzT>1000){_dtzT=n;try{_dtz=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch(e){_dtz='UTC'}}return _dtz};
+const TZH=()=>(S.settings&&S.settings.tzh&&S.settings.tzh.length)?S.settings.tzh:[{at:0,tz:devTz()}];
+function zoneAt(t){const h=TZH();let z=h[0].tz;for(const x of h){if(x.at<=t)z=x.tz;else break}return z}
+const _off={};
+/* 这个时区在 t 时刻比 UTC 快多少分钟（夏令时也算进去） */
+function tzOff(tz,t){const key=tz+'|'+Math.floor(t/9e5);if(_off[key]!=null)return _off[key];let v;
+ try{const p={};new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(new Date(t)).forEach(x=>p[x.type]=x.value);v=Math.round((Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,+p.second)-Math.floor(t/1000)*1000)/6e4)}catch(e){v=-new Date(t).getTimezoneOffset()}
+ return _off[key]=v}
+const offAt=t=>tzOff(zoneAt(t),t);
+/* 在某个时区里的 Date：用 getHours() 这些读出来的，就是那个时区当时的钟点 */
+const inTz=(t,tz)=>tz===devTz()?new Date(t):new Date(t+(tzOff(tz,t)+new Date(t).getTimezoneOffset())*6e4);
+const LD=t=>inTz(t,zoneAt(t));
+const dayOf=t=>dkey(LD(t));
+const today=()=>dayOf(Date.now());
+/* 某个时区里"某天几点几分"是哪个时刻 */
+function wallIn(k,h,m,tz){const[y,mo,d]=k.split('-').map(Number),w=Date.UTC(y,mo-1,d,h,m);let t=w-tzOff(tz,w)*6e4;return w-tzOff(tz,t)*6e4}
+function wallAt(k,h,m){const[y,mo,d]=k.split('-').map(Number),w=Date.UTC(y,mo-1,d,h,m);let t=w-offAt(w)*6e4;t=w-offAt(t)*6e4;return w-offAt(t)*6e4}
+const dayStart=k=>wallAt(k,0,0);
+const dayLenH=k=>Math.round((dayStart(addDays(k,1))-dayStart(k))/36e5);
+const hourLab=t=>{const d=LD(t);return d.getMinutes()?`${d.getHours()}:${pad(d.getMinutes())}`:`${d.getHours()}:00`};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toMin=t=>{const[h,m]=String(t||'0:0').split(':').map(Number);return(h||0)*60+(m||0)};
 const fromMin=m=>{m=Math.max(0,Math.min(1439,m));return`${pad(Math.floor(m/60))}:${pad(m%60)}`};
-const hhmm=t=>{const d=new Date(t);return`${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const hhmm=t=>{const d=LD(t);return`${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const md=k=>{const d=parseD(k);return`${d.getMonth()+1}/${d.getDate()}`};
 /* 不是今年的日期前面带上年份 */
 const mdy=k=>{const y=+k.slice(0,4);return(y!==new Date().getFullYear()?y+' ':'')+md(k)};
@@ -556,9 +609,9 @@ const KN=Object.fromEntries(KINDS);
 const CK=[['idea','想法'],['learn','想学'],['skill','小技能']];const CKN=Object.fromEntries(CK);
 const TOMATO_STYLES=[['tomato','熟番茄','你原来番茄钟的样子'],['green','青番茄','清爽的叶子绿'],['berry','蓝莓味','安静的蓝紫色'],['night','夜读','一直是深色，晚上不刺眼']];
 const OTHER_STYLES=[['min','清晨','极简干净，一眼看清今天'],['note','手账','点阵纸、钢笔蓝、手写标题'],['crag','岩壁','攀岩等级：达标 3 天升一级，连断两天降一级']];
-const TABS=[['today','今天'],['focus','番茄钟'],['tl','时间轴'],['job','打工'],['ideas','Idea'],['review','复盘'],['week','周报'],['setup','设置']];
+const TABS=[['today','今天'],['focus','番茄钟'],['tl','时间轴'],['job','打工'],['ideas','Idea'],['review','复盘'],['week','周报'],['travel','旅行'],['setup','设置']];
 /* 有些页面不是每个人都用（打工、旅行），在"设置 → 页面和货币"里打开才显示 */
-const OPT_TABS={job:'打工'};
+const OPT_TABS={job:'打工',travel:'旅行'};
 const showTab=id=>!OPT_TABS[id]||!!(S.settings&&S.settings.show&&S.settings.show[id]);
 const visTabs=()=>TABS.filter(([id])=>showTab(id));
 /* 货币只换符号，不做汇率换算 */
@@ -647,12 +700,13 @@ async function loadCore(){
  /* 老用户：打工页一直开着、钱一直按美元显示；新用户默认不显示打工页、用人民币 */
  {const sh0=st&&st.show;st2.show=Object.assign({job:!!st},sh0||{});if(st&&!sh0)S._migSave=true;if(st&&!st.cur){st2.cur='USD';S._migSave=true}if(!CURS.some(c=>c[0]===st2.cur))st2.cur='CNY'}
  if(!st2.mig.tgt){st2.mig.tgt=1;if(st)for(const m in LEGACY_TARGETS)if(st2.targets[m]==null)st2.targets[m]=LEGACY_TARGETS[m];S._migSave=true}
+ if(!Array.isArray(st2.trips))st2.trips=[];if(!Array.isArray(st2.tzh)||!st2.tzh.length){st2.tzh=[{at:0,tz:devTz()}];S._migSave=true}
  if(S._migSave)setTimeout(()=>{if(S._migSave&&S.settings){S._migSave=false;saveSet()}},1500);
  const pm2=st2.pomo;pm2.targets=Object.assign({study:+pm2.focusMin||25,fun:45,job:0,life:0},pm2.targets||{});if(!SKINS.some(x=>x[0]===pm2.skin))pm2.skin='neon';if(!pm2.skins||typeof pm2.skins!=='object')pm2.skins={study:'tomato',job:'work',life:'tomato',fun:pm2.skin};
  P.cur=null;P.prev=null;P.audio='none';
  if(ti&&ti.cur&&okNum(ti.cur.s)&&(ti.cur.kind==='break'||ti.cur.kind==='act')){P.cur=ti.cur;P.audio=needsTrack(P.cur)?'reload':'none';S.ui.label=P.cur.label||''}
  if(ti&&ti.prev&&typeof ti.prev==='object')P.prev=ti.prev;
- P.away=ti&&ti.away&&okNum(ti.away.t)&&dkey(new Date(ti.away.t))===today()?ti.away:null;
+ P.away=ti&&ti.away&&okNum(ti.away.t)&&dayOf(ti.away.t)===today()?ti.away:null;
  P.dz=ti&&ti.dz&&okNum(ti.dz.s)&&Date.now()-ti.dz.s<18*36e5?ti.dz:null;if(P.dz&&!P.dz.e&&!P.audio)P.audio='reload';
  await loadDay(today())}
 function grade(){const ks=Object.keys(S.stats.days).sort();if(!ks.length)return{g:0,p:0};let g=0,p=0,miss=0;const t0=today();for(let k=ks[0],n=0;k<=t0&&n<800;k=addDays(k,1),n++){const t=tgt(k);if(!t)continue;const h=(S.stats.days[k]?.min||0)/60;if(h>=t){p++;miss=0;if(p>=3){g++;p=0}}else if(k!==t0){miss++;if(miss>=2){g=Math.max(0,g-1);p=0;miss=0}}}return{g,p}}
@@ -694,7 +748,7 @@ const TIPS=[['走动','去院子里走动走动，顺便看看今天的云像什
 const ico=(k,s)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${ICON[k]||ICON.放空}</svg>`;
 P.tipIdx=Math.floor(Math.random()*TIPS.length);
 const ownTips=()=>((S.settings&&S.settings.tips)||[]).filter(x=>x&&x.t).map(x=>[ICON[x.k]?x.k:'放空',x.t]);
-function allTips(){const own=ownTips();return own.length&&S.settings.tipsOnly?own:[...own,...TIPS]}
+function allTips(){if(S.settings&&tripNow())return FLY_TIPS;const own=ownTips();return own.length&&S.settings.tipsOnly?own:[...own,...TIPS]}
 function nextTip(){const L=allTips(),o=S.settings&&!S.settings.tipsOnly?ownTips().length:0;if(L.length<2){P.tipIdx=0;renderTips();return}let n,g=0;do{n=o&&Math.random()<.5?Math.floor(Math.random()*o):o?o+Math.floor(Math.random()*(L.length-o)):Math.floor(Math.random()*L.length)}while(n===P.tipIdx&&++g<30);P.tipIdx=n;renderTips()}
 function renderTips(){if(!$id('tipText'))return;const L=allTips(),ti=P.tipIdx%L.length,[tag,text]=L[ti];$id('tipIc').innerHTML=ico(tag,26);$id('tipText').textContent=text;$id('tipTag').textContent=tag;
  const mi=[];for(const o of[7,13,1,2,3]){const j=(ti+o)%L.length;if(j!==ti&&!mi.includes(j))mi.push(j);if(mi.length===2)break}const more=mi.map(j=>L[j]);$id('tipMore').innerHTML=more.map(([t])=>`<li>${ico(t,18)}<span></span></li>`).join('');[...$id('tipMore').querySelectorAll('span')].forEach((el,i)=>{el.textContent=more[i][1]});
@@ -750,7 +804,7 @@ function notify(title,body){try{if(!PS().notify||!('Notification'in window)||Not
 function alertNow(){try{if(!document.hidden&&navigator.vibrate)navigator.vibrate([180,80,180])}catch(e){}if(!document.hidden&&P.cur&&P.audio!=='ok'&&P.trackURL){resync();try{track.play().catch(()=>{})}catch(e){}}}
 const catT=c=>{const t=PS().targets||{},b=bk(c),v=t[c]!=null?t[c]:t[b];return v==null?(b==='study'?(+PS().focusMin||25):b==='fun'?45:0):(+v||0)};
 const tgtOf=n=>{const a=(S.settings.acts||[]).find(x=>x.n===n);if(a&&a.t!=null&&a.t!=='')return Math.max(0,+a.t||0);return catT(a?a.c:'life')};
-function endSeg(now){const c=P.cur;if(!c)return;P.cur=null;const dur=now-c.s;if(dur<(MIN===1000?1000:30000))return;const k=dkey(new Date(c.s));
+function endSeg(now){const c=P.cur;if(!c)return;P.cur=null;const dur=now-c.s;if(dur<(MIN===1000?1000:30000))return;const k=dayOf(c.s);
  const seg={id:uid(),s:c.s,e:now,cat:c.kind==='break'?'break':c.cat,act:c.kind==='break'?'休息':c.act,label:c.label||'',...(c.tid&&c.kind!=='break'?{tid:c.tid}:{})};
  loadDay(k).then(d=>{d.segs.push(seg);if(bk(seg.cat)==='study'){const min=Math.round(dur/MIN);if(min>=1)d.sessions.push({s:c.s,e:now,min,sub:c.act,label:c.label||'',tomato:!!(c.target>0&&dur>=tMs(c)),tgt:tMs(c),sid:seg.id})}saveDay(k);refreshSide()},e=>{S.err=errMsg(e);syncUI()})}
 function closeAway(now){if(P.away&&!okNum(P.away.e)){if(now-P.away.t<2*MIN)P.away=null;else P.away.e=now}}
@@ -773,7 +827,7 @@ function carveLive(a,b){const c=P.cur,now=Date.now();if(!c||c.kind!=='act'||b<=c
  if(a>c.s){const pre={id:uid(),s:c.s,e:a,cat:c.cat,act:c.act,label:c.label||'',...(c.tid?{tid:c.tid}:{})};d.segs.push(pre);if(bk(pre.cat)==='study'&&Math.round((a-c.s)/MIN)>=1)d.sessions.push(mkSession(pre,false,0))}
  const abs=c.target>0?c.s+tMs(c):0,ns=Math.min(Math.max(b,c.s),now);c.s=ns;if(abs)c.pre=abs-ns-c.target*MIN;saveRun(0);setMedia();return{act:c.act,split:a>c.s}}
 function placeSeg(k,seg){const d=S.days[k],r=carve(d,seg.s,seg.e),live=k===today()?carveLive(seg.s,seg.e):null;d.segs.push(seg);if(bk(seg.cat)==='study'&&Math.round((seg.e-seg.s)/MIN)>=1)d.sessions.push(mkSession(seg,false,0));
- if(P.away&&dkey(new Date(P.away.t))===k){const ae=okNum(P.away.e)?P.away.e:Date.now();if(seg.s<=P.away.t+6e4&&seg.e>=ae-6e4){P.away=null;saveRun(0)}}
+ if(P.away&&dayOf(P.away.t)===k){const ae=okNum(P.away.e)?P.away.e:Date.now();if(seg.s<=P.away.t+6e4&&seg.e>=ae-6e4){P.away=null;saveRun(0)}}
  saveDay(k);return Object.assign({seg,live},r)}
 function placeMsg(r){const p=[];r.cut.forEach(([x,ms])=>p.push(`${x.act}少了 ${durTxt(ms)}`));r.gone.forEach(x=>p.push(`盖掉了 ${x.act} ${hhmm(x.s)}–${hhmm(x.e)}`));if(r.live)p.push(`正在记的${r.live.act}从 ${hhmm(P.cur.s)} 接着算`);return p.length?p.join('，')+'。':''}
 function mkSegFrom(a,s,e,label,dz){const brk=a==='__break';return{id:uid(),s,e,cat:brk?'break':actCat(a),act:brk?'休息':a,label:label||'',...(dz?{distr:true}:{})}}
@@ -793,7 +847,7 @@ function setTarget(v){const pk=S.ui.pick;if(pk){const a=(S.settings.acts||[]).fi
 function setBrk(v,quiet){PS().breakMin=v;saveSet(600);const c=P.cur;if(c&&c.kind==='break'){c.rung=ringIdx(c,Date.now()-c.s);P.dismissed='';buildTrack();saveRun();setMedia()}if(!quiet)ptick(true)}
 function rc(n){const e=document.createElement('span');e.style.color=`var(${n})`;e.style.display='none';BD.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c}
 function art(){try{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=rc('--bg');g.fillRect(0,0,256,256);g.fillStyle=rc('--ripe');g.beginPath();g.ellipse(128,142,86,78,0,0,Math.PI*2);g.fill();g.fillStyle=rc('--leaf');for(const a of[-.3,.3]){g.beginPath();g.ellipse(128+a*60,70,22,8,a,0,Math.PI*2);g.fill()}g.fillStyle=rc('--face');for(const x of[104,152]){g.beginPath();g.ellipse(x,140,7,9,0,0,Math.PI*2);g.fill()}return[{src:c.toDataURL('image/png'),sizes:'256x256',type:'image/png'}]}catch(e){return[]}}
-const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const hm=t=>{const d=LD(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
 function setMedia(){const ms=navigator.mediaSession,c=P.cur;if(!ms||!c||typeof MediaMetadata==='undefined')return;try{const T=c.kind==='act'&&c.target>0?c.s+tMs(c):0;ms.metadata=new MediaMetadata({title:c.kind==='break'?`休息中 · 每 ${brkMin()} 分钟提醒一次`:`${catN(c.cat)} · ${c.act}`,artist:T?`${hm(T)} 提醒 · 别关这个网页`:`从 ${hm(c.s)} 开始`,album:'Belay',artwork:art()});ms.playbackState='playing'}catch(e){}}
 function clearMedia(){try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none'}catch(e){}}
 if(navigator.mediaSession){const set=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};set('play',()=>{if(P.cur)buildTrack()});set('pause',()=>{});set('seekto',()=>resync());['seekbackward','seekforward','previoustrack','nexttrack'].forEach(a=>set(a,null))}
@@ -840,7 +894,7 @@ function prender(now,force){const c=P.cur,e=c?now-c.s:0,ri=ringInfo(c,now),ringi
  else{label=`${bk(c.cat)==='job'?'努力打工中':catN(c.cat)} · ${c.act}`;sub=T?(over?'到你定的时间了':`${hm(c.s+T)} 提醒你`):'记录中'}
  $id('label').textContent=label;$id('sub').textContent=sub;
  
- const tt=$id('tipsTitle');if(tt)tt.textContent=BD.dataset.phase==='break'?'现在去：':'休息时可以做点啥';
+ const tt=$id('tipsTitle');if(tt)tt.textContent=S.settings&&tripNow()?'在飞机上，可以：':BD.dataset.phase==='break'?'现在去：':'休息时可以做点啥';
  const tf=$id('tipsFoot');if(tf){const t=`休息每 ${brkMin()} 分钟提醒一次，点"继续"才结束。`;if(tf.textContent!==t)tf.textContent=t}
  const key=[st,c&&c.kind,c&&c.cat,c&&c.act,c&&c.target,P.audio,!!P.prev,ringing,over,preview,ridx,PS().tone,brkMin(),S.ui.custT,!!P.away,S.ui.pick,S.ui.bfOpen,S.ui.bfWarn,c&&c.pre].join('|');
  if(key===P.lastKey&&!force)return;P.lastKey=key;
@@ -932,8 +986,74 @@ const COOL_SVG={
 <path d="M170 176h38l4 14h-46z" fill="#f2f2f2" stroke="#173b36" stroke-width="3" stroke-linejoin="round"/><path d="M170 190v8M178 190v9M186 190v8M194 190v9M202 190v8" stroke="#173b36" stroke-width="3" stroke-linecap="round"/></g></svg>`};
 
 /* ============ views ============ */
+/* ============ 旅行 ============
+   行程存在 settings.trips：{id, from, to, dep, arr}（from/to 是时区，dep/arr 是起飞、落地的时刻）。
+   每次行程变了，就重新算一遍 settings.tzh 里由行程带来的那几条时区变化。 */
+const TZL=[['Pacific/Honolulu','檀香山'],['America/Anchorage','安克雷奇'],['America/Los_Angeles','洛杉矶、旧金山、温哥华'],['America/Denver','丹佛'],['America/Chicago','芝加哥'],['America/New_York','纽约、多伦多、波士顿'],['America/Halifax','哈利法克斯'],['America/Sao_Paulo','圣保罗、布宜诺斯艾利斯'],['Atlantic/Azores','亚速尔群岛'],['Europe/London','伦敦、都柏林、里斯本'],['Europe/Paris','巴黎、柏林、罗马、马德里'],['Europe/Athens','雅典、赫尔辛基'],['Europe/Istanbul','伊斯坦布尔、莫斯科'],['Asia/Dubai','迪拜'],['Asia/Tehran','德黑兰'],['Asia/Karachi','卡拉奇'],['Asia/Kolkata','新德里、孟买'],['Asia/Kathmandu','加德满都'],['Asia/Dhaka','达卡'],['Asia/Bangkok','曼谷、河内、雅加达'],['Asia/Shanghai','北京、上海、香港、台北、新加坡'],['Asia/Tokyo','东京、首尔'],['Australia/Adelaide','阿德莱德'],['Australia/Brisbane','布里斯班'],['Australia/Sydney','悉尼、墨尔本'],['Pacific/Auckland','奥克兰、惠灵顿']];
+const tzName=tz=>{const x=TZL.find(z=>z[0]===tz);return x?x[1]:String(tz||'').split('/').pop().replace(/_/g,' ')};
+const tzCity=tz=>tzName(tz).split('、')[0];
+const offLabel=m=>{const a=Math.abs(m),h=Math.floor(a/60),mm=a%60;return`UTC${m<0?'−':'+'}${h}${mm?':'+pad(mm):''}`};
+function tzOpts(sel,t){t=t||Date.now();const L=TZL.slice();[sel,devTz()].forEach(z=>{if(z&&!L.some(x=>x[0]===z))L.push([z,tzName(z)])});
+ return L.map(([z,n])=>[z,n,tzOff(z,t)]).sort((a,b)=>a[2]-b[2]).map(([z,n,o])=>`<option value="${esc(z)}" ${z===sel?'selected':''}>${offLabel(o)}  ${esc(n)}</option>`).join('')}
+const trips=()=>(S.settings&&S.settings.trips)||[];
+const tripNow=t=>{t=t||Date.now();return trips().find(x=>t>=x.dep&&t<x.arr)||null};
+function rebuildTzh(){const st=S.settings,base=(st.tzh||[]).filter(x=>!x.trip),add=[];trips().forEach(tr=>add.push({at:tr.dep,tz:tr.from,trip:tr.id},{at:tr.arr,tz:tr.to,trip:tr.id}));
+ st.tzh=[...base,...add].sort((a,b)=>a.at-b.at);if(!st.tzh.length||st.tzh[0].at>0)st.tzh.unshift({at:0,tz:devTz()})}
+/* iPad 的时区变了（落地开机、或者没填行程的出行），自动记一条 */
+function checkTz(){const m=S.meta,d=devTz();if(!m||!S.settings)return false;if(!m.devTz){m.devTz=d;save('meta',m);return false}if(m.devTz===d)return false;
+ m.devTz=d;save('meta',m);if(zoneAt(Date.now())!==d){S.settings.tzh.push({at:Date.now(),tz:d,dev:1});S.settings.tzh.sort((a,b)=>a.at-b.at);saveSet();flash(`iPad 的时区换成了 ${tzCity(d)}（${offLabel(tzOff(d,Date.now()))}），之后按当地时间记录；以前的日子还按当时的时间显示。`)}return true}
+/* 时差（小时）：目的地比出发地快多少，换算到 -12 到 12 之间。正数就是往东，要早睡 */
+function tripDiff(tr){let h=(tzOff(tr.to,tr.arr)-tzOff(tr.from,tr.dep))/60;while(h>12)h-=24;while(h<=-12)h+=24;return h}
+function diffSay(tr){const h=tripDiff(tr),a=Math.abs(h);return a<.01?'两地没有时差':`${tzCity(tr.to)}比${tzCity(tr.from)}${h>0?'快':'慢'} ${fmtH(a)} 小时`}
+const clockTxt=m=>{m=((Math.round(m)%1440)+1440)%1440;return`${pad(Math.floor(m/60))}:${pad(m%60)}`};
+function usualBed(){const r=(S.settings.routine||[]).find(x=>x.n==='睡觉'&&x.at);let m=r?toMin(r.at):23*60;if(m<12*60)m+=1440;return m}
+const fmtIn=(t,tz)=>{const d=inTz(t,tz);return`${d.getMonth()+1}月${d.getDate()}日 ${WD[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const hmIn=(t,tz)=>{const d=inTz(t,tz);return`${pad(d.getHours())}:${pad(d.getMinutes())}`};
+/* 倒时差：出发前 3 天每天往目的地挪 1 小时；落地后每天大约能调 1 小时 */
+/* 离起飞还有几天（按日历算，起飞那天是 0） */
+const daysTo=tr=>Math.round((parseD(dkey(inTz(tr.dep,tr.from)))-parseD(today()))/864e5);
+function jetAdvice(tr,now){const h=tripDiff(tr),a=Math.abs(h),east=h>0,bed=usualBed(),to=tzCity(tr.to);
+ if(now<tr.dep){const left=daysTo(tr);if(a<=3)return{title:`时差只有 ${fmtH(a)} 小时`,lines:['不用特意调。到了按当地时间吃饭、睡觉就好。']};
+  const sh=Math.min(Math.ceil(a),4-Math.max(1,left));return{title:east?`今晚早点睡：比平时早 ${sh} 小时`:`今晚晚点睡：比平时晚 ${sh} 小时`,lines:[east?`大约 ${clockTxt(bed-sh*60)} 上床，明早也早点起来，起床后去晒晒太阳。`:`大约 ${clockTxt(bed+sh*60)} 再睡，早上可以多睡一会儿；晚上开着灯，别太早犯困。`,`${to}比这里${east?'快':'慢'} ${fmtH(a)} 小时，提前一点点挪，到了会轻松很多。`]}}
+ if(now<tr.arr){const d=inTz(now,tr.to),hh=d.getHours(),t=hmIn(now,tr.to);
+  if(hh>=22||hh<6)return{title:`${to}现在是夜里 ${t}`,lines:['能睡就睡：戴上眼罩和耳塞，把座椅往后放一点。','睡不着也闭眼躺着，比看屏幕强。']};
+  if(hh>=20)return{title:`${to}快到睡觉时间了（${t}）`,lines:['先放松下来，少看亮屏幕，准备睡一觉。']};
+  return{title:`${to}现在是白天 ${t}`,lines:['尽量醒着：看部电影、起来走走、多喝水。','到了晚上再睡，第一晚会睡得更好。']}}
+ const day=Math.floor((now-tr.arr)/864e5)+1,left=Math.max(0,Math.ceil(a)-day);
+ return{title:`倒时差第 ${day} 天`,lines:[east?`早上出门晒 20 分钟太阳，下午少晒；晚上 ${clockTxt(bed)} 前上床。`:`下午和傍晚多到外面走走、晒太阳，撑到当地 ${clockTxt(bed)} 再睡；半夜醒了别看手机。`,'白天困了只睡 20 分钟，别睡长觉。',left?`身体大约每天能调 1 小时，再过 ${left} 天左右就适应了。`:'应该差不多适应了。']}}
+const FLY_TIPS=[['走动','每隔一小时起来在过道走一走，腿不容易肿'],['拉伸','坐着转脚踝：左右各 20 圈，再踮踮脚尖'],['补给','多喝水，机舱里很干；少喝酒和咖啡'],['放空','起飞和降落时吞咽、打个哈欠，或者嚼口香糖，耳朵就不胀了'],['眼睛','眼睛干就闭眼休息 5 分钟'],['拉伸','耸肩到耳朵，停 3 秒再放下，来 5 次，肩颈会松一点'],['补给','吃清淡一点，少吃容易胀气的东西'],['放空','鼻子干的话，用湿纸巾捂一会儿'],['拉伸','把颈枕放在脖子侧面靠窗，会更好睡'],['走动','排队上厕所的时候，顺便做几次踮脚']];
+const FLY_WORDS=['云上没有截止日期，这几个小时只属于你。','窗外是很少有人能看到的风景，看一会儿吧。','飞机会把你安全送到，你只需要好好休息。','颠簸就像车开过一段小石子路，很正常。','想一想落地后第一件想做的事。','慢慢吸气 4 秒，呼气 6 秒，来 5 次。','现在什么都不用赶，允许自己发会儿呆。','这一程结束，就是一个新的地方。'];
+function vTripCard(where){if(!showTab('travel'))return'';const now=Date.now(),fly=tripNow(now);
+ if(fly){const p=Math.min(1,(now-fly.dep)/(fly.arr-fly.dep)),i=S.ui.flyTip||0,tip=FLY_TIPS[(Math.floor(now/6e5)+i)%FLY_TIPS.length],w=FLY_WORDS[(Math.floor(now/6e5)+i)%FLY_WORDS.length],ad=jetAdvice(fly,now);
+  return`<section class="card flycard" aria-label="飞行中"><div class="flyhead"><b>✈ 飞行中 · ${esc(tzCity(fly.from))} → ${esc(tzCity(fly.to))}</b><span class="small">还有 ${durTxt(fly.arr-now)} 落地 · 当地 ${hmIn(fly.arr,fly.to)}</span></div>
+  <div class="flybar"><i style="width:${(p*100).toFixed(1)}%"></i><span class="flyplane" style="left:${(p*100).toFixed(1)}%">✈</span></div><div class="row between small mut" style="margin-top:2px"><span>${esc(tzCity(fly.from))} ${hmIn(fly.dep,fly.from)} 起飞</span><span>${esc(tzCity(fly.to))} ${hmIn(fly.arr,fly.to)} 到</span></div>
+  <p class="flyword">“${esc(w)}”</p><div class="flytip">${ico(tip[0],22)}<span>${esc(tip[1])}</span></div><p class="small" style="margin:8px 0 0"><b>${esc(ad.title)}</b>：${esc(ad.lines.join(' '))}</p>
+  <div class="row" style="margin-top:10px"><button class="btn ghost" data-act="fly-tip">换一条</button><button class="btn ghost" data-act="fly-delay" data-m="30">晚到 30 分钟</button><button class="btn" data-act="fly-land">已经落地</button></div></section>`}
+ if(where!=='today')return'';
+ const near=trips().filter(x=>(now<x.dep&&daysTo(x)<=3)||(now>=x.arr&&now-x.arr<4*864e5&&Math.abs(tripDiff(x))>3)).sort((a,b)=>Math.abs(a.dep-now)-Math.abs(b.dep-now))[0];if(!near)return'';
+ const ad=jetAdvice(near,now),pre=now<near.dep,soon=pre&&near.dep-now<12*36e5;
+ return`<section class="card jetcard"><div class="flyhead"><b>${pre?`✈ ${soon?`${hmIn(near.dep,near.from)} 起飞`:(daysTo(near)===0?'今天':daysTo(near)===1?'明天':daysTo(near)+' 天后')+'出发'}去${esc(tzCity(near.to))}`:`📍 在${esc(tzCity(near.to))}`}</b><span class="small mut">${esc(diffSay(near))}</span></div><p style="margin:6px 0 2px"><b>${esc(ad.title)}</b></p><p class="small" style="margin:0">${esc(ad.lines.join(' '))}</p>${soon?'<div class="row" style="margin-top:10px"><button class="btn ghost" data-act="fly-delay" data-m="30">延误 30 分钟</button><button class="btn ghost" data-act="fly-delay" data-m="60">延误 1 小时</button></div>':''}</section>`}
+function trDraft(){return S.ui.trip||(S.ui.trip={from:zoneAt(Date.now()),to:'',date:today(),time:'',dh:'',dm:'0',err:''})}
+function trCalc(d){const q=parseHM(d.time),dur=(+d.dh||0)*60+(+d.dm||0);if(!d.from||!d.to||!/^\d{4}-\d{2}-\d{2}$/.test(d.date||'')||!q||!(dur>0))return null;const[h,m]=q.split(':').map(Number),dep=wallIn(d.date,h,m,d.from);return{from:d.from,to:d.to,dep,arr:dep+dur*6e4,dur}}
+function trCalcHTML(){const c=trCalc(trDraft());if(!c)return'<span class="mut">填好出发时间、飞多久和目的地，这里会算出到达时是当地几点。</span>';const h=tripDiff(c);
+ return`到达时是 <b>${esc(tzCity(c.to))}当地 ${fmtIn(c.arr,c.to)}</b><br><span class="mut">那时${esc(tzCity(c.from))}是 ${fmtIn(c.arr,c.from)} · ${esc(diffSay(c))}${Math.abs(h)>3?(h>0?' · 往东飞，出发前要早点睡':' · 往西飞，出发前要晚点睡'):''}</span>`}
+function jetPlan(tr){const h=tripDiff(tr),a=Math.abs(h);if(a<=3)return['时差不大，到了按当地时间作息就好。'];const east=h>0,bed=usualBed(),out=[];
+ for(let n=3;n>=1;n--){const sh=Math.min(Math.ceil(a),4-n),k=dkey(inTz(tr.dep-n*864e5,tr.from));out.push(`${md(k)}：${east?'早':'晚'} ${sh} 小时睡，约 ${clockTxt(east?bed-sh*60:bed+sh*60)}`)}
+ out.push(`飞机上：按${tzCity(tr.to)}的时间，那边是夜里就睡，是白天就醒着`);
+ for(let i=1;i<=Math.min(4,Math.ceil(a));i++)out.push(`到了第 ${i} 天：${east?'早上晒太阳':'傍晚晒太阳'}，当地 ${clockTxt(bed)} 左右睡`);return out}
+function vTravel(){const now=Date.now(),z=zoneAt(now),dz=devTz(),d=trDraft(),L=trips().slice().sort((a,b)=>b.dep-a.dep);
+ return`<section class="card" style="margin-bottom:20px"><div class="row between"><div><h2 style="margin-bottom:4px">现在在${esc(tzCity(z))}</h2><p class="small mut" style="margin:0">${offLabel(tzOff(z,now))} · 当地 ${hmIn(now,z)}${tripNow(now)?' · 正在飞':''}${dz!==z&&!tripNow(now)?` · iPad 的时区还是${esc(tzCity(dz))}`:''}</p></div><span class="tzbig num">${hmIn(now,z)}</span></div></section>
+ <div class="grid g2"><section class="card"><h2>记一次飞行</h2><p class="mut small" style="margin-top:0">时间都按出发地的当地时间填。</p>
+ <label class="lab" style="margin-top:0">从哪里出发</label><select data-ch="trf" data-f="from" aria-label="出发地时区">${tzOpts(d.from)}</select>
+ <div class="trrow"><label>哪天起飞<input type="date" data-ch="trf" data-f="date" value="${esc(d.date)}"></label><label>几点起飞${TIN('data-in="trf" data-f="time" aria-label="起飞时间"',d.time,'10:30')}</label></div>
+ <div class="trrow"><label>飞多久<span class="trdur"><input type="number" min="0" max="30" inputmode="numeric" data-in="trf" data-f="dh" value="${esc(d.dh)}" placeholder="11" aria-label="小时">小时<input type="number" min="0" max="59" step="5" inputmode="numeric" data-in="trf" data-f="dm" value="${esc(d.dm)}" aria-label="分钟">分</span></label></div>
+ <label class="lab">飞到哪里</label><select data-ch="trf" data-f="to" aria-label="目的地时区"><option value="">选一个时区</option>${tzOpts(d.to)}</select>
+ <p class="trcalc small" id="trcalc">${trCalcHTML()}</p><p class="err">${esc(d.err||'')}</p><button class="btn pri" data-act="trip-save">记下这次飞行</button></section>
+ <section class="card"><h2>行程</h2>${L.length?`<ul class="trlist">${L.map(tr=>{const past=tr.arr<now,cf=S.ui.delKey==='tr'+tr.id;return`<li class="${past?'past':''}"><div><b>${esc(tzCity(tr.from))} → ${esc(tzCity(tr.to))}</b> <span class="small mut">${past?'已经飞过':tripNow(now)===tr?'正在飞':'还没出发'}</span><br><span class="small">${fmtIn(tr.dep,tr.from)} 起飞 · ${esc(tzCity(tr.to))}当地 ${fmtIn(tr.arr,tr.to)} 到 · 飞 ${durTxt(tr.arr-tr.dep)}</span><br><span class="small mut">${esc(diffSay(tr))}</span>${past?'':`<details class="small" style="margin-top:6px"><summary>倒时差安排</summary><ul class="hint">${jetPlan(tr).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`}</div><button class="x ${cf?'warn':''}" data-act="trip-del" data-id="${esc(tr.id)}" aria-label="删掉这次飞行">${cf?'删?':'×'}</button></li>`}).join('')}</ul>${L.some(x=>x.arr<now)?'<p class="mut small">删掉已经飞过的行程，那几天的时间轴会按出发地的时间显示。</p>':''}`:'<p class="mut small">还没有行程。先记一次飞行吧。</p>'}</section></div>
+ <section class="card" style="margin-top:20px"><h2>Belay 怎么帮你过时差</h2><ul class="hint"><li>出发前 3 天开始，"今天"页会告诉你今晚该早睡还是晚睡、大概几点。</li><li>起飞到落地这段，整个应用换成天空的样子；"今天"和番茄钟旁边会出现缓解坐飞机不适的小建议和放松的话。</li><li>落地后按当地时间记录。以前的日子还是按当时所在地的时间显示，时间轴上会画出飞行的那段，标出时钟拨快、拨慢了多少。</li><li>没填行程也没关系：iPad 的时区一变，Belay 会自己发现。</li></ul></section>`}
+function setFly(){const f=S.settings&&tripNow();let v='';if(f){const h=inTz(Date.now(),f.to).getHours();v=h>=19||h<6?'2':'1'}if(BD.dataset.fly!==v)BD.dataset.fly=v}
 function render(){
- const st=S.settings;document.documentElement.dataset.style=theme();
+ const st=S.settings;document.documentElement.dataset.style=theme();if(st)setFly();
  const k=today();
  if(S.mode==='loading'||S.mode==='error'||!st){$id('hdr').innerHTML='<div class="brand">Belay</div><span class="date">正在打开…</span>';$id('nav').innerHTML='';$id('app').innerHTML=S.mode==='error'?vError():'<p class="mut">正在读取记录…</p>';return}
  catCSS();const d=parseD(k),t=tgt(k),gr=grade();
@@ -942,9 +1062,10 @@ function render(){
  $id("nav").innerHTML=visTabs().map(([id,n])=>`<a href="#${id}" class="${S.tab===id?'on':''}" ${S.tab===id?'aria-current="page"':''}>${n}</a>`).join('');
  const fl=S.ui.flash&&Date.now()<S.ui.flash.until?`<p class="flash" id="flashbox" role="status">${esc(S.ui.flash.msg)}</p>`:'';
  const ban='';
- const V={today:vToday,focus:vFocus,tl:vTL,job:vJob,ideas:vIdeas,review:vReview,week:vWeek,setup:vSetup}[S.tab]||vToday;
+ const V={today:vToday,focus:vFocus,tl:vTL,travel:vTravel,job:vJob,ideas:vIdeas,review:vReview,week:vWeek,setup:vSetup}[S.tab]||vToday;
  const aw=['today','focus','tl'].includes(S.tab)?vAway():'',dzc=P.dz?vDzCard():'';
- $id('app').innerHTML=ban+fl+dzc+aw+V();
+ const tc=S.tab==='today'||S.tab==='focus'?vTripCard(S.tab):'';
+ $id('app').innerHTML=ban+fl+dzc+tc+aw+V();
  if(S.tab==='focus'){P.lastClock='';P.lastKey='';renderTips()}
  ptick(true)}
 function vError(){return`<section class="card"><h2>读不到记录</h2><p>${esc(S.err)}</p><div class="row"><button class="btn pri" data-act="retry">再试一次</button></div></section>`}
@@ -952,13 +1073,13 @@ function prog(k){const t=tgt(k),h=(S.stats.days[k]?.min||0)/60,pct=t?Math.min(10
 function overMsg(k){const d=S.days[k],t=tgt(k),est=d.three.reduce((a,x)=>a+(x.t.trim()?+x.est||0:0),0);if(t&&est/60>t)return`三件事预计 ${fmtH(est/60)} 小时，超过今天的目标 ${t} 小时。砍掉一件，或者把它拆小。`;if(!t&&est)return'今天是休息日，三件事挑轻松的。';return''}
 const scard=([v,n,ds])=>`<button class="scard ${theme()===v?'on':''}" data-style="${v}" data-act="style" data-v="${v}"><span class="sname">${n}</span><span class="sdesc">${ds}</span><span class="smini"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="23" r="11" style="fill:var(--ripe)"/><path d="M14 13.5c2.4 0 4.4 1 6 2.6 1.6-1.6 3.6-2.6 6-2.6M20 16V10" style="fill:none;stroke:var(--leaf);stroke-width:2.4;stroke-linecap:round"/></svg><time>25:00</time><span class="sbadge">V3</span></span><span class="meter"><i style="width:62%"></i></span></button>`;
 function stylePicker(first){return`<section class="card" style="margin-bottom:20px"><h2>${first?'挑一个风格':'风格'}</h2><p class="mut small">${first?'现在是熟番茄。想换就点别的，随时可以在设置里改；点一下熟番茄，这块就收起来。':'点一下就换。'}</p><p class="sgroup">番茄系列</p><div class="scards">${TOMATO_STYLES.map(scard).join('')}</div><p class="sgroup">其他</p><div class="scards">${OTHER_STYLES.map(scard).join('')}</div></section>`}
-function timeline(bl){const now=new Date(),nm=now.getHours()*60+now.getMinutes();if(!bl.length)return'<p class="mut">这一天还没有安排。</p>';return`<ol class="tl">${bl.map(b=>{const s=toMin(b.s),e=toMin(b.e)||s;const st=nm>=e?'past':nm>=s?'now':'';return`<li class="${st} k-${esc(b.k)}"><time>${esc(b.s)}</time><div><b>${esc(b.t||'（未命名）')}${st==='now'?'<span class="nowtag">现在</span>':''}</b><span class="mut small">${esc(b.s)}–${esc(b.e)} · ${esc(KN[b.k]||'')}</span></div></li>`}).join('')}</ol>`}
+function timeline(bl){const now=LD(Date.now()),nm=now.getHours()*60+now.getMinutes();if(!bl.length)return'<p class="mut">这一天还没有安排。</p>';return`<ol class="tl">${bl.map(b=>{const s=toMin(b.s),e=toMin(b.e)||s;const st=nm>=e?'past':nm>=s?'now':'';return`<li class="${st} k-${esc(b.k)}"><time>${esc(b.s)}</time><div><b>${esc(b.t||'（未命名）')}${st==='now'?'<span class="nowtag">现在</span>':''}</b><span class="mut small">${esc(b.s)}–${esc(b.e)} · ${esc(KN[b.k]||'')}</span></div></li>`}).join('')}</ol>`}
 function blockEditor(bl,scope){return`<div class="bed">${bl.map((b,i)=>`<div class="brow"><input type="time" value="${esc(b.s)}" data-be="${scope}" data-f="s" data-i="${i}" aria-label="开始时间"><input type="time" value="${esc(b.e)}" data-be="${scope}" data-f="e" data-i="${i}" aria-label="结束时间"><input type="text" value="${esc(b.t)}" data-be="${scope}" data-f="t" data-i="${i}" aria-label="内容" placeholder="做什么"><select data-be="${scope}" data-f="k" data-i="${i}" aria-label="类型">${KINDS.map(([v,n])=>`<option value="${v}" ${b.k===v?'selected':''}>${n}</option>`).join('')}</select><button class="x" data-act="b-del" data-scope="${scope}" data-i="${i}" aria-label="删除这一段">×</button></div>`).join('')}<div><button class="btn ghost" data-act="b-add" data-scope="${scope}">加一段</button></div></div>`}
 
 function jobSum(k){const list=dayJobs(k),left=list.filter(e=>!e.done&&e.base>0),earned=list.filter(e=>e.done).reduce((a,e)=>a+(+e.price||0),0),op=S.job.open.length;return`<div class="jsum"><div class="row between"><b>今天的打工</b><button class="link" data-act="jv" data-v="today">去打工页</button></div><p class="small" style="margin:4px 0 0">${left.length?left.map(e=>`${e.at?e.at+' ':''}${esc(e.name)}`).join('、'):'今天要赚钱的都做完了'}${op?` · 还有 ${op} 件做了一半`:''}</p><p class="mut small" style="margin:2px 0 0">今天已赚 ${money(earned)} · 本月 ${money(earnIn(k.slice(0,7)+'-01',k))} / ${money(S.job.goal)}</p></div>`}
 function vIdeas(){const wk=monday(today()),items=S.curio.items;const mine=items.filter(x=>x.week===wk);
  const list=items.filter(x=>x.week!==wk&&(S.ui.cf==='all'||x.kind===S.ui.cf)&&(S.ui.cdone||!x.done));
- const li=x=>{const tk=x.task&&taskById(x.task);if(S.ui.conv===x.id)return`<li class="convli">${convBox(x)}</li>`;return`<li class="${x.done?'done':''}"><label class="ck"><input type="checkbox" data-ch="c-done" data-id="${esc(x.id)}" ${x.done?'checked':''} aria-label="处理完了"><span></span></label><div><b>${esc(x.text)}</b><span class="mut small">${CKN[x.kind]||'想法'} · ${md(dkey(new Date(x.t)))}</span>${tk?`<span class="tklink small">→ 任务：${esc(tk.t)}${tk.done?'（做完了）':''}</span>`:x.done?'':`<button class="link small" data-act="conv" data-id="${esc(x.id)}" style="min-height:32px;padding:2px 0;display:block">写成任务</button>`}</div>${x.week===wk?`<button class="btn ghost" data-act="c-unweek" data-id="${esc(x.id)}">移出本周</button>`:`<button class="btn ghost" data-act="c-week" data-id="${esc(x.id)}">本周做</button>`}<button class="x ${S.ui.delKey==='c'+x.id?'confirm':''}" data-act="c-del" data-id="${esc(x.id)}" aria-label="删除">${S.ui.delKey==='c'+x.id?'删除?':'×'}</button></li>`};
+ const li=x=>{const tk=x.task&&taskById(x.task);if(S.ui.conv===x.id)return`<li class="convli">${convBox(x)}</li>`;return`<li class="${x.done?'done':''}"><label class="ck"><input type="checkbox" data-ch="c-done" data-id="${esc(x.id)}" ${x.done?'checked':''} aria-label="处理完了"><span></span></label><div><b>${esc(x.text)}</b><span class="mut small">${CKN[x.kind]||'想法'} · ${md(dayOf(x.t))}</span>${tk?`<span class="tklink small">→ 任务：${esc(tk.t)}${tk.done?'（做完了）':''}</span>`:x.done?'':`<button class="link small" data-act="conv" data-id="${esc(x.id)}" style="min-height:32px;padding:2px 0;display:block">写成任务</button>`}</div>${x.week===wk?`<button class="btn ghost" data-act="c-unweek" data-id="${esc(x.id)}">移出本周</button>`:`<button class="btn ghost" data-act="c-week" data-id="${esc(x.id)}">本周做</button>`}<button class="x ${S.ui.delKey==='c'+x.id?'confirm':''}" data-act="c-del" data-id="${esc(x.id)}" aria-label="删除">${S.ui.delKey==='c'+x.id?'删除?':'×'}</button></li>`};
  return`<section class="card" style="margin-bottom:20px"><h2>Idea 清单</h2><p class="mut small">冒出来的念头先停在这里。想做的话点"写成任务"，把它改成一件能动手的事，它就会出现在"今天"页的总任务栏里。没写成任务的 idea 也会在总任务栏里，用黄色标出来。</p><div class="add"><input type="text" id="cnew" placeholder="想查一下神经元是怎么放电的" aria-label="新念头"><select id="ckind" aria-label="类型">${CK.map(([v,n])=>`<option value="${v}" ${S.ui.ckind===v?'selected':''}>${n}</option>`).join('')}</select><button class="btn pri" data-act="c-add">放进清单</button></div><p class="err" id="cerr"></p></section>
  <div class="grid g2"><section class="card"><h2>本周要做</h2>${mine.length?`<ul class="clist">${mine.map(x=>li(x)+`<li style="display:block;border-top:0;padding-top:0"><input type="text" data-in="c-out" data-id="${esc(x.id)}" value="${esc(x.out||'')}" placeholder="周日要交付的成果，比如：学会 3 道菜，拍照" aria-label="交付成果"></li>`).join('')}</ul>`:'<p class="mut">这周还没选。从右边挑一个，点"本周做"。</p>'}</section>
  <section class="card"><div class="row between"><h2>全部</h2><label class="row small mut"><input type="checkbox" data-ch="c-showdone" ${S.ui.cdone?'checked':''}>显示处理完的</label></div><div class="row" style="margin-bottom:8px">${[['all','全部'],...CK].map(([v,n])=>`<button class="chip ${S.ui.cf===v?'on':''}" data-act="c-filter" data-v="${v}">${n}</button>`).join('')}</div>${list.length?`<ul class="clist">${list.map(li).join('')}</ul>`:'<p class="mut">这里是空的。下次想去做别的事时，先写在上面。</p>'}</section></div>`}
@@ -987,7 +1108,7 @@ function vWeek(){const mon=S.ui.weekOf||monday(today()),w=S.weeks[mon]||{ai:'',r
  const tot=vals.reduce((a,b)=>a+b,0),ttot=tg.reduce((a,b)=>a+b,0),need=tg.filter(x=>x>0).length,met=days.filter((k,i)=>tg[i]>0&&vals[i]>=tg[i]).length;
  const n3=days.reduce((a,k)=>a+(S.stats.days[k]?.n3||0),0),d3=days.reduce((a,k)=>a+(S.stats.days[k]?.done||0),0);
  const hours=Array(19).fill(0),subs={},changes=[];let dn=0,toms=0,du=0,ds=0,dm=0;
- const hr=t=>Math.min(18,Math.max(0,new Date(t).getHours()-5));days.forEach(k=>{const d=S.days[k];if(!d)return;d.distr.forEach(x=>{dn++;du++;hours[hr(x.t)]++});(d.segs||[]).filter(x=>x.distr).forEach(x=>{dn++;ds++;dm+=x.e-x.s;hours[hr(x.s)]++});d.sessions.forEach(s=>{subs[s.sub]=(subs[s.sub]||0)+(+s.min||0)});toms+=dayToms(d);if(d.rev.change.trim())changes.push([k,d.rev.change])});
+ const hr=t=>Math.min(18,Math.max(0,LD(t).getHours()-5));days.forEach(k=>{const d=S.days[k];if(!d)return;d.distr.forEach(x=>{dn++;du++;hours[hr(x.t)]++});(d.segs||[]).filter(x=>x.distr).forEach(x=>{dn++;ds++;dm+=x.e-x.s;hours[hr(x.s)]++});d.sessions.forEach(s=>{subs[s.sub]=(subs[s.sub]||0)+(+s.min||0)});toms+=dayToms(d);if(d.rev.change.trim())changes.push([k,d.rev.change])});
  const hmax=Math.max(1,...hours),peak=hours.indexOf(Math.max(...hours)),stot=Object.values(subs).reduce((a,b)=>a+b,0)||1;
  return`<div class="row between" style="margin-bottom:14px"><button class="btn ghost" data-act="w-prev">← 上一周</button><b>${mdy(mon)} – ${md(addDays(mon,6))}</b><button class="btn ghost" data-act="w-next">下一周 →</button></div>
  <div class="stats" style="margin-bottom:20px"><div class="stat"><span class="mut small">有效学习</span><b>${fmtH(tot)} 小时</b><span class="mut small">目标 ${fmtH(ttot)}</span></div><div class="stat"><span class="mut small">达标天数</span><b>${met} / ${need}</b></div><div class="stat"><span class="mut small">三件事完成率</span><b>${n3?Math.round(d3/n3*100):0}%</b><span class="mut small">${d3} / ${n3}</span></div>${showTab('job')?`<div class="stat"><span class="mut small">打工收入</span><b>${money(days.reduce((a,k)=>a+(S.stats.days[k]?.earn||0),0))}</b></div>`:''}</div>
@@ -1013,21 +1134,21 @@ function daySegs(k){const d=S.days[k],a=((d&&d.segs)||[]).slice();if(k===today()
 
 function dayBar(k){const d=S.days[k],segs=daySegs(k),rts=Object.entries(d.rt||{}).filter(([,t])=>okNum(t)).map(([k2,t])=>[rtName(k2),t]);
  if(!segs.length&&!rts.length)return'<p class="mut">今天还没有记录。去番茄钟点一件事，就开始记。</p>';
- const d0=parseD(k).getTime(),pts=[...segs.flatMap(x=>[x.s,x.e]),...rts.map(r=>r[1])];
+ const d0=dayStart(k),pts=[...segs.flatMap(x=>[x.s,x.e]),...rts.map(r=>r[1])];
  const lo=Math.min(d0+5*36e5,...pts),hi=Math.max(d0+21*36e5,...pts),W=hi-lo||1;
  const hrs=[];for(let h=Math.ceil((lo-d0)/36e5);h<=Math.floor((hi-d0)/36e5);h++)if(h%2===0)hrs.push(h);
  const tot=catTotals(segs),tracked=Object.values(tot).reduce((a,b)=>a+b,0);
  const first=segs.length?segs[0].s:0,last=segs.length?Math.max(...segs.map(x=>x.e)):0,gap=Math.max(0,last-first-tracked);
- return`<div class="dbar" role="img" aria-label="今天的时间线">${segs.map(x=>`<i class="seg c-${esc(x.cat)}${x.live?' live':''}" style="left:${(x.s-lo)/W*100}%;width:${Math.max(.4,(x.e-x.s)/W*100)}%" title="${esc(x.act)} ${hhmm(x.s)}–${hhmm(x.e)}"></i>`).join('')}${rts.map(([n,t])=>`<b class="rtick" style="left:${(t-lo)/W*100}%" title="${esc(n)} ${hhmm(t)}"></b>`).join('')}</div><div class="dhrs" aria-hidden="true">${hrs.map(h=>`<span style="left:${(d0+h*36e5-lo)/W*100}%">${h}</span>`).join('')}</div>
+ return`<div class="dbar" role="img" aria-label="今天的时间线">${segs.map(x=>`<i class="seg c-${esc(x.cat)}${x.live?' live':''}" style="left:${(x.s-lo)/W*100}%;width:${Math.max(.4,(x.e-x.s)/W*100)}%" title="${esc(x.act)} ${hhmm(x.s)}–${hhmm(x.e)}"></i>`).join('')}${rts.map(([n,t])=>`<b class="rtick" style="left:${(t-lo)/W*100}%" title="${esc(n)} ${hhmm(t)}"></b>`).join('')}</div><div class="dhrs" aria-hidden="true">${hrs.map(h=>`<span style="left:${(d0+h*36e5-lo)/W*100}%">${LD(d0+h*36e5).getHours()}</span>`).join('')}</div>
  <div class="ctot">${catOrder(tot).map(([c,n])=>`<div><span class="cdot c-${c}"></span>${n} <b>${durTxt(tot[c]||0)}</b></div>`).join('')}${gap>6e4?`<div><span class="cdot c-gap"></span>没记录 <b>${durTxt(gap)}</b></div>`:''}</div>`}
 function awayInfo(){const a=P.away;if(!a||!okNum(a.t))return null;const e=okNum(a.e)?a.e:Date.now();return{s:a.t,e,ms:Math.max(0,e-a.t),open:!okNum(a.e)}}
 function vAway(){const g=awayInfo();if(!g||(g.open&&g.ms<2*MIN))return'';
  const chips=catPick('away','away-fill','<button class="chip cpc" data-act="away-fill" data-n="__break"><span class="cdot c-break"></span>休息</button>');
  return`<section class="card away" aria-label="离开时做了什么"><h2>离开了 <span id="awayDur">${durTxt(g.ms)}</span>，这段做了什么？</h2><p class="mut small" style="margin:0 0 10px">${hm(g.s)} 点了停止${g.open?'，一直到现在':`，到 ${hm(g.e)} 回来`}。点一下就补进时间轴。</p><div class="acts" style="margin-top:0;max-width:none">${chips}</div><div class="row" style="margin-top:12px"><button class="btn ghost" data-act="away-split">分几段补</button><button class="btn ghost" data-act="away-skip">不记这段</button></div></section>`}
-function fillAway(name){const g=awayInfo();if(!g)return;const brk=name==='__break',cat=brk?'break':actCat(name),act=brk?'休息':name,k=dkey(new Date(g.s));
+function fillAway(name){const g=awayInfo();if(!g)return;const brk=name==='__break',cat=brk?'break':actCat(name),act=brk?'休息':name,k=dayOf(g.s);
  return loadDay(k).then(d=>{const seg={id:uid(),s:g.s,e:g.e,cat,act,label:'补记'};d.segs.push(seg);if(bk(cat)==='study'){const min=Math.round((g.e-g.s)/MIN);if(min>=1)d.sessions.push({s:g.s,e:g.e,min,sub:act,label:'补记',tomato:false,sid:seg.id})}saveDay(k);P.away=null;saveRun(0);S.ui.flash={msg:`补上了：${act} ${durTxt(g.e-g.s)}（${hm(g.s)}–${hm(g.e)}）。`,until:Date.now()+5000};render()})}
 const TL_PX=1.4;
-const atDay=(k,v)=>{const q=parseHM(v);if(!q)return null;const[h,m]=q.split(':').map(Number);const d=parseD(k);d.setHours(h,m,0,0);return d.getTime()};
+const atDay=(k,v)=>{const q=parseHM(v);if(!q)return null;const[h,m]=q.split(':').map(Number);return wallAt(k,h,m)};
 function addSeg(k,s,e,a,label,dz){return placeSeg(k,mkSegFrom(a,s,e,label==null?'补记':label,dz))}
 function tlPop(k,H){const f=S.ui.tlFill,g=S.ui.tlSel;
  if(f&&f.k===k){const top=Math.max(0,Math.min(H-250,f.y-20));return`<div class="tlpop" style="top:${top.toFixed(0)}px" role="dialog" aria-label="补记一段"><b>补记一段</b><div class="segf"><label>开始${TIN('data-in="tlf" data-f="s"',f.s)}</label><label>结束${TIN('data-in="tlf" data-f="e"',f.e)}</label><label>做了什么<select id="tlfA" data-ch="tlf-a">${actOptions(f.a)}</select></label></div><input type="text" data-in="tlf" data-f="lab" value="${esc(f.lab||'')}" placeholder="备注（可选）" aria-label="备注" style="margin-top:8px"><label class="dzl"><input type="checkbox" data-ch="tlf-dz" ${f.dz?'checked':''}>这段是分心</label><p class="err">${esc(f.err||'')}</p><div class="row"><button class="btn pri" data-act="tlf-ok">补上</button><button class="btn ghost" data-act="tlf-x">取消</button></div></div>`}
@@ -1036,29 +1157,31 @@ function tlPop(k,H){const f=S.ui.tlFill,g=S.ui.tlSel;
 function tlDayKey(){const t=today(),k=S.ui.tlDay;return k&&k<t?k:t}
 function vTL(){const k=tlDayKey(),isT=k===today(),d=S.days[k];if(!d)return'<p class="mut">正在读取…</p>';
  const now=Date.now(),segs=daySegs(k).map(x=>Object.assign({},x)),g=awayInfo();
- if(g&&dkey(new Date(g.s))===k&&g.ms>=6e4)segs.push({s:g.s,e:g.e,cat:'away',act:'离开 iPad',label:'还没补',away:true});
+ if(g&&dayOf(g.s)===k&&g.ms>=6e4)segs.push({s:g.s,e:g.e,cat:'away',act:'离开 iPad',label:'还没补',away:true});
  segs.sort((a,b)=>a.s-b.s);
  const rts=Object.entries(d.rt||{}).filter(([,t])=>okNum(t)).map(([k2,t])=>[rtName(k2),t]).sort((a,b)=>a[1]-b[1]);
- const d0=parseD(k).getTime(),pts=[...segs.flatMap(x=>[x.s,x.e]),...rts.map(r=>r[1]),...(isT?[now]:[])];
+ const d0=dayStart(k),DL=dayLenH(k),pts=[...segs.flatMap(x=>[x.s,x.e]),...rts.map(r=>r[1]),...(isT?[now]:[])];
  let h0=5,h1=21;if(pts.length){h0=Math.min(h0,Math.floor((Math.min(...pts)-d0)/36e5));h1=Math.max(h1,Math.ceil((Math.max(...pts)-d0)/36e5))}
- h0=Math.max(0,h0);h1=Math.min(24,Math.max(h1,h0+1));
+ h0=Math.max(0,h0);h1=Math.min(DL,Math.max(h1,h0+1));
  const lo=d0+h0*36e5,hi=d0+h1*36e5,H=(hi-lo)/6e4*TL_PX,y=t=>(Math.min(hi,Math.max(lo,t))-lo)/6e4*TL_PX;
  const vis=segs.filter(x=>x.e>lo&&x.s<hi),out=[];let cl=[],clEnd=-Infinity,lanes=[];
  const flush=()=>{const n=Math.max(1,lanes.length);cl.forEach(o=>o.n=n);cl=[];lanes=[]};
  vis.forEach(x=>{if(x.s>=clEnd)flush();let li=lanes.findIndex(end=>end<=x.s);if(li<0){li=lanes.length;lanes.push(0)}lanes[li]=x.e;const o={x,li,n:1};cl.push(o);out.push(o);clEnd=Math.max(clEnd,x.e)});flush();
- const hours=[];for(let h=h0;h<=h1;h++)hours.push(`<div class="tlh" style="top:${((h-h0)*60*TL_PX).toFixed(1)}px"><span>${h}:00</span></div>`);
+ const hours=[];for(let h=h0;h<=h1;h++)hours.push(`<div class="tlh" style="top:${((h-h0)*60*TL_PX).toFixed(1)}px"><span>${hourLab(d0+h*36e5)}</span></div>`);
  const blocks=out.map(({x,li,n})=>{const top=y(x.s),act=x.away?'data-act="tl-away"':x.live?'':`data-act="tl-seg" data-id="${esc(x.id)}" data-y="${y(x.e).toFixed(0)}"`,sel=S.ui.tlSel&&S.ui.tlSel.id===x.id?' sel':'',ht=Math.max(3,y(x.e)-top-1.5),sz=ht<11?' tiny':ht<30?' thin':'';const tm=`${hhmm(x.s)}–${x.live?'现在':hhmm(x.e)}`,dz=x.distr?' dz':'';
   return`<div class="tlb c-${esc(x.cat)}${x.live?' live':''}${sz}${sel}${dz}" ${act} style="top:${top.toFixed(1)}px;height:${ht.toFixed(1)}px;left:calc(${li} * 100% / ${n});width:calc(100% / ${n} - 3px)" title="${esc(x.act)} ${tm}"><b>${x.distr?'分心 · ':''}${esc(x.act)}</b><span>${tm} · ${durTxt(x.e-x.s)}${x.label?' · '+esc(x.label):''}</span></div>`}).join('');
  const gaps=[];let end=-Infinity;vis.forEach(x=>{if(end>-Infinity&&x.s-end>=30*6e4)gaps.push([end,x.s]);end=Math.max(end,x.e)});
  const gapH=gaps.map(([a,b])=>`<div class="tlgap" style="top:${y(a).toFixed(1)}px;height:${(y(b)-y(a)).toFixed(1)}px"><span>没记录 ${durTxt(b-a)}</span></div>`).join('');
- const urges=(d.distr||[]).filter(x=>okNum(x.t)&&x.t>=lo&&x.t<=hi),mk=[...rts.map(([n,t])=>({t,h:`<b>${hhmm(t)}</b> ${esc(n)}`,c:''})),...urges.map(x=>({t:x.t,h:`<b>${hhmm(x.t)}</b> 想分心·${esc(x.what)}`,c:' urge'}))].sort((a,b)=>a.t-b.t);
+ const flyH=trips().filter(tr=>tr.arr>lo&&tr.dep<hi).map(tr=>{const a=y(tr.dep),b=y(tr.arr),live=isT&&now>=tr.dep&&now<tr.arr;return`<div class="tlfly" style="top:${a.toFixed(1)}px;height:${Math.max(20,b-a).toFixed(1)}px"><span>✈ ${esc(tzCity(tr.from))} → ${esc(tzCity(tr.to))} · ${durTxt(tr.arr-tr.dep)}</span>${live?`<i class="tlplane" style="top:${(y(now)-a).toFixed(1)}px">✈</i>`:''}</div>`}).join('');
+ const zch=TZH().filter((x,i)=>i>0&&x.at>lo&&x.at<hi).map(x=>{const pv=zoneAt(x.at-1);return{x,pv,dm:tzOff(x.tz,x.at)-tzOff(pv,x.at-1)}}).filter(o=>o.dm||o.pv!==o.x.tz),zoneH=zch.map(({x})=>`<div class="tlzone" style="top:${y(x.at).toFixed(1)}px"></div>`).join('');
+ const urges=(d.distr||[]).filter(x=>okNum(x.t)&&x.t>=lo&&x.t<=hi),mk=[...rts.map(([n,t])=>({t,h:`<b>${hhmm(t)}</b> ${esc(n)}`,c:''})),...urges.map(x=>({t:x.t,h:`<b>${hhmm(x.t)}</b> 想分心·${esc(x.what)}`,c:' urge'})),...zch.map(({x,dm})=>({t:x.at,h:`<b>${hhmm(x.at)}</b> 📍 ${esc(tzCity(x.tz))}${dm?` · 时钟${dm<0?'拨慢':'拨快'} ${fmtH(Math.abs(dm)/60)} 小时`:''}`,c:' zone'}))].sort((a,b)=>a.t-b.t);
  let last=-Infinity;const rline=rts.map(([,t])=>`<div class="tlrl" style="top:${y(t).toFixed(1)}px"></div>`).join('')+urges.map(x=>`<div class="tlurge" style="top:${y(x.t).toFixed(1)}px" title="想分心：${esc(x.what)}"></div>`).join(''),rlab=mk.map(m=>{const top=Math.max(y(m.t)-9,last+1);last=top+18;return`<div class="tlrn${m.c}" style="top:${top.toFixed(1)}px">${m.h}</div>`}).join('');
  const nowH=isT&&now>=lo&&now<=hi?`<div class="tlnow" style="top:${y(now).toFixed(1)}px"><span>${hm(now)}</span></div>`:'';
  const tot=catTotals(segs.filter(x=>!x.away)),dd=parseD(k);
  const list=segs.length?`<ul class="log tllist">${segs.map(x=>`<li><time>${hhmm(x.s)}</time><div><span class="cdot c-${esc(x.cat)}"></span><b>${esc(x.act)}</b> ${hhmm(x.s)}–${x.live?'现在':hhmm(x.e)} · ${durTxt(x.e-x.s)}${x.label?' · '+esc(x.label):''}</div></li>`).join('')}</ul>`:'<p class="mut small">这天没有番茄钟记录。</p>';
- return`<div class="tlnav"><button class="btn ghost" data-act="tl-prev">← 前一天</button><div class="tlday"><b>${dd.getMonth()+1}月${dd.getDate()}日 ${WD[dd.getDay()]}</b>${isT?'<span class="mut small">今天</span>':'<button class="link" data-act="tl-today">回到今天</button>'}<input type="date" data-ch="tl-date" value="${k}" max="${today()}" aria-label="跳到某一天"></div><button class="btn ghost" data-act="tl-next" ${isT?'disabled':''}>后一天 →</button></div>
+ return`<div class="tlnav"><button class="btn ghost" data-act="tl-prev">← 前一天</button><div class="tlday"><b>${dd.getMonth()+1}月${dd.getDate()}日 ${WD[dd.getDay()]}${(()=>{const a=zoneAt(dayStart(k)),b=zoneAt(dayStart(addDays(k,1))-1);return a!==b?'<span class="small zonetag">✈ 这天换了时区</span>':a!==zoneAt(Date.now())?`<span class="small zonetag">${esc(tzCity(a))}时间</span>`:''})()}</b>${isT?'<span class="mut small">今天</span>':'<button class="link" data-act="tl-today">回到今天</button>'}<input type="date" data-ch="tl-date" value="${k}" max="${today()}" aria-label="跳到某一天"></div><button class="btn ghost" data-act="tl-next" ${isT?'disabled':''}>后一天 →</button></div>
  <div class="tlgrid"><section class="card tlsum"><h2>这一天的时间</h2><div class="ctot">${catOrder(tot).map(([c,n])=>`<div><span class="cdot c-${c}"></span>${n} <b>${durTxt(tot[c]||0)}</b></div>`).join('')}<div><span class="cdot c-dzk"></span>其中分心 <b>${durTxt(distrMs(segs))}</b></div><div><span class="cdot c-urge"></span>想分心 <b>${(d.distr||[]).length} 次</b></div></div>${rts.length?`<p class="sgroup">固定流程</p><p class="small" style="margin:0">${rts.map(([n,t])=>`${esc(n)} <b class="num">${hhmm(t)}</b>`).join(' · ')}</p>`:''}<details style="margin-top:12px"><summary>每一段的明细</summary>${list}</details><button class="btn" data-act="exp-day" data-k="${k}" style="margin-top:14px;width:100%">导出这天的图片</button></section>
- <section class="card tlmain"><p class="mut small" style="margin:0 0 6px">点空白处补记一段；点一段可以改时间、改成别的事、标成分心，或者删掉。</p><div class="tlwrap" style="height:${H.toFixed(0)}px" role="img" aria-label="${dd.getMonth()+1}月${dd.getDate()}日的竖版时间轴">${hours.join('')}<div class="tllane" data-act="tl-tap" data-lo="${lo}" data-k="${k}">${gapH}${blocks}${rline}${nowH}</div><div class="tlr">${rlab}</div>${tlPop(k,H)}</div>${segs.length?'':'<p class="mut small">这一天还没有番茄钟记录。</p>'}</section></div>`}
+ <section class="card tlmain"><p class="mut small" style="margin:0 0 6px">点空白处补记一段；点一段可以改时间、改成别的事、标成分心，或者删掉。</p><div class="tlwrap" style="height:${H.toFixed(0)}px" role="img" aria-label="${dd.getMonth()+1}月${dd.getDate()}日的竖版时间轴">${hours.join('')}<div class="tllane" data-act="tl-tap" data-lo="${lo}" data-k="${k}">${flyH}${zoneH}${gapH}${blocks}${rline}${nowH}</div><div class="tlr">${rlab}</div>${tlPop(k,H)}</div>${segs.length?'':'<p class="mut small">这一天还没有番茄钟记录。</p>'}</section></div>`}
 function vNow(){const c=P.cur,k=today();const head=c?`<p style="margin:0"><span class="cdot c-${c.kind==='break'?'break':c.cat}"></span><b>${c.kind==='break'?'休息':esc(c.act)}</b> · 从 ${hhmm(c.s)} 开始，已经 ${durTxt(Date.now()-c.s)}</p>`:'<p class="mut" style="margin:0">现在没在记录。</p>';
  return`<section class="card"><div class="row between"><h2>现在在做</h2><span class="row" style="gap:14px"><a class="link" href="#tl">竖版时间轴</a><a class="link" href="#focus">去番茄钟</a></span></div>${head}<div style="margin-top:14px">${dayBar(k)}</div></section>`}
 function vRoutine(k,bare){const d=S.days[k],r=S.settings.routine,am=r.filter(x=>x.g==='am'),pm=r.filter(x=>x.g!=='am');
@@ -1212,10 +1335,10 @@ function xPaint(ctx,dry,k,C,cards){const W=1080,PX=48,IN=36,d=S.days[k],now=Date
  cardStart('时间轴');
  let tx=PX+IN;catOrder(tot).forEach(([c,n])=>{font(22,400);const t=`${n} ${durTxt(tot[c]||0)}`,w=ctx.measureText(t).width+30;if(tx+w>W-PX-IN){tx=PX+IN;y+=38}if(!dry){ctx.fillStyle=catCol(c);ctx.beginPath();ctx.arc(tx+9,y+15,9,0,7);ctx.fill()}txt(t,tx+24,y+23,C.mut,22);tx+=w+14});y+=52;
  const rts=Object.entries(d.rt||{}).filter(([,t])=>okNum(t)).map(([kk,t])=>[rtName(kk),t]).sort((a,b)=>a[1]-b[1]);
- const d0=dd.getTime(),pts=[...segs.flatMap(x=>[x.s,x.e]),...rts.map(r=>r[1])];let h0=6,h1=21;if(pts.length){h0=Math.floor((Math.min(...pts)-d0)/36e5);h1=Math.ceil((Math.max(...pts)-d0)/36e5)}h0=Math.max(0,Math.min(h0,23));h1=Math.min(24,Math.max(h1,h0+2));
+ const d0=dayStart(k),pts=[...segs.flatMap(x=>[x.s,x.e]),...rts.map(r=>r[1])];let h0=6,h1=21;if(pts.length){h0=Math.floor((Math.min(...pts)-d0)/36e5);h1=Math.ceil((Math.max(...pts)-d0)/36e5)}const DL=dayLenH(k);h0=Math.max(0,Math.min(h0,DL-1));h1=Math.min(DL,Math.max(h1,h0+2));
  const lo=d0+h0*36e5,hi=d0+h1*36e5,mins=(h1-h0)*60,PXM=Math.max(.9,Math.min(1.6,1300/mins)),top=y+12,x0=PX+IN,bx=x0+80,bw=470,rx=bx+bw+30,rmax=W-PX-IN;
  const Y=t=>top+(Math.min(hi,Math.max(lo,t))-lo)/6e4*PXM;
- for(let h=h0;h<=h1;h++){const yy=top+(h-h0)*60*PXM;if(!dry){ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x0+64,yy);ctx.lineTo(rmax,yy);ctx.stroke()}txt(`${h}:00`,x0,yy+8,C.mut,20,600)}
+ for(let h=h0;h<=h1;h++){const yy=top+(h-h0)*60*PXM;if(!dry){ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x0+64,yy);ctx.lineTo(rmax,yy);ctx.stroke()}txt(hourLab(d0+h*36e5),x0,yy+8,C.mut,20,600)}
  const vis=segs.filter(x=>x.e>lo&&x.s<hi).sort((a,b)=>a.s-b.s),out=[];let cl=[],clEnd=-Infinity,lanes=[];const flush=()=>{const n=Math.max(1,lanes.length);cl.forEach(o=>o.n=n);cl=[];lanes=[]};
  vis.forEach(x=>{if(x.s>=clEnd)flush();let li=lanes.findIndex(e=>e<=x.s);if(li<0){li=lanes.length;lanes.push(0)}lanes[li]=x.e;const o={x,li,n:1};cl.push(o);out.push(o);clEnd=Math.max(clEnd,x.e)});flush();
  let end=-Infinity;vis.forEach(x=>{if(end>-Infinity&&x.s-end>=30*6e4){const a=Y(end),b=Y(x.s);if(!dry){ctx.save();ctx.setLineDash([8,7]);rr(bx,a+2,bw,b-a-4,10,null,C.line,2);ctx.restore()}txt(`没记录 ${durTxt(x.s-end)}`,bx+bw/2,(a+b)/2+8,C.mut,20,400,'center')}end=Math.max(end,x.e)});
@@ -1252,7 +1375,7 @@ function xPaint(ctx,dry,k,C,cards){const W=1080,PX=48,IN=36,d=S.days[k],now=Date
  const dzs=segs.filter(x=>x.distr),urges=d.distr||[];
  if(dzs.length||urges.length){cardStart('分心');dzs.forEach(x=>para(`${hhmm(x.s)}–${hhmm(x.e)}  ${x.act} ${durTxt(x.e-x.s)}${x.label?' · '+x.label:''}`,PX+IN,CW,25,C.ink));urges.forEach(x=>para(`${hhmm(x.t)}  想去${x.what}${x.doing?'（当时在'+x.doing+'）':''}`,PX+IN,CW,24,C.mut));cardEnd()}
  // curiosity
- const ideas=((S.curio&&S.curio.items)||[]).filter(x=>okNum(x.t)&&dkey(new Date(x.t))===k);
+ const ideas=((S.curio&&S.curio.items)||[]).filter(x=>okNum(x.t)&&dayOf(x.t)===k);
  if(ideas.length){cardStart('Idea');ideas.forEach(x=>para(`【${CKN[x.kind]||'想法'}】${x.text}`,PX+IN,CW,26,C.ink));cardEnd()}
  // notes
  if((d.notes||[]).length){cardStart('随手记');d.notes.slice().sort((a,b)=>a.t-b.t).forEach(n=>para(`${hhmm(n.t)}  ${n.text}`,PX+IN,CW,25,C.ink));cardEnd()}
@@ -1291,7 +1414,7 @@ function pvaRows(L){const mx=Math.max(1,...L.map(x=>Math.max(x.est,x.sp)))*1.08;
  return`<ul class="pva">${L.map(x=>{const over=x.est&&x.sp>x.est+2;return`<li><div class="pvt"><span>${x.done?'✓ ':''}${esc(x.t)}${x.sub?` <span class="mut small">${esc(x.sub)}</span>`:''}</span><span class="small ${over?'warn':'mut'}" style="white-space:nowrap">${x.est?'预计 '+durTxt(x.est*6e4)+' · ':''}${x.sp?'实际 '+durTxt(x.sp*6e4):'还没计时'}${x.est&&x.sp?' · '+diffTxt(x.est,x.sp):''}</span></div><div class="pvb" aria-hidden="true"><i class="${over?'over':''}" style="width:${(x.sp/mx*100).toFixed(1)}%"></i>${x.est?`<em style="left:${(x.est/mx*100).toFixed(1)}%"></em>`:''}</div></li>`}).join('')}</ul>`}
 function vPva(d){const L=[...d.three,...(d.want||[])].filter(x=>x.t&&x.t.trim()&&x.tid).map(x=>({t:x.t.trim(),est:+x.est||0,sp:spentMin(x.tid),done:!!x.done,sub:x.sub||''})).filter(x=>x.est||x.sp);
  return`<section class="card" style="margin-bottom:20px"><h2>预计和实际</h2>${L.length?`<p class="mut small" style="margin-top:0">竖线是预计的时间，色条是实际用的。只算在番茄钟的圆里点了这件任务的计时，跨天会累加。</p>${pvaRows(L)}`:'<p class="mut small" style="margin:0">给今天的任务标上预计时间；计时的时候，在番茄钟里点小类别，再在弹出的圆里点这件任务，这里就能对比预计和实际。</p>'}</section>`}
-function weekPva(mon){const a=parseD(mon).getTime(),b=parseD(addDays(mon,7)).getTime(),g={};
+function weekPva(mon){const a=dayStart(mon),b=dayStart(addDays(mon,7)),g={};
  S.tasks.items.filter(t=>t.done&&t.doneAt>=a&&t.doneAt<b&&+t.est>0).forEach(t=>{const sp=spentMin(t.id);if(!sp)return;const o=g[t.sub||'']||(g[t.sub||'']={n:0,e:0,s:0});o.n++;o.e+=+t.est;o.s+=sp});
  return Object.entries(g).sort((x,y)=>y[1].s-x[1].s)}
 function vWeekPva(mon){const G=weekPva(mon);if(!G.length)return`<section class="card" style="margin-bottom:20px"><h2>做一件事到底要多久</h2><p class="mut small" style="margin:0">这周还没有"标了预计时间、计过时、而且做完了"的任务。做完几件，这里会按小类别告诉你：估的时间和实际差多少。</p></section>`;
@@ -1326,7 +1449,7 @@ const SETPG=[
  {g:'每天',id:'routine',n:'固定流程',ic:SI('<path d="M5 12.5l3 3 6-7"/><path d="M13.5 17.5H20M16 12.5h4M17.5 7.5H20"/>'),c:'#a855f7',sum:()=>`${(S.settings.routine||[]).length} 项`,v:()=>vRoutineSet()},
  {g:'每天',id:'target',n:'学习目标',ic:SI('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2"/>'),c:'#d94f0c',sum:()=>{const r=S.settings.ramp;return`本周每天 ${weekTgt(monday(today()))} 小时${r?` · 逐周加到 ${r.goal}`:''}`},v:()=>vTargetSet()},
  {g:'数据',id:'data',n:'数据与备份',ic:SI('<ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>'),c:'#5b6270',sum:()=>bkAgo().txt,warn:()=>bkAgo().red,v:()=>vDataSet()}];
-const PAGE_DESC={job:'打工的价目、每天要做的活、每月收入。关掉后，"今天"页、复盘和周报里的打工收入也一起藏起来。'};
+const PAGE_DESC={travel:'记下飞行的行程：算到达时是当地几点，出发前后提醒你怎么倒时差；飞行时整个应用换成天空的样子。',job:'打工的价目、每天要做的活、每月收入。关掉后，"今天"页、复盘和周报里的打工收入也一起藏起来。'};
 function vPagesSet(){return`<section class="card"><h2>显示哪些页面</h2><p class="mut small" style="margin-top:0">不是每个人都用得上。关掉只是藏起来，里面的数据都还在，再打开就回来了。</p>${Object.entries(OPT_TABS).map(([id,n])=>`<label class="tog"><span><b>${n}</b><br><span class="mut small">${PAGE_DESC[id]||''}</span></span><input type="checkbox" data-ch="show-tab" data-id="${id}" ${showTab(id)?'checked':''}></label>`).join('')}</section>
  <section class="card" style="margin-top:16px"><h2>货币</h2><p class="mut small" style="margin-top:0">打工的报酬和收入用哪种钱显示。只换符号，不做汇率换算，数字保持不变。</p><select data-ch="cur" aria-label="货币" style="max-width:320px">${CURS.map(([c,s,n])=>`<option value="${c}" ${curOf()[0]===c?'selected':''}>${n}（${s.trim()}）</option>`).join('')}</select><p class="small">显示出来是这样：<b>${money(128.5)}</b></p></section>`}
 function vSetup(){const cur=SETPG.find(x=>x.id===S.ui.setPg),pg=cur||SETPG[0];let gi='';
@@ -1488,7 +1611,7 @@ const ACT={
  'dz5-back':()=>{const z=P.dz;if(!z||z.e)return;z.e=Date.now();saveRun(0);buildTrack();render()},
  'dz5-skip':()=>{P.dz=null;S.ui.dzNote='';saveRun(0);render()},
  'dz5-fill':b=>{const z=P.dz;if(!z||!z.e)return;const n=b.dataset.n,note=(S.ui.dzNote||'').trim();if(S.ui.dzCurio&&!note){const er=$id('dz5err');if(er)er.textContent='写一句想查或想做的东西，才能放进Idea 清单。';return}
-  const k=dkey(new Date(z.s));loadDay(k).then(()=>{const r=placeSeg(k,mkSegFrom(n,z.s,Math.max(z.e,z.s+6e4),note,true));if(S.ui.dzCurio&&note){S.curio.items.unshift({id:uid(),text:note,kind:'idea',t:Date.now(),done:false,week:'',out:''});save('curio',S.curio)}
+  const k=dayOf(z.s);loadDay(k).then(()=>{const r=placeSeg(k,mkSegFrom(n,z.s,Math.max(z.e,z.s+6e4),note,true));if(S.ui.dzCurio&&note){S.curio.items.unshift({id:uid(),text:note,kind:'idea',t:Date.now(),done:false,week:'',out:''});save('curio',S.curio)}
    P.dz=null;S.ui.dzNote='';saveRun(0);S.ui.flash={msg:`记下了：分心 · ${r.seg.act} ${durTxt(r.seg.e-r.seg.s)}。${placeMsg(r)}${S.ui.dzCurio&&note?'已放进Idea 清单。':''}欢迎回来。`,until:Date.now()+7000};S.ui.dzCurio=false;render()})},
  'distr-close':()=>{S.ui.distrOpen=false;render()},
  'distr-what':b=>{S.ui.distrWhat=b.dataset.w;render()},
@@ -1556,7 +1679,7 @@ Object.assign(ACT,{
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const id=e.target.id;if(id==='kshop'){e.preventDefault();ACT['k-shop-add']()}else if(id==='ktoday'){e.preventDefault();ACT['k-new-today']()}});
 document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.dataset&&t.dataset.jid){if(t.open)S.ui.jopen=t.dataset.jid;else if(S.ui.jopen===t.dataset.jid)S.ui.jopen=null}},true);
 
-const todayAt=v=>{const q=parseHM(v);if(!q)return null;const[h,m]=q.split(':').map(Number);const d=parseD(today());d.setHours(h,m,0,0);return d.getTime()};
+const todayAt=v=>atDay(today(),v);
 const saveSet=d=>save('settings',S.settings,d);
 Object.assign(IN,{
  tlf:el=>{const f=S.ui.tlFill;if(f){f[el.dataset.f]=el.value;f.err=''}},
@@ -1583,6 +1706,7 @@ Object.assign(CH,{
  deftgt:el=>{const v=parseFloat(el.value);if(isNaN(v)||v<0||v>14){el.setAttribute('aria-invalid','true');return}S.settings.defTarget=v;saveSet();render()},
  'show-tab':el=>{const s=S.settings.show||(S.settings.show={});s[el.dataset.id]=el.checked;saveSet();render()},
  cur:el=>{if(!CURS.some(c=>c[0]===el.value))return;S.settings.cur=el.value;saveSet();render()},
+ trf:el=>{const d=trDraft();d[el.dataset.f]=el.value;d.err='';const c=$id('trcalc');if(c)c.innerHTML=trCalcHTML()},
  'cat-skin':el=>{if(!LOOKS.some(x=>x[0]===el.value))return;if(!PS().skins)PS().skins={};PS().skins[el.dataset.id]=el.value;saveSet();ptick(true)},
  'cat-col':el=>{const x=catOf(el.dataset.id);if(x&&/^#[0-9a-f]{6}$/i.test(el.value)){x.col=el.value;saveSet();render()}},
  'act-c':el=>{const x=S.settings.acts[+el.dataset.i];if(x){x.c=el.value;saveSet();render()}},
@@ -1594,7 +1718,7 @@ Object.assign(CH,{
  'tle-a':el=>{if(S.ui.tlSel)S.ui.tlSel.a=el.value},
  'tlf-a':el=>{if(S.ui.tlFill)S.ui.tlFill.a=el.value},
  'tl-date':async el=>{const v=el.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return;S.ui.tlFill=null;S.ui.tlSel=null;S.ui.tlDay=v<today()?v:null;await loadDay(tlDayKey());render()}});
-IN.rd=el=>CH.rd(el);
+IN.rd=el=>CH.rd(el);IN.trf=el=>CH.trf(el);
 Object.assign(ACT,{
  'tr-start':b=>{const n=b.dataset.n;if(P.cur&&P.cur.kind==='act'&&P.cur.act===n)return;startAct(n)},
  'tr-pick':b=>{const n=b.dataset.n,c=P.cur;if(todayTagged(n).length){showRing(n);return}const was=S.ui.pick===n&&!S.ui.pickTid;S.ui.pickTid=null;S.ui.pick=(was||(c&&c.kind==='act'&&c.act===n&&!c.tid))?null:n;S.ui.custT=null;const a=$id('acts');if(a)a.innerHTML=actChips();ptick(true)},
@@ -1638,7 +1762,7 @@ Object.assign(ACT,{
   const r=b.getBoundingClientRect(),yy=ev.clientY-r.top,lo=+b.dataset.lo,k=b.dataset.k,t=lo+yy/TL_PX*6e4,now=Date.now(),isT=k===today();
   if(isT&&t>now+60e3){flash('还没到这个时间。');return}
   const segs=daySegs(k);if(segs.some(x=>x.s<t&&x.e>t))return;
-  const d0=parseD(k).getTime(),dEnd=d0+864e5-6e4,f5=v=>Math.floor(v/3e5)*3e5;
+  const d0=dayStart(k),dEnd=dayStart(addDays(k,1))-6e4,f5=v=>Math.floor(v/3e5)*3e5;
   const pe=segs.filter(x=>x.e<=t).reduce((m,x)=>Math.max(m,x.e),-Infinity),ns=segs.filter(x=>x.s>=t).reduce((m,x)=>Math.min(m,x.s),Infinity);
   let s=pe>-Infinity?pe:Math.max(d0,f5(t)),e=ns<Infinity?ns:Math.min(s+36e5,isT?now:dEnd,dEnd);if(isT)e=Math.min(e,now);if(e<=s)e=Math.min(s+30*6e4,isT?now:dEnd);
   S.ui.tlFill={k,s:hhmm(s),e:hhmm(e),a:(S.ui.tlFill&&S.ui.tlFill.a)||S.ui.tlLastA||'',lab:'',y:yy,err:''};S.ui.tlSel=null;render()},
@@ -1687,6 +1811,12 @@ Object.assign(ACT,{
  'ramp-off':()=>{const m0=monday(today()),v=weekTgt(m0);S.settings.ramp=null;S.settings.defTarget=v;S.ui.rd=null;saveSet();flash(`不再逐周增加了。没单独改过的周都按 ${v} 小时算。`);render()},
  'tgt-off':b=>{const d=+b.dataset.d;S.ui.tgtOff=d?(S.ui.tgtOff||0)+d*4:0;render()},
  'tgt-auto':b=>{delete S.settings.targets[b.dataset.w];saveSet();render()},
+ 'trip-save':()=>{const d=trDraft(),c=trCalc(d);if(!c){d.err=!d.to?'选一下飞到哪里':!parseHM(d.time)?'起飞时间看不懂，试试 10:30 或 1030':!((+d.dh||0)*60+(+d.dm||0)>0)?'填一下飞多久':'先把上面填完整';render();return}if(c.dur>30*60){d.err='飞行时间太长了，检查一下小时数';render();return}
+  const tr={id:uid(),from:c.from,to:c.to,dep:c.dep,arr:c.arr};S.settings.trips.push(tr);S.settings.trips.sort((a,b)=>a.dep-b.dep);rebuildTzh();saveSet();S.ui.trip=null;flash(`记下了：${tzCity(tr.from)} → ${tzCity(tr.to)}，到达时是当地 ${fmtIn(tr.arr,tr.to)}。`);render()},
+ 'trip-del':b=>{const id=b.dataset.id,key='tr'+id;if(S.ui.delKey!==key){S.ui.delKey=key;render();return}S.ui.delKey=null;S.settings.trips=trips().filter(x=>x.id!==id);rebuildTzh();saveSet();render()},
+ 'fly-delay':b=>{const m=+b.dataset.m||30,now=Date.now(),tr=tripNow(now)||trips().filter(x=>x.dep>now).sort((a,c)=>a.dep-c.dep)[0];if(!tr)return;if(now<tr.dep)tr.dep+=m*6e4;tr.arr+=m*6e4;rebuildTzh();saveSet();flash(`改好了：${tzCity(tr.to)}当地 ${hmIn(tr.arr,tr.to)} 到。`);render()},
+ 'fly-land':()=>{const now=Date.now(),tr=tripNow(now);if(!tr)return;tr.arr=now;rebuildTzh();saveSet();flash(`欢迎来到${tzCity(tr.to)}！当地时间 ${hmIn(now,tr.to)}，之后按当地时间记录。`);render()},
+ 'fly-tip':()=>{S.ui.flyTip=(S.ui.flyTip||0)+1;render()},
  'cat-add':()=>{const cols=['#ef4444','#14b8a6','#ec4899','#84cc16','#0ea5e9','#f97316','#6366f1','#78716c'],used=CATS().map(x=>x.col),col=cols.find(c=>!used.includes(c))||cols[0];S.settings.cats.push({id:'k'+uid(),n:'新类别',col});saveSet();render()},
  'cat-del':b=>{const id=b.dataset.id,x=catOf(id);if(!x||BASE_CATS.some(c=>c.id===id))return;if(S.ui.delKey!=='c'+id){S.ui.delKey='c'+id;render();return}S.ui.delKey=null;x.del=true;S.settings.acts.forEach(a=>{if(a.c===id)a.c='life'});saveSet();render()}});
 
@@ -1710,9 +1840,9 @@ document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.c
 async function doBackup(b){if(S.ui.bkBusy)return'busy';S.ui.bkBusy=true;let r='fail';
  try{const ready=BKP&&BKP.blob&&Date.now()-BKP.t<20000?BKP.blob:null;BKP=null;if(!ready&&b)b.textContent='正在打包…';const blob=ready||await prepBackup();if(b)b.textContent='正在打开分享…';r=await saveFile(blob,'belay-'+today()+'.json');if(r==='saved'){S.meta.lastBackup=Date.now();save('meta',S.meta)}}catch(e){console.error(e)}
  S.ui.bkBusy=false;S.ui.bkMsg=r==='cancel'?'取消了，这次没有备份。':r==='fail'?'备份没成功，再试一次。':'备份好了。iPad 上选"存储到文件"，放进 iCloud 云盘或"我的 iPad"，旧的那份可以删掉。';render();return r}
-function bkAgo(){const t=S.meta&&S.meta.lastBackup;if(!t)return{txt:'还没备份过',red:true};const n=Math.round((parseD(today())-parseD(dkey(new Date(t))))/864e5);return{txt:n<=0?'今天备份过了':`距离上次备份已 ${n} 天`,red:n>2}}
+function bkAgo(){const t=S.meta&&S.meta.lastBackup;if(!t)return{txt:'还没备份过',red:true};const n=Math.round((parseD(today())-parseD(dayOf(t)))/864e5);return{txt:n<=0?'今天备份过了':`距离上次备份已 ${n} 天`,red:n>2}}
 function vBkBanner(){const m=S.meta||{};if(m.bkSnooze===today())return'';const t=m.lastBackup;let msg;
- if(!t){if(Object.keys(S.stats.days).length<3)return'';msg='还没备份过。'}else{const n=Math.round((parseD(today())-parseD(dkey(new Date(t))))/864e5);if(n<7)return'';msg=`已经 ${n} 天没备份了。`}
+ if(!t){if(Object.keys(S.stats.days).length<3)return'';msg='还没备份过。'}else{const n=Math.round((parseD(today())-parseD(dayOf(t)))/864e5);if(n<7)return'';msg=`已经 ${n} 天没备份了。`}
  return`<section class="card bkban" role="status"><p><b>${msg}</b><span class="mut small"> 存一份到"文件"App，万一 iPad 出问题，记录还在。</span></p><button class="btn pri" data-act="bk-save" ${S.ui.bkBusy?'disabled':''}>现在备份</button><button class="link" data-act="bk-later">明天再说</button></section>`}
 function vBackupCard(){const a=bkAgo();return`<section class="card" style="margin-top:20px"><div class="row between"><div><h2 style="margin-bottom:4px">备份</h2><p class="small ${a.red?'warn':'mut'}" style="margin:0">${a.txt}${a.red?'，今晚存一份吧':''}</p></div><button class="btn pri" data-act="bk-save" ${S.ui.bkBusy?'disabled':''}>备份全部数据</button></div>${S.ui.bkMsg?`<p class="small" style="margin:10px 0 0">${esc(S.ui.bkMsg)}</p>`:''}<p class="mut small" style="margin:8px 0 0">要从备份恢复，去"设置"最下面。</p></section>`}
 function vDataSet(){const a=bkAgo();return`<section class="card" id="dataset"><h2>数据与备份</h2><p class="small" style="margin-top:0">记录只存在这台 iPad 上，不会上传到任何地方。删掉主屏幕图标或者清除 Safari 网站数据，记录就没了，所以要备份。备份会生成一个 .json 文件，里面是从第一天到现在的全部记录，只留最新的一份就够了。</p>${(()=>{const u=storeUsed(),kb=Math.max(1,Math.round(u/1024)),hi=u>3.5e6;return`<p class="small ${hi?'warn':'mut'}" style="margin-top:0">已经用了约 ${kb>=1024?(kb/1024).toFixed(1)+' MB':kb+' KB'}，浏览器一般给 5 MB 左右${hi?'，快满了，记得备份，并告诉 Claude 换更大的存储方式':'，还很宽裕'}。</p>`})()}<div class="row"><button class="btn pri" data-act="bk-save" ${S.ui.bkBusy?'disabled':''}>备份全部数据</button><span class="small ${a.red?'warn':'mut'}">${a.txt}</span></div>${S.ui.bkMsg?`<p class="small">${esc(S.ui.bkMsg)}</p>`:''}
@@ -1781,22 +1911,22 @@ async function route(){const h=location.hash.slice(1);S.tab=visTabs().some(t=>t[
  render();if(S.ui.scrollTo){const el=$id(S.ui.scrollTo);S.ui.scrollTo=null;if(el)el.scrollIntoView({block:'start'})}else window.scrollTo(0,0)}
 const isEditing=()=>{if(DRG)return true;const a=document.activeElement;return!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
 function tick(){if(S.mode!=='cloud'&&S.mode!=='local')return;
- const k=today();if(k!==S.lastDay){S.lastDay=k;if(P.away&&dkey(new Date(P.away.t))!==k){P.away=null;saveRun(0)}loadDay(k).then(()=>{if(!isEditing())render()},e=>{S.err=errMsg(e);syncUI()});return}
+ const k=today();if(k!==S.lastDay){S.lastDay=k;if(P.away&&dayOf(P.away.t)!==k){P.away=null;saveRun(0)}loadDay(k).then(()=>{if(!isEditing())render()},e=>{S.err=errMsg(e);syncUI()});return}
  if(S.ui.flash&&Date.now()>S.ui.flash.until){S.ui.flash=null;showFlash()}
- const mm=new Date().getMinutes();if(mm!==S.lastMin){const first=S.lastMin<0;S.lastMin=mm;if(!first&&(S.tab==='today'||S.tab==='tl')&&!isEditing())render()}}
+ const mm=new Date().getMinutes();if(mm!==S.lastMin){const first=S.lastMin<0;S.lastMin=mm;setFly();if(!first&&checkTz()&&!isEditing()){render();return}if(!first&&(S.tab==='today'||S.tab==='tl')&&!isEditing())render()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();Promise.resolve(f(b,e)).catch(err=>{S.err=errMsg(err);syncUI()})}});
 document.addEventListener('input',e=>{const el=e.target;if(el.dataset.in&&IN[el.dataset.in])IN[el.dataset.in](el);else if(el.dataset.be)BE(el)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($id('expov'))closeExport();closeRing()}});
 document.addEventListener('focusout',e=>{const el=e.target;if(!el.classList||!el.classList.contains('tin'))return;const v=el.value.trim();if(!v){el.removeAttribute('aria-invalid');return}const q=parseHM(v);if(q){el.value=q;el.removeAttribute('aria-invalid')}else el.setAttribute('aria-invalid','true')});
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset.ch&&CH[el.dataset.ch])CH[el.dataset.ch](el);else if(el.dataset.be)BE(el)});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;if(e.target.id==='bfIn'){e.preventDefault();ACT['bf-ok']();return}if(e.target.classList&&e.target.classList.contains('tin')){e.preventDefault();e.target.blur();return}if(e.target.id==='cnew'){e.preventDefault();ACT['c-add']()}else if(e.target.id==='tknew'){e.preventDefault();ACT['tk-add']()}else if(e.target.id==='convIn'){e.preventDefault();ACT['conv-ok']()}else if(e.target.id==='wantnew'){e.preventDefault();ACT['want-add']()}else if(e.target.id==='tipnew'){e.preventDefault();ACT['tip-add']()}else if(e.target.id==='custMin'){e.preventDefault();const b=document.querySelector('[data-act="cust-ok"]');if(b)ACT['cust-ok'](b)}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(P.cur&&P.audio==='ok'&&!track.paused)resync();if(P.away&&!isEditing()&&S.settings&&(S.mode==='cloud'||S.mode==='local'))render();else ptick(true)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(S.settings&&(S.mode==='local')&&checkTz()&&!isEditing())render();if(P.cur&&P.audio==='ok'&&!track.paused)resync();if(P.away&&!isEditing()&&S.settings&&(S.mode==='cloud'||S.mode==='local'))render();else ptick(true)}});
 window.addEventListener('pageshow',()=>ptick(true));
 window.addEventListener('hashchange',route);
 async function init(){S.mode='loading';S.err='';render();S.mode='local';
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
  try{await loadCore()}catch(e){S.mode='error';S.err='读取记录失败（'+(e&&(e.code||e.message)||'未知')+'）';render();return}
- S.lastDay=today();await route();try{const m=sessionStorage.getItem('belay:impDone');if(m){sessionStorage.removeItem('belay:impDone');flash(m)}}catch(e){}setTimeout(dailySnap,4000);if(!S.ticking){S.ticking=true;setInterval(tick,1000);setInterval(()=>ptick(),250)}}
+ checkTz();S.lastDay=today();await route();try{const m=sessionStorage.getItem('belay:impDone');if(m){sessionStorage.removeItem('belay:impDone');flash(m)}}catch(e){}setTimeout(dailySnap,4000);if(!S.ticking){S.ticking=true;setInterval(tick,1000);setInterval(()=>ptick(),250)}}
 /* 离线和更新：service worker 把应用存在设备上；发现新版本时显示提示条，点了才换 */
 function showUpdate(w){if($id('updbar'))return;const b=document.createElement('button');b.id='updbar';b.className='updbar';b.textContent='有新版本，点一下刷新';
  b.onclick=async()=>{b.textContent='正在更新…';b.disabled=true;try{await flushSaves()}catch(e){}w.postMessage('skipWaiting')};document.body.appendChild(b)}
