@@ -187,7 +187,13 @@ body.dragging .tlist.dover{outline:2.5px dashed var(--acc);outline-offset:4px}
 .sgroup{font-size:13px;color:var(--mut);margin:14px 0 8px}
 .flash{background:var(--acc2);border-radius:var(--r);padding:12px 16px;margin:0 0 16px}
 .banner{border:1px dashed var(--warn);color:var(--warn);border-radius:var(--r);padding:10px 14px;margin:0 0 16px;font-size:14px}
-.trow{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:10px;align-items:center;padding:6px 0}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) 110px 92px;gap:10px;align-items:center;padding:6px 0}
+.rampf{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:6px 0 4px}.rampf label{display:flex;align-items:center;gap:6px;white-space:nowrap}.rampf input,.rampf select{width:84px;min-height:40px;text-align:center}.rampf select{width:auto}
+.rampplan{background:var(--acc2,rgba(0,0,0,.04));border-radius:12px;padding:10px 12px;line-height:1.9}.rampplan b{font-family:var(--fn)}
+.tgtreset{min-height:32px;padding:0}
+.bkban{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-left:4px solid var(--warn);margin-bottom:16px}.bkban p{margin:0;flex:1 1 220px}
+.snapl{list-style:none;padding:0;margin:8px 0 0}.snapl li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.snapl li>span{flex:1}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.tog:first-of-type{border-top:0}.tog input{width:24px;height:24px;flex:none}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mut)}
 .err{color:var(--warn);font-size:13px;min-height:18px;margin:4px 0 0}
 .link{border:0;background:none;padding:6px 8px;min-height:40px;font-size:15px;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px;text-decoration-thickness:2px;cursor:pointer}
@@ -491,6 +497,8 @@ const toMin=t=>{const[h,m]=String(t||'0:0').split(':').map(Number);return(h||0)*
 const fromMin=m=>{m=Math.max(0,Math.min(1439,m));return`${pad(Math.floor(m/60))}:${pad(m%60)}`};
 const hhmm=t=>{const d=new Date(t);return`${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const md=k=>{const d=parseD(k);return`${d.getMonth()+1}/${d.getDate()}`};
+/* 不是今年的日期前面带上年份 */
+const mdy=k=>{const y=+k.slice(0,4);return(y!==new Date().getFullYear()?y+' ':'')+md(k)};
 const fmtH=h=>(Math.round(h*10)/10).toString();
 const fmtMin=m=>m<60?`${m} 分钟`:`${fmtH(m/60)} 小时`;
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -502,6 +510,14 @@ const CK=[['idea','想法'],['learn','想学'],['skill','小技能']];const CKN=
 const TOMATO_STYLES=[['tomato','熟番茄','你原来番茄钟的样子'],['green','青番茄','清爽的叶子绿'],['berry','蓝莓味','安静的蓝紫色'],['night','夜读','一直是深色，晚上不刺眼']];
 const OTHER_STYLES=[['min','清晨','极简干净，一眼看清今天'],['note','手账','点阵纸、钢笔蓝、手写标题'],['crag','岩壁','攀岩等级：达标 3 天升一级，连断两天降一级']];
 const TABS=[['today','今天'],['focus','番茄钟'],['tl','时间轴'],['job','打工'],['ideas','Idea'],['review','复盘'],['week','周报'],['setup','设置']];
+/* 有些页面不是每个人都用（打工、旅行），在"设置 → 页面和货币"里打开才显示 */
+const OPT_TABS={job:'打工'};
+const showTab=id=>!OPT_TABS[id]||!!(S.settings&&S.settings.show&&S.settings.show[id]);
+const visTabs=()=>TABS.filter(([id])=>showTab(id));
+/* 货币只换符号，不做汇率换算 */
+const CURS=[['CNY','¥','人民币'],['USD','$','美元'],['EUR','€','欧元'],['GBP','£','英镑'],['JPY','¥','日元'],['HKD','HK$','港币'],['TWD','NT$','新台币'],['MOP','MOP$','澳门元'],['AUD','A$','澳元'],['NZD','NZ$','新西兰元'],['CAD','C$','加元'],['SGD','S$','新加坡元'],['KRW','₩','韩元'],['MYR','RM','马来西亚林吉特'],['THB','฿','泰铢'],['CHF','CHF ','瑞士法郎']];
+const curOf=()=>CURS.find(c=>c[0]===(S.settings&&S.settings.cur))||CURS[0];
+const curSym=()=>curOf()[1],curName=()=>curOf()[2];
 const EST=[0,30,45,60,90,120,150,180,240];
 const DISTR=['Idea','游戏','视频','手机','发呆','其他'];
 const TPLN={wd:'工作日',sat:'周六',sun:'周日'};
@@ -513,12 +529,12 @@ const DEF_TPL={
 /* 旧版没把每周目标存进设置，而是直接用代码里的这张表。老用户第一次打开新版时把它搬进设置（loadCore 里的 mig.tgt），新用户不会用到。 */
 const LEGACY_TARGETS={'2026-11-23':4,'2026-11-30':4,'2026-12-07':5,'2026-12-14':6,'2026-12-21':0,'2026-12-28':6};
 const DEF_POMO={focusMin:25,tone:'ding',music:'',notify:false,skin:'neon',breakMin:10,targets:{study:25,fun:45,job:0,life:0}};
-/* 类别：四个自带的（学习、休闲、打工、生活）不能删，可以改名改色；自己加的类别要选"算作"哪一种，统计和番茄钟按那一种来算 */
+/* 类别：四个自带的（学习、休闲、打工、生活）不能删，可以改名改色；自己加的类别和它们平行，单独统计。只有"学习"算进每天的有效学习目标 */
 const BASE_CATS=[{id:'study',n:'学习',col:'#3b82f6',as:'study'},{id:'fun',n:'休闲',col:'#a855f7',as:'fun'},{id:'job',n:'打工',col:'#22a559',as:'job'},{id:'life',n:'生活',col:'#f2b33d',as:'life'}];
 const KIND_N={study:'学习',fun:'休闲',job:'打工',life:'生活'};
 const CATS=()=>(S.settings&&S.settings.cats)||BASE_CATS;
 const catOf=id=>CATS().find(x=>x.id===id);
-const bk=id=>id==='break'?'break':((catOf(id)||{}).as||id);
+const bk=id=>id;
 const catN=id=>id==='break'?'休息':((catOf(id)||{}).n||'其他');
 const catCol=id=>id==='break'?'#b4c8bc':((catOf(id)||{}).col||'#9aa0aa');
 const inkOn=hex=>{const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return'#fff';const n=parseInt(m[1],16),f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4},L=.2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255);return L>.4?'#2a2418':'#fff'};
@@ -532,7 +548,7 @@ const DEF_ACTS=[{n:'打工',c:'job'},{n:'做饭',c:'job'},{n:'吃饭',c:'life'},
 const rk=x=>x.id||x.n;
 const rtName=key=>{const x=((S.settings&&S.settings.routine)||[]).find(r=>rk(r)===key);return x?x.n:key};
 const DEF_ROUTINE=[{n:'起床',g:'am',at:'07:00'},{n:'洗漱',g:'am',at:''},{n:'出门走走',g:'am',at:''},{n:'列计划',g:'am',at:''},{n:'吃早饭',g:'am',at:''},{n:'午饭',g:'pm',at:'12:00'},{n:'午休',g:'pm',at:''},{n:'晚饭',g:'pm',at:'18:00'},{n:'睡觉',g:'pm',at:'22:30'}];
-const defSettings=()=>({theme:'',subjects:['数学','英语','物理','其他'],tpl:clone(DEF_TPL),tplWeek:'',targets:{},defTarget:6,sunRest:true,pomo:clone(DEF_POMO)});
+const defSettings=()=>({theme:'',subjects:['数学','英语','物理','其他'],tpl:clone(DEF_TPL),tplWeek:'',targets:{},defTarget:6,sunRest:true,pomo:clone(DEF_POMO),cur:'CNY',ramp:null});
 const newDay=()=>({three:[0,1,2].map(()=>({t:'',est:0,done:false})),want:[],risk:'',blocks:null,sessions:[],distr:[],notes:[],rev:{moment:'',change:'',done:false,rate:{},learned:'',grateful:''},jobs:null,dishes:[],segs:[],rt:{}});
 const S={db:null,mode:'loading',err:'',tab:'today',settings:null,stats:null,curio:null,job:null,kitchen:null,days:{},weeks:{},pending:0,lastDay:'',lastMin:-1,ticking:false,
  ui:{tlDay:null,custT:null,segPre:null,editDay:false,tplType:'wd',tplDraft:null,tplUnlock:false,distrOpen:false,distrWhat:'游戏',ddoing:null,sub:null,label:'',note:'',weekOf:null,aiBusy:false,cf:'all',cdone:false,ckind:'idea',delKey:null,flash:null,backup:null,partial:null,scrollTo:null,previewUntil:0,jobView:'today',jobMonth:null,jopen:null}};
@@ -549,7 +565,10 @@ async function flushSaves(){Object.keys(pend).forEach(k=>{clearTimeout(deb[k]);c
 function errMsg(e){const c=e&&e.code;return c==='quota_exceeded'?'存储空间满了，这次没保存上，先去设置里备份':c==='timeout'?'读取超时了，刷新一下再试':'保存失败（'+(c||(e&&e.message)||'未知')+'）'}
 function syncText(){return S.err?S.err:S.pending?'保存中…':'已保存'}
 function syncUI(){const el=$id('sync');if(el){el.textContent=syncText();el.classList.toggle('warn',!!S.err)}}
-function tgt(k){const st=S.settings;if(st.sunRest&&parseD(k).getDay()===0)return 0;const m=monday(k);const v=st.targets[m];return v==null?st.defTarget:+v}
+/* 每周目标：单独改过的周用改过的值；否则按"逐周增加"的计划（从起点每周加一点，加到最终目标就停）；都没有就用默认值 */
+function rampVal(m){const r=S.settings.ramp;if(!r||!r.from||m<r.from)return null;const n=Math.round((parseD(m)-parseD(r.from))/6048e5),s=+r.start||0,g=+r.goal||0,st=Math.abs(+r.step||1);return s<=g?Math.min(g,s+n*st):Math.max(g,s-n*st)}
+function weekTgt(m){const v=S.settings.targets[m];if(v!=null)return +v;const r=rampVal(m);return r==null?+S.settings.defTarget:r}
+function tgt(k){const st=S.settings;if(st.sunRest&&parseD(k).getDay()===0)return 0;return weekTgt(monday(k))}
 const dtype=k=>{const g=parseD(k).getDay();return g===6?'sat':g===0?'sun':'wd'};
 const sortB=a=>a.slice().sort((x,y)=>toMin(x.s)-toMin(y.s));
 const curBlocks=k=>sortB(S.days[k].blocks||S.settings.tpl[dtype(k)]||[]);
@@ -577,7 +596,9 @@ async function loadCore(){
  if(!Array.isArray(st2.routine)||!st2.routine.length)st2.routine=clone(DEF_ROUTINE);
  {const seen=new Set();st2.routine.forEach(x=>{if(!x.id){let id=x.n;while(seen.has(id))id=x.n+'-'+uid();x.id=id;S._migSave=true}seen.add(x.id)})}
  st2.mig=st2.mig||{};if(!st2.mig.pmWash){st2.mig.pmWash=1;const has=n=>st2.routine.some(x=>x.g!=='am'&&x.n===n);const add=['洗漱','洗澡'].filter(n=>!has(n)).map(n=>({id:'pm-'+n,n,g:'pm',at:'',nt:true}));if(add.length){const i=st2.routine.findIndex(x=>x.n==='睡觉');st2.routine.splice(i<0?st2.routine.length:i,0,...add)}S._migSave=true}
- if(!Array.isArray(st2.cats))st2.cats=[];BASE_CATS.forEach((b,i)=>{if(!st2.cats.some(x=>x.id===b.id)){st2.cats.splice(i,0,clone(b));S._migSave=true}});st2.cats.forEach(x=>{if(BASE_CATS.some(b=>b.id===x.id))x.as=x.id;else if(!KIND_N[x.as])x.as='life';if(!x.col)x.col='#9aa0aa';if(!x.n)x.n='未命名'});
+ if(!Array.isArray(st2.cats))st2.cats=[];BASE_CATS.forEach((b,i)=>{if(!st2.cats.some(x=>x.id===b.id)){st2.cats.splice(i,0,clone(b));S._migSave=true}});st2.cats.forEach(x=>{if(BASE_CATS.some(b=>b.id===x.id))x.as=x.id;else if(x.as){delete x.as;S._migSave=true}if(!x.col)x.col='#9aa0aa';if(!x.n)x.n='未命名'});
+ /* 老用户：打工页一直开着、钱一直按美元显示；新用户默认不显示打工页、用人民币 */
+ {const sh0=st&&st.show;st2.show=Object.assign({job:!!st},sh0||{});if(st&&!sh0)S._migSave=true;if(st&&!st.cur){st2.cur='USD';S._migSave=true}if(!CURS.some(c=>c[0]===st2.cur))st2.cur='CNY'}
  if(!st2.mig.tgt){st2.mig.tgt=1;if(st)for(const m in LEGACY_TARGETS)if(st2.targets[m]==null)st2.targets[m]=LEGACY_TARGETS[m];S._migSave=true}
  if(S._migSave)setTimeout(()=>{if(S._migSave&&S.settings){S._migSave=false;saveSet()}},1500);
  const pm2=st2.pomo;pm2.targets=Object.assign({study:+pm2.focusMin||25,fun:45,job:0,life:0},pm2.targets||{});if(!SKINS.some(x=>x[0]===pm2.skin))pm2.skin='neon';if(!pm2.skins||typeof pm2.skins!=='object')pm2.skins={study:'tomato',job:'work',life:'tomato',fun:pm2.skin};
@@ -771,7 +792,7 @@ function prender(now,force){const c=P.cur,e=c?now-c.s:0,ri=ringInfo(c,now),ringi
  else if(bk(c.cat)==='fun'){label=over?(club?'精力没电了！':ringing?'时间到！':`${c.act} · 超时了`):`休闲中 · ${c.act}`;sub=over?`超时 ${Math.floor((e-T)/MIN)} 分钟 · 每 10 分钟响一次，点"停止"或换一件事才不响`:T?`${hm(c.s+T)} 提醒你${club?' · 精力到 0 就没电':''}`:'不定时，一直记着'}
  else{label=`${bk(c.cat)==='job'?'努力打工中':catN(c.cat)} · ${c.act}`;sub=T?(over?'到你定的时间了':`${hm(c.s+T)} 提醒你`):'记录中'}
  $id('label').textContent=label;$id('sub').textContent=sub;
- const cn=$id('count');if(cn)cn.innerHTML=`今日 <b>${tcount()}</b> 颗`;
+ 
  const tt=$id('tipsTitle');if(tt)tt.textContent=BD.dataset.phase==='break'?'现在去：':'休息时可以做点啥';
  const tf=$id('tipsFoot');if(tf){const t=`休息每 ${brkMin()} 分钟提醒一次，点"继续"才结束。`;if(tf.textContent!==t)tf.textContent=t}
  const key=[st,c&&c.kind,c&&c.cat,c&&c.act,c&&c.target,P.audio,!!P.prev,ringing,over,preview,ridx,PS().tone,brkMin(),S.ui.custT,!!P.away,S.ui.pick,S.ui.bfOpen,S.ui.bfWarn,c&&c.pre].join('|');
@@ -802,7 +823,7 @@ function prender(now,force){const c=P.cur,e=c?now-c.s:0,ri=ringInfo(c,now),ringi
 }
  $id('status').innerHTML=s}
 function chooseTone(id){PS().tone=id;save('settings',S.settings);if(P.cur&&needsTrack(P.cur))buildTrack();else playPreview(id);if(S.tab==='setup')render();else ptick(true)}
-function refreshSide(){const k=today(),d=S.days[k];if(!d)return;const fl=$id('flog');if(fl)fl.innerHTML=vLog(d);const fp=$id('fprog');if(fp)fp.innerHTML=prog(k);const c=$id('count');if(c)c.innerHTML=`今日 <b>${tcount()}</b> 颗`;if(!$id('clock')&&(S.tab==='today'||S.tab==='tl')&&!isEditing())render()}
+function refreshSide(){const k=today(),d=S.days[k];if(!d)return;const fl=$id('flog');if(fl)fl.innerHTML=vLog(d);const fp=$id('fprog');if(fp)fp.innerHTML=prog(k);if(!$id('clock')&&(S.tab==='today'||S.tab==='tl')&&!isEditing())render()}
 const TOMATO_SVG=`<svg viewBox="0 0 240 240" role="img" aria-label="一颗会变熟的番茄"><defs><clipPath id="bodyClip"><path id="bodyPath" d="M120 60C80 52 42 82 42 124c0 46 36 72 78 72s78-26 78-72c0-42-38-72-78-64z"/></clipPath></defs><g class="ring" transform="rotate(-90 120 126)"><circle class="ring-bg" cx="120" cy="126" r="108"/><circle class="ring-fg" id="ringFg" cx="120" cy="126" r="108" stroke-dasharray="678.6" stroke-dashoffset="678.6"/></g><ellipse class="t-floor" cx="120" cy="206" rx="62" ry="7"/><g id="tom"><use href="#bodyPath" class="t-base"/><g clip-path="url(#bodyClip)"><g id="ripe" transform="translate(0 210)"><path class="wave" d="M-100 0q25-7 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V260H-100z"/></g><path class="t-shade" d="M198 124c0 46-36 72-78 72 34-6 62-34 62-76 0-24-10-44-26-56 24 8 42 30 42 60z"/></g><ellipse class="t-hi" cx="78" cy="98" rx="9" ry="17" transform="rotate(32 78 98)"/><path class="t-stem" d="M120 60q0-13 10-20"/><ellipse class="t-leaf" cx="103" cy="61" rx="17" ry="6" transform="rotate(-16 103 61)"/><ellipse class="t-leaf" cx="137" cy="61" rx="17" ry="6" transform="rotate(16 137 61)"/><ellipse class="t-leaf" cx="120" cy="66" rx="5.5" ry="10"/><g class="face"><g class="f-idle"><ellipse class="fill blink" cx="100" cy="128" rx="5.2" ry="7.2"/><ellipse class="fill blink" cx="140" cy="128" rx="5.2" ry="7.2"/><path d="M110 147q10 9 20 0"/></g><g class="f-focus"><path d="M89 113l14 4M151 113l-14 4"/><ellipse class="fill blink" cx="100" cy="129" rx="5" ry="5.6"/><ellipse class="fill blink" cx="140" cy="129" rx="5" ry="5.6"/><path d="M113 150h14"/></g><g class="f-break"><path d="M91 130q9-10 18 0M131 130q9-10 18 0"/><path class="fill" d="M109 144q11 13 22 0z"/><ellipse class="cheek" cx="83" cy="147" rx="9" ry="5"/><ellipse class="cheek" cx="157" cy="147" rx="9" ry="5"/></g><g class="f-pause"><circle class="fill" cx="100" cy="128" r="5.6"/><circle class="fill" cx="140" cy="128" r="5.6"/><circle cx="120" cy="151" r="4.5"/></g><g class="f-ring"><path d="M93 121l11 7.5-11 7.5M147 121l-11 7.5 11 7.5"/><path class="fill" d="M106 143q14 18 28 0z"/></g></g></g></svg>`;
 const MINI_TOMATO='<svg class="mini" viewBox="0 0 24 24" aria-hidden="true"><circle class="m-ripe" cx="12" cy="14" r="8.2"/><path class="m-leaf" d="M7.4 6.8c2 .1 3.4.9 4.6 2.2 1.2-1.3 2.6-2.1 4.6-2.2M12 9V3.8"/></svg>';
 const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
@@ -871,7 +892,7 @@ function render(){
  catCSS();const d=parseD(k),t=tgt(k),gr=grade();
  $id('hdr').innerHTML=`<div class="brand">${MINI_TOMATO}Belay</div><span class="date">${d.getMonth()+1}月${d.getDate()}日 ${WD[d.getDay()]} · ${t?`今日目标 ${t} 小时`:'休息日'}</span><span class="grade" title="攀岩等级">V${gr.g}</span><span class="sync" id="sync"></span>`;
  syncUI();
- $id('nav').innerHTML=TABS.map(([id,n])=>`<a href="#${id}" class="${S.tab===id?'on':''}" ${S.tab===id?'aria-current="page"':''}>${n}</a>`).join('');
+ $id("nav").innerHTML=visTabs().map(([id,n])=>`<a href="#${id}" class="${S.tab===id?'on':''}" ${S.tab===id?'aria-current="page"':''}>${n}</a>`).join('');
  const fl=S.ui.flash&&Date.now()<S.ui.flash.until?`<p class="flash" id="flashbox" role="status">${esc(S.ui.flash.msg)}</p>`:'';
  const ban='';
  const V={today:vToday,focus:vFocus,tl:vTL,job:vJob,ideas:vIdeas,review:vReview,week:vWeek,setup:vSetup}[S.tab]||vToday;
@@ -900,17 +921,17 @@ function weekText(mon){const days=[0,1,2,3,4,5,6].map(i=>addDays(mon,i)),L=[];le
  const body=[];days.forEach(k=>{const d=S.days[k]||newDay(),st=S.stats.days[k]||{},t=tgt(k),h=(st.min||0)/60,tm=dayToms(d);tot+=h;ttot+=t;toms+=tm;earn+=st.earn||0;if(t>0){need++;if(h>=t)met++}
   const segs=d.segs||[],three=d.three.filter(x=>x.t&&x.t.trim()),r=d.rev||{},rate=r.rate||{};
   if(!segs.length&&!three.length&&!d.distr.length&&!d.notes.length&&!r.done&&!(r.learned||r.change||r.moment||r.grateful)){body.push(`【${WD[parseD(k).getDay()]} ${md(k)}】没有记录`,'');return}
-  body.push(`【${WD[parseD(k).getDay()]} ${md(k)}】目标 ${t?t+' 小时':'休息日'}｜有效学习 ${fmtH(h)} 小时｜番茄 ${tm} 颗`);
+  body.push(`【${WD[parseD(k).getDay()]} ${md(k)}】目标 ${t?t+' 小时':'休息日'}｜有效学习 ${fmtH(h)} 小时`);
   const ct=catTotals(segs),cl=Object.entries(ct).filter(([,v])=>v>0).map(([c,v])=>`${catN(c)||c} ${fmtH(v/36e5)}`);if(cl.length)body.push(`时间分配（小时）：${cl.join('，')}`);
   const subs={};d.sessions.forEach(s=>{subs[s.sub]=(subs[s.sub]||0)+(+s.min||0)});const sl=Object.entries(subs).filter(([,m])=>m>0).sort((a,b)=>b[1]-a[1]).map(([s,m])=>`${s} ${Math.round(m)} 分钟`);if(sl.length)body.push(`学习内容：${sl.join('，')}`);
   if(three.length)body.push(`三件事（完成 ${three.filter(x=>x.done).length}/${three.length}）：${three.map(x=>(x.done?'✓ ':'✗ ')+x.t.trim()).join('；')}`);
   const ds=segs.filter(x=>x.distr),dm=Math.round(distrMs(segs)/6e4);if(ds.length||d.distr.length)body.push(`分心：真的分心 ${ds.length} 段共 ${dm} 分钟，想分心 ${d.distr.length} 次${d.distr.length?'（'+d.distr.map(x=>`${hhmm(x.t)} ${x.what}${x.doing?'，当时在'+x.doing:''}`).join('；')+'）':''}`);
   if(rate.energy||rate.mood||rate.focus)body.push(`状态（1 到 5）：精力 ${rate.energy||'–'}，心情 ${rate.mood||'–'}，专注 ${rate.focus||'–'}`);
-  if(st.earn)body.push(`打工收入：${money(st.earn)}`);
+  if(st.earn&&showTab('job'))body.push(`打工收入：${money(st.earn)}`);
   [['learned','学到的'],['grateful','开心或感恩'],['moment','最想分心的时刻'],['change','明天改一件事']].forEach(([f,n])=>{const v=(r[f]||'').trim();if(v)body.push(`${n}：${v}`)});
   if(d.notes.length)body.push(`随手记：${d.notes.map(x=>x.text).join('；')}`);
   body.push('')});
- L.push(`Belay 一周记录：${md(mon)} – ${md(addDays(mon,6))}`,`合计：有效学习 ${fmtH(tot)} 小时（目标 ${fmtH(ttot)}），番茄 ${toms} 颗，达标 ${met}/${need} 天${earn?'，打工收入 '+money(earn):''}`,'说明：有效学习只算"学习"类的计时；番茄是单段满 25 分钟的学习或打工。','',...body);
+ L.push(`Belay 一周记录：${md(mon)} – ${md(addDays(mon,6))}`,`合计：有效学习 ${fmtH(tot)} 小时（目标 ${fmtH(ttot)}），达标 ${met}/${need} 天${earn?'，打工收入 '+money(earn):''}`,'说明：有效学习只算"学习"类的计时。','',...body);
  const rf=((S.weeks[mon]||{}).reflect||'').trim();if(rf)L.push(`下周只改一处（我写的）：${rf}`);
  return L.join('\n').trim()}
 function vWeek(){const mon=S.ui.weekOf||monday(today()),w=S.weeks[mon]||{ai:'',reflect:''},days=[0,1,2,3,4,5,6].map(i=>addDays(mon,i));
@@ -920,12 +941,12 @@ function vWeek(){const mon=S.ui.weekOf||monday(today()),w=S.weeks[mon]||{ai:'',r
  const hours=Array(19).fill(0),subs={},changes=[];let dn=0,toms=0,du=0,ds=0,dm=0;
  const hr=t=>Math.min(18,Math.max(0,new Date(t).getHours()-5));days.forEach(k=>{const d=S.days[k];if(!d)return;d.distr.forEach(x=>{dn++;du++;hours[hr(x.t)]++});(d.segs||[]).filter(x=>x.distr).forEach(x=>{dn++;ds++;dm+=x.e-x.s;hours[hr(x.s)]++});d.sessions.forEach(s=>{subs[s.sub]=(subs[s.sub]||0)+(+s.min||0)});toms+=dayToms(d);if(d.rev.change.trim())changes.push([k,d.rev.change])});
  const hmax=Math.max(1,...hours),peak=hours.indexOf(Math.max(...hours)),stot=Object.values(subs).reduce((a,b)=>a+b,0)||1;
- return`<div class="row between" style="margin-bottom:14px"><button class="btn ghost" data-act="w-prev">← 上一周</button><b>${md(mon)} – ${md(addDays(mon,6))}</b><button class="btn ghost" data-act="w-next">下一周 →</button></div>
- <div class="stats" style="margin-bottom:20px"><div class="stat"><span class="mut small">有效学习</span><b>${fmtH(tot)} 小时</b><span class="mut small">目标 ${fmtH(ttot)} · ${toms} 颗番茄</span></div><div class="stat"><span class="mut small">达标天数</span><b>${met} / ${need}</b></div><div class="stat"><span class="mut small">三件事完成率</span><b>${n3?Math.round(d3/n3*100):0}%</b><span class="mut small">${d3} / ${n3}</span></div><div class="stat"><span class="mut small">打工收入</span><b>${money(days.reduce((a,k)=>a+(S.stats.days[k]?.earn||0),0))}</b></div></div>
+ return`<div class="row between" style="margin-bottom:14px"><button class="btn ghost" data-act="w-prev">← 上一周</button><b>${mdy(mon)} – ${md(addDays(mon,6))}</b><button class="btn ghost" data-act="w-next">下一周 →</button></div>
+ <div class="stats" style="margin-bottom:20px"><div class="stat"><span class="mut small">有效学习</span><b>${fmtH(tot)} 小时</b><span class="mut small">目标 ${fmtH(ttot)}</span></div><div class="stat"><span class="mut small">达标天数</span><b>${met} / ${need}</b></div><div class="stat"><span class="mut small">三件事完成率</span><b>${n3?Math.round(d3/n3*100):0}%</b><span class="mut small">${d3} / ${n3}</span></div>${showTab('job')?`<div class="stat"><span class="mut small">打工收入</span><b>${money(days.reduce((a,k)=>a+(S.stats.days[k]?.earn||0),0))}</b></div>`:''}</div>
  <div class="grid g2"><section class="card"><h2>每天的有效学习</h2><p class="mut small" style="margin:0">虚线是当天目标，实心色块是达标的天。</p><div class="bars">${days.map((k,i)=>`<div class="bcol"><div class="btrack"><i class="bfill ${tg[i]>0&&vals[i]>=tg[i]?'met':''}" style="height:${vals[i]/top*100}%"></i>${tg[i]?`<i class="btgt" style="bottom:${tg[i]/top*100}%"></i>`:''}</div><b>${fmtH(vals[i])}</b><span class="mut">${WD[parseD(k).getDay()]}</span></div>`).join('')}</div></section>
  <section class="card"><h2>分心出现在哪个钟点</h2>${dn?`<p class="small" style="margin-top:0">这周共 ${dn} 次：真的分心 ${ds} 段、一共 ${durTxt(dm)}，想分心的冲动 ${du} 次。最集中在 <b>${5+peak}:00–${6+peak}:00</b>（${hours[peak]} 次）。</p>`:'<p class="mut small" style="margin-top:0">这周没有记录分心。</p>'}<div class="heat">${hours.map(v=>`<i style="background:color-mix(in srgb,var(--warn) ${Math.round(v/hmax*85)}%,var(--acc2))" title="${v} 次"></i>`).join('')}${hours.map((_,i)=>`<span>${i%2?'':5+i}</span>`).join('')}</div>
  <h2 style="margin-top:22px">按学科</h2>${Object.keys(subs).length?Object.entries(subs).sort((a,b)=>b[1]-a[1]).map(([s,m])=>`<div class="row between small"><span>${esc(s)}</span><span>${fmtH(m/60)} 小时</span></div><div class="meter" style="margin-bottom:10px"><i style="width:${m/stot*100}%"></i></div>`).join(''):'<p class="mut small">还没有计时记录。</p>'}</section></div>
- <section class="card" style="margin-bottom:20px"><h2>时间分配和状态</h2><div class="scroll"><table class="tbl"><thead><tr><th>日期</th><th class="n">学习（小时）</th><th class="n">休闲</th><th class="n">打工</th><th class="n">分心（分）</th><th class="n">精力</th><th class="n">心情</th><th class="n">专注</th></tr></thead><tbody>${days.map(k=>{const d=S.days[k];if(!d)return'';const t=kindTotals(d.segs||[]),r=d.rev.rate||{},v=x=>x?x:'–';return`<tr><td>${WD[parseD(k).getDay()]} ${md(k)}</td><td class="n">${fmtH(t.study/36e5)}</td><td class="n">${fmtH(t.fun/36e5)}</td><td class="n">${fmtH(t.job/36e5)}</td><td class="n">${Math.round(distrMs(d.segs)/6e4)||'–'}</td><td class="n">${v(r.energy)}</td><td class="n">${v(r.mood)}</td><td class="n">${v(r.focus)}</td></tr>`}).join('')}</tbody></table></div><p class="mut small">时间按番茄钟的记录算；状态是每晚回顾时打的分（1 到 5）。</p></section>
+ <section class="card" style="margin-bottom:20px"><h2>时间分配和状态</h2><div class="scroll"><table class="tbl"><thead><tr><th>日期</th>${acats().map(([c,n],i)=>`<th class="n">${esc(n)}${i?'':'（小时）'}</th>`).join('')}<th class="n">分心（分）</th><th class="n">精力</th><th class="n">心情</th><th class="n">专注</th></tr></thead><tbody>${days.map(k=>{const d=S.days[k];if(!d)return'';const t=kindTotals(d.segs||[]),r=d.rev.rate||{},v=x=>x?x:'–';return`<tr><td>${WD[parseD(k).getDay()]} ${md(k)}</td>${acats().map(([c])=>`<td class="n">${fmtH((t[c]||0)/36e5)}</td>`).join('')}<td class="n">${Math.round(distrMs(d.segs)/6e4)||'–'}</td><td class="n">${v(r.energy)}</td><td class="n">${v(r.mood)}</td><td class="n">${v(r.focus)}</td></tr>`}).join('')}</tbody></table></div><p class="mut small">时间按番茄钟的记录算；状态是每晚回顾时打的分（1 到 5）。</p></section>
  <div class="grid g2"><section class="card"><h2>每晚写下的"明天改一件事"</h2>${changes.length?`<ul class="log">${changes.map(([k,c])=>`<li style="grid-template-columns:56px minmax(0,1fr)"><time>${md(k)}</time><div>${esc(c)}</div></li>`).join('')}</ul>`:'<p class="mut">这周还没写。</p>'}<label class="lab" for="wr">下周只改一处</label><textarea id="wr" data-in="reflect">${esc(w.reflect)}</textarea></section>
  <section class="card"><h2>请 Claude 帮你看看</h2><p class="mut small" style="margin-top:0">把这一周的记录整理成一段文字，复制后粘贴到 Claude 聊天里，请它找找规律。这个应用自己不连 AI。</p><button class="btn pri" data-act="w-copy">复制本周数据</button><p class="small" id="wcopymsg" aria-live="polite" style="min-height:1.5em"></p><details id="wcopybox"><summary>看看内容</summary><textarea readonly style="min-height:220px;font-size:13px" aria-label="本周数据">${esc(weekText(mon))}</textarea></details></section></div>`}
 
@@ -979,7 +1000,7 @@ function vTL(){const k=tlDayKey(),isT=k===today(),d=S.days[k];if(!d)return'<p cl
  vis.forEach(x=>{if(x.s>=clEnd)flush();let li=lanes.findIndex(end=>end<=x.s);if(li<0){li=lanes.length;lanes.push(0)}lanes[li]=x.e;const o={x,li,n:1};cl.push(o);out.push(o);clEnd=Math.max(clEnd,x.e)});flush();
  const hours=[];for(let h=h0;h<=h1;h++)hours.push(`<div class="tlh" style="top:${((h-h0)*60*TL_PX).toFixed(1)}px"><span>${h}:00</span></div>`);
  const blocks=out.map(({x,li,n})=>{const top=y(x.s),act=x.away?'data-act="tl-away"':x.live?'':`data-act="tl-seg" data-id="${esc(x.id)}" data-y="${y(x.e).toFixed(0)}"`,sel=S.ui.tlSel&&S.ui.tlSel.id===x.id?' sel':'',ht=Math.max(3,y(x.e)-top-1.5),sz=ht<11?' tiny':ht<30?' thin':'';const tm=`${hhmm(x.s)}–${x.live?'现在':hhmm(x.e)}`,dz=x.distr?' dz':'';
-  return`<div class="tlb c-${esc(x.cat)}${x.live?' live':''}${sz}${sel}${dz}" ${act} style="top:${top.toFixed(1)}px;height:${ht.toFixed(1)}px;left:calc(${li} * 100% / ${n});width:calc(100% / ${n} - 3px)" title="${esc(x.act)} ${tm}"><b>${segTom(x)?'<span class="tmark"></span>':''}${x.distr?'分心 · ':''}${esc(x.act)}</b><span>${tm} · ${durTxt(x.e-x.s)}${x.label?' · '+esc(x.label):''}</span></div>`}).join('');
+  return`<div class="tlb c-${esc(x.cat)}${x.live?' live':''}${sz}${sel}${dz}" ${act} style="top:${top.toFixed(1)}px;height:${ht.toFixed(1)}px;left:calc(${li} * 100% / ${n});width:calc(100% / ${n} - 3px)" title="${esc(x.act)} ${tm}"><b>${x.distr?'分心 · ':''}${esc(x.act)}</b><span>${tm} · ${durTxt(x.e-x.s)}${x.label?' · '+esc(x.label):''}</span></div>`}).join('');
  const gaps=[];let end=-Infinity;vis.forEach(x=>{if(end>-Infinity&&x.s-end>=30*6e4)gaps.push([end,x.s]);end=Math.max(end,x.e)});
  const gapH=gaps.map(([a,b])=>`<div class="tlgap" style="top:${y(a).toFixed(1)}px;height:${(y(b)-y(a)).toFixed(1)}px"><span>没记录 ${durTxt(b-a)}</span></div>`).join('');
  const urges=(d.distr||[]).filter(x=>okNum(x.t)&&x.t>=lo&&x.t<=hi),mk=[...rts.map(([n,t])=>({t,h:`<b>${hhmm(t)}</b> ${esc(n)}`,c:''})),...urges.map(x=>({t:x.t,h:`<b>${hhmm(x.t)}</b> 想分心·${esc(x.what)}`,c:' urge'}))].sort((a,b)=>a.t-b.t);
@@ -988,7 +1009,7 @@ function vTL(){const k=tlDayKey(),isT=k===today(),d=S.days[k];if(!d)return'<p cl
  const tot=catTotals(segs.filter(x=>!x.away)),dd=parseD(k);
  const list=segs.length?`<ul class="log tllist">${segs.map(x=>`<li><time>${hhmm(x.s)}</time><div><span class="cdot c-${esc(x.cat)}"></span><b>${esc(x.act)}</b> ${hhmm(x.s)}–${x.live?'现在':hhmm(x.e)} · ${durTxt(x.e-x.s)}${x.label?' · '+esc(x.label):''}</div></li>`).join('')}</ul>`:'<p class="mut small">这天没有番茄钟记录。</p>';
  return`<div class="tlnav"><button class="btn ghost" data-act="tl-prev">← 前一天</button><div class="tlday"><b>${dd.getMonth()+1}月${dd.getDate()}日 ${WD[dd.getDay()]}</b>${isT?'<span class="mut small">今天</span>':'<button class="link" data-act="tl-today">回到今天</button>'}<input type="date" data-ch="tl-date" value="${k}" max="${today()}" aria-label="跳到某一天"></div><button class="btn ghost" data-act="tl-next" ${isT?'disabled':''}>后一天 →</button></div>
- <div class="tlgrid"><section class="card tlsum"><h2>这一天的时间</h2><div class="ctot">${catOrder(tot).map(([c,n])=>`<div><span class="cdot c-${c}"></span>${n} <b>${durTxt(tot[c]||0)}</b></div>`).join('')}<div><span class="cdot c-dzk"></span>其中分心 <b>${durTxt(distrMs(segs))}</b></div><div><span class="cdot c-urge"></span>想分心 <b>${(d.distr||[]).length} 次</b></div><div><span class="tmark"></span>番茄 <b>${dayToms(d)+(isT?liveTom():0)} 颗</b></div></div>${rts.length?`<p class="sgroup">固定流程</p><p class="small" style="margin:0">${rts.map(([n,t])=>`${esc(n)} <b class="num">${hhmm(t)}</b>`).join(' · ')}</p>`:''}<details style="margin-top:12px"><summary>每一段的明细</summary>${list}</details><button class="btn" data-act="exp-day" data-k="${k}" style="margin-top:14px;width:100%">导出这天的图片</button></section>
+ <div class="tlgrid"><section class="card tlsum"><h2>这一天的时间</h2><div class="ctot">${catOrder(tot).map(([c,n])=>`<div><span class="cdot c-${c}"></span>${n} <b>${durTxt(tot[c]||0)}</b></div>`).join('')}<div><span class="cdot c-dzk"></span>其中分心 <b>${durTxt(distrMs(segs))}</b></div><div><span class="cdot c-urge"></span>想分心 <b>${(d.distr||[]).length} 次</b></div></div>${rts.length?`<p class="sgroup">固定流程</p><p class="small" style="margin:0">${rts.map(([n,t])=>`${esc(n)} <b class="num">${hhmm(t)}</b>`).join(' · ')}</p>`:''}<details style="margin-top:12px"><summary>每一段的明细</summary>${list}</details><button class="btn" data-act="exp-day" data-k="${k}" style="margin-top:14px;width:100%">导出这天的图片</button></section>
  <section class="card tlmain"><p class="mut small" style="margin:0 0 6px">点空白处补记一段；点一段可以改时间、改成别的事、标成分心，或者删掉。</p><div class="tlwrap" style="height:${H.toFixed(0)}px" role="img" aria-label="${dd.getMonth()+1}月${dd.getDate()}日的竖版时间轴">${hours.join('')}<div class="tllane" data-act="tl-tap" data-lo="${lo}" data-k="${k}">${gapH}${blocks}${rline}${nowH}</div><div class="tlr">${rlab}</div>${tlPop(k,H)}</div>${segs.length?'':'<p class="mut small">这一天还没有番茄钟记录。</p>'}</section></div>`}
 function vNow(){const c=P.cur,k=today();const head=c?`<p style="margin:0"><span class="cdot c-${c.kind==='break'?'break':c.cat}"></span><b>${c.kind==='break'?'休息':esc(c.act)}</b> · 从 ${hhmm(c.s)} 开始，已经 ${durTxt(Date.now()-c.s)}</p>`:'<p class="mut" style="margin:0">现在没在记录。</p>';
  return`<section class="card"><div class="row between"><h2>现在在做</h2><span class="row" style="gap:14px"><a class="link" href="#tl">竖版时间轴</a><a class="link" href="#focus">去番茄钟</a></span></div>${head}<div style="margin-top:14px">${dayBar(k)}</div></section>`}
@@ -1025,16 +1046,16 @@ function poolIdeas(){return S.curio.items.filter(x=>!x.done&&!(x.task&&taskById(
 function convBox(x){return`<div class="convbox"><span class="ideal"><span class="itag">IDEA</span>${esc(x.text)}</span><div class="add1"><input type="text" id="convIn" value="${esc(x.text)}" placeholder="改成一件能动手的事，比如：周六上午去店里试穿 3 双" aria-label="写成任务"><button class="btn pri" data-act="conv-ok" data-id="${esc(x.id)}">好</button><button class="btn ghost" data-act="conv-x">取消</button></div></div>`}
 function vNowBar(k){const c=P.cur,t=tgt(k),h=(S.stats.days[k]?.min||0)/60,pct=t?Math.min(100,h/t*100):0;
  const head=c?`<span class="cdot c-${c.kind==='break'?'break':c.cat}"></span><b>${c.kind==='break'?'休息':esc(c.act)}</b><span class="mut small">${hhmm(c.s)} 开始 · ${durTxt(Date.now()-c.s)}</span>`:'<span class="mut">现在没在记录</span>';
- return`<section class="card nowbar"><div class="nowtop"><div class="nowcur">${head}<a class="link" href="#focus">${c?'去番茄钟':'开始记录'}</a><a class="link" href="#tl">时间轴</a></div><div class="nowstat"><span class="small mut">有效学习</span><b class="num">${fmtH(h)}</b><span class="small mut">/ ${t?t+' 小时':'休息日'}</span><span class="minimeter"><i style="width:${pct}%"></i></span><span class="small mut">番茄 <b>${tcount()}</b> 颗</span></div></div>${dayBar(k)}</section>`}
+ return`<section class="card nowbar"><div class="nowtop"><div class="nowcur">${head}<a class="link" href="#focus">${c?'去番茄钟':'开始记录'}</a><a class="link" href="#tl">时间轴</a></div><div class="nowstat"><span class="small mut">有效学习</span><b class="num">${fmtH(h)}</b><span class="small mut">/ ${t?t+' 小时':'休息日'}</span><span class="minimeter"><i style="width:${pct}%"></i></span></div></div>${dayBar(k)}</section>`}
 function vToday(){const k=today(),d=S.days[k],f=S.ui.fold||{};
  const r=S.settings.routine,done=r.filter(x=>d.rt[rk(x)]).length,next=r.find(x=>!d.rt[rk(x)]);
  const jl=dayJobs(k),jleft=jl.filter(e=>!e.done&&e.base>0);
  const fold=(id,title,sum,body,extra='')=>`<details class="card fold" data-fold="${id}" ${f[id]?'open':''}><summary><span class="fsum"><b>${title}</b><span class="mut small">${sum}</span></span>${extra}<span class="fchev" aria-hidden="true">›</span></summary><div class="fbody">${body}</div></details>`;
- return`${S.settings.theme?'':stylePicker(true)}${vNowBar(k)}
+ return`${S.settings.theme?'':stylePicker(true)}${vBkBanner()}${vNowBar(k)}
  <div class="tgrid ${S.meta.poolOpen===false?'pclosed':''}"><div class="tleft">${vMust(d)}${vWant(d)}</div>${vPool(d)}</div>
  <div class="folds">${fold('rt','固定流程',`${done}/${r.length}${next?` · 下一个：${esc(next.n)}${next.at?' '+esc(next.at):''}`:' · 全做完了'}`,vRoutine(k,true),next?`<button class="chip fq" data-act="rt-next" data-k="${esc(rk(next))}">✓ ${esc(next.n)}</button>`:'')}
  ${fold('risk','分心预案',d.risk.trim()?esc(d.risk.trim().split('\n')[0].slice(0,40)):'还没写：今天最可能让我分心的是什么',`<label class="lab" for="risk" style="margin-top:0">今天最可能让我分心的是什么，到时候怎么办</label><textarea id="risk" data-in="risk" placeholder="下午卡题时想打游戏：先写进 Idea，站起来喝水，回来只读一个定义">${esc(d.risk)}</textarea>`)}
- ${fold('job','打工',jl.length?(jleft.length?`还有 ${jleft.length} 件：${esc(jleft.slice(0,2).map(e=>e.name).join('、'))}${jleft.length>2?'…':''}`:'今天要赚钱的都做完了'):'今天没有安排',jobSum(k))}</div>`}
+ ${!showTab('job')?'':fold('job','打工',jl.length?(jleft.length?`还有 ${jleft.length} 件：${esc(jleft.slice(0,2).map(e=>e.name).join('、'))}${jleft.length>2?'…':''}`:'今天要赚钱的都做完了'):'今天没有安排',jobSum(k))}</div>`}
 /* 拖动：按住 ⋮⋮ 移动超过几像素才算拖；没移动就当点了一下，弹出"放到哪"的小菜单 */
 let DRG=null;
 function dropAt(x,y){const el=document.elementFromPoint(x,y);const t=el&&el.closest('[data-drop]');if(!t)return null;return{dst:t.dataset.drop,i:t.dataset.i,id:t.dataset.id,el:t}}
@@ -1069,7 +1090,7 @@ function vFocus(){const k=today(),d=S.days[k],c=P.cur,pv=!(c&&c.kind==='act')&&D
  const lab=c&&c.kind==='act'?c.label:S.ui.label;
  const dist=S.ui.distrOpen?`<div class="inset"><p class="lab" style="margin-top:0">想去做什么</p><div class="row">${DISTR.map(w=>`<button class="chip ${S.ui.distrWhat===w?'on':''}" data-act="distr-what" data-w="${w}">${w}</button>`).join('')}</div><label class="lab" for="ddoing">当时在做什么、卡在哪</label><input type="text" id="ddoing" data-in="ddoing" value="${esc(S.ui.ddoing??defaultDoing())}"><div class="row" style="margin-top:12px">${P.dz?'':'<button class="btn pri" data-act="dz5-go">给自己 5 分钟</button>'}<button class="btn" data-act="distr-save">只记下这个念头</button><button class="btn ghost" data-act="distr-close">算了</button></div><p class="mut small">"给自己 5 分钟"：吹一个泡泡糖，泡泡破了就回来，回来后给这段分个类。只记下的话，就定 10 分钟只做下一个最小的动作。</p></div>`:'';
  return`<div class="pgrid"><section class="pomo">
- <div class="prow"><input type="text" data-in="tlabel" list="threelist" placeholder="在做什么（可选），比如：第二章习题" value="${esc(lab)}" aria-label="在做什么"><datalist id="threelist">${[...d.three,...(d.want||[])].filter(x=>x.t.trim()&&!x.done).map(x=>`<option value="${esc(x.t)}">`).join('')}</datalist><span class="pcount" id="count"></span></div>
+ <div class="prow"><input type="text" data-in="tlabel" list="threelist" placeholder="在做什么（可选），比如：第二章习题" value="${esc(lab)}" aria-label="在做什么"><datalist id="threelist">${[...d.three,...(d.want||[])].filter(x=>x.t.trim()&&!x.done).map(x=>`<option value="${esc(x.t)}">`).join('')}</datalist></div>
  <div class="stage">${TOMATO_SVG}${COOL_SVG[skin]||''}</div>
  <p class="plabel" id="label"></p>
  <div class="clock" id="clock" role="timer" aria-live="off"></div>
@@ -1085,8 +1106,8 @@ function vFocus(){const k=today(),d=S.days[k],c=P.cur,pv=!(c&&c.kind==='act')&&D
  <div class="rcol"><aside class="tips card" aria-label="休息建议"><div class="tips-head"><h2 id="tipsTitle">休息时可以做点啥</h2><button class="link" data-act="p-next-tip">换一个</button></div><div class="tip-main"><span class="tip-ic" id="tipIc"></span><div><p class="tip-text" id="tipText"></p><span class="tip-tag" id="tipTag"></span></div></div><ul class="tip-more" id="tipMore"></ul><a class="music" id="music" href="https://music.apple.com/" target="_blank" rel="noopener" hidden>休息时听这首 ↗</a><p class="tips-foot" id="tipsFoot">休息每 ${brkMin()} 分钟提醒一次，点"继续"才结束。</p></aside>
  <section class="card"><div class="row"><button class="btn" data-act="distr-open">想分心了</button><button class="btn" data-act="dz-open">补记一段分心</button></div>${dist}${S.ui.dzF?`<div class="inset"><p class="lab" style="margin-top:0">刚才分心了多久、去做了什么？（跑去学别的也算分心）</p><div class="segf"><label>开始${TIN('data-in="dzf" data-f="s"',S.ui.dzF.s,'9:20')}</label><label>结束${TIN('data-in="dzf" data-f="e"',S.ui.dzF.e,'9:35')}</label><label>分心去做了<select id="dzA" data-ch="dz-a">${actOptions(S.ui.dzF.a)}</select></label></div><input type="text" data-in="dzf" data-f="lab" value="${esc(S.ui.dzF.lab)}" placeholder="具体干了什么（可选），比如：刷短视频" aria-label="具体干了什么" style="margin-top:8px"><p class="mut small" style="margin:6px 0 0">这段会从原来在做的事里挖掉，原来那件事自动拆成两段。</p><p class="err">${esc(S.ui.dzF.err||'')}</p><div class="row"><button class="btn pri" data-act="dz-ok">记下</button><button class="btn ghost" data-act="dz-x">取消</button></div></div>`:''}<label class="lab" for="note">随手记一笔（自动带上时间）</label><textarea id="note" data-in="note" placeholder="上确界那段证明终于看懂了">${esc(S.ui.note)}</textarea><p class="err" id="noteerr"></p><button class="btn" data-act="note-add">记下</button></section>
  <section class="card"><h2>今天的记录</h2><div id="flog">${vLog(d)}</div></section></div></div>`}
-function vLog(d){const it=[...(d.segs||[]).map((x,i)=>({t:x.s,ty:'g',i,h:`${segTom(x)?'<span class="tmark" aria-label="番茄"></span>':''}<span class="cdot c-${esc(x.cat)}"></span>${x.distr?'<span class="dztag">分心</span>':''}<b>${esc(x.act)}</b> ${hhmm(x.s)}–${hhmm(x.e)} · ${durTxt(x.e-x.s)}${x.label?' · '+esc(x.label):''}`})),
- ...d.sessions.map((s,i)=>({s,i})).filter(o=>!o.s.sid).map(({s,i})=>({t:s.e,ty:'s',i,h:`${s.tomato?'<span class="tmark" aria-label="番茄"></span>':''}<b>${esc(s.sub)}</b> ${+s.min} 分钟${s.label?' · '+esc(s.label):''}`})),
+function vLog(d){const it=[...(d.segs||[]).map((x,i)=>({t:x.s,ty:'g',i,h:`<span class="cdot c-${esc(x.cat)}"></span>${x.distr?'<span class="dztag">分心</span>':''}<b>${esc(x.act)}</b> ${hhmm(x.s)}–${hhmm(x.e)} · ${durTxt(x.e-x.s)}${x.label?' · '+esc(x.label):''}`})),
+ ...d.sessions.map((s,i)=>({s,i})).filter(o=>!o.s.sid).map(({s,i})=>({t:s.e,ty:'s',i,h:`<b>${esc(s.sub)}</b> ${+s.min} 分钟${s.label?' · '+esc(s.label):''}`})),
  ...d.distr.map((x,i)=>({t:x.t,ty:'d',i,h:`<span class="warn">分心：${esc(x.what)}</span>${x.doing?' · 当时在'+esc(x.doing):''}`})),
  ...d.notes.map((x,i)=>({t:x.t,ty:'n',i,h:esc(x.text)}))].sort((a,b)=>b.t-a.t);
  if(!it.length)return'<p class="mut">还没有记录。点左边的一件事开始，或者随手记一笔。</p>';
@@ -1112,7 +1133,7 @@ function xPaint(ctx,dry,k,C,cards){const W=1080,PX=48,IN=36,d=S.days[k],now=Date
  txt(`${dd.getFullYear()} · Belay 每日记录`,PX,y+26,C.mut,26,400);y+=52;
  const segs=daySegs(k),tot=catTotals(segs),live=isT?liveTom():0,toms=dayToms(d)+live;
  const jobs=dayJobs(k).filter(e=>e.done),earn=jobs.reduce((a,e)=>a+(+e.price||0),0),dz=distrMs(segs);
- let px=PX;[['学习',durTxt(kindTotals(segs).study||0)],['番茄',toms+' 颗'],['打工',money(earn)],['分心',dz?durTxt(dz):'没有']].forEach(([a,b])=>{font(26,700);const t=`${a} ${b}`,w=ctx.measureText(t).width+44;if(px+w>W-PX){px=PX;y+=66}rr(px,y,w,54,27,C.card,C.line,2);txt(t,px+22,y+36,C.ink,26,700);px+=w+12});y+=54+30;
+ let px=PX;[['学习',durTxt(kindTotals(segs).study||0)],...(showTab('job')?[['打工',money(earn)]]:[]),['分心',dz?durTxt(dz):'没有']].forEach(([a,b])=>{font(26,700);const t=`${a} ${b}`,w=ctx.measureText(t).width+44;if(px+w>W-PX){px=PX;y+=66}rr(px,y,w,54,27,C.card,C.line,2);txt(t,px+22,y+36,C.ink,26,700);px+=w+12});y+=54+30;
  // timeline
  cardStart('时间轴');
  let tx=PX+IN;catOrder(tot).forEach(([c,n])=>{font(22,400);const t=`${n} ${durTxt(tot[c]||0)}`,w=ctx.measureText(t).width+30;if(tx+w>W-PX-IN){tx=PX+IN;y+=38}if(!dry){ctx.fillStyle=catCol(c);ctx.beginPath();ctx.arc(tx+9,y+15,9,0,7);ctx.fill()}txt(t,tx+24,y+23,C.mut,22);tx+=w+14});y+=52;
@@ -1125,7 +1146,7 @@ function xPaint(ctx,dry,k,C,cards){const W=1080,PX=48,IN=36,d=S.days[k],now=Date
  vis.forEach(x=>{if(x.s>=clEnd)flush();let li=lanes.findIndex(e=>e<=x.s);if(li<0){li=lanes.length;lanes.push(0)}lanes[li]=x.e;const o={x,li,n:1};cl.push(o);out.push(o);clEnd=Math.max(clEnd,x.e)});flush();
  let end=-Infinity;vis.forEach(x=>{if(end>-Infinity&&x.s-end>=30*6e4){const a=Y(end),b=Y(x.s);if(!dry){ctx.save();ctx.setLineDash([8,7]);rr(bx,a+2,bw,b-a-4,10,null,C.line,2);ctx.restore()}txt(`没记录 ${durTxt(x.s-end)}`,bx+bw/2,(a+b)/2+8,C.mut,20,400,'center')}end=Math.max(end,x.e)});
  const labs=[];
- out.forEach(({x,li,n})=>{const t0=Y(x.s),h=Math.max(3,Y(x.e)-t0-2),w=bw/n-4,xx=bx+li*bw/n,col=catCol(x.cat),tc=inkOn(catCol(x.cat)),nm=(x.distr?'分心·':'')+x.act+(segTom(x)?' 🍅':'');
+ out.forEach(({x,li,n})=>{const t0=Y(x.s),h=Math.max(3,Y(x.e)-t0-2),w=bw/n-4,xx=bx+li*bw/n,col=catCol(x.cat),tc=inkOn(catCol(x.cat)),nm=(x.distr?'分心·':'')+x.act;
   rr(xx,t0,w,h,8,col);
   if(x.distr&&!dry){ctx.save();ctx.beginPath();ctx.rect(xx,t0,w,h);ctx.clip();ctx.strokeStyle='rgba(0,0,0,.22)';ctx.lineWidth=4;for(let s2=-h;s2<w+h;s2+=12){ctx.beginPath();ctx.moveTo(xx+s2,t0+h);ctx.lineTo(xx+s2+h,t0);ctx.stroke()}ctx.restore();rr(xx+1.5,t0+1.5,w-3,h-3,7,null,'#e11d48',3)}
   const tm=`${hhmm(x.s)}–${x.live?'现在':hhmm(x.e)} · ${durTxt(x.e-x.s)}`;
@@ -1144,9 +1165,9 @@ function xPaint(ctx,dry,k,C,cards){const W=1080,PX=48,IN=36,d=S.days[k],now=Date
  if(three.length)three.forEach(x=>{const y0=y;txt(x.done?'✓':'○',PX+IN,y+27,x.done?'#22a559':C.mut,27,800);para(x.t+(x.moved?'（挪到了明天）':''),PX+IN+44,CW-44,26,x.done?C.ink:C.mut,x.done?600:400);y+=6});else para('没写三件事。',PX+IN,CW,24,C.mut);
  cardEnd();
  // jobs
- cardStart('打工');
+ if(showTab('job')){cardStart('打工');
  if(jobs.length){jobs.forEach(e=>{font(26,400);const pr=money(+e.price||0);txt(pr,W-PX-IN,y+26,C.ink,26,700,'right');font(26,400);const pw=ctx.measureText(pr).width;para('✓ '+e.name,PX+IN,CW-pw-24,26,C.ink)});y+=4;txt(`今天一共 ${money(earn)}`,PX+IN,y+26,'#22a559',26,800);y+=44}else para('今天没有完成的打工。',PX+IN,CW,24,C.mut);
- cardEnd();
+ cardEnd()}
  // review
  const r=d.rev||{},rate=r.rate||{};cardStart('复盘');let any=false;
  const rt=[['energy','精力'],['mood','心情'],['focus','专注']].filter(([f])=>rate[f]).map(([f,n])=>`${n} ${rate[f]}`);if(rt.length){para('今天的状态（1–5）：'+rt.join(' · '),PX+IN,CW,26,C.ink,600);y+=10;any=true}
@@ -1192,7 +1213,7 @@ function dzTick(now){const z=P.dz;if(!z)return;const L=z.len*MIN,e=(z.e||now)-z.
 function allRings(){const a=P.cur?futureRings(P.cur):[],z=P.dz;if(z&&!z.e&&!z.rung){const r=z.s+z.len*MIN-Date.now();if(r>0)a.push(r)}return a.sort((x,y)=>x-y)}
 function vReview(){const k=today(),d=S.days[k],tm=S.days[addDays(k,1)],t=tgt(k),st=S.stats.days[k]||{min:0,done:0,n3:0,distr:0,earn:0},r=d.rev,rate=r.rate||{};
  const left=d.three.filter(x=>x.t.trim()&&!x.done&&!x.moved).length;
- return`<div class="row between" style="margin-bottom:14px"><p class="mut small" style="margin:0">写完复盘，可以把今天导出成一张图，存进日记。</p><button class="btn pri" data-act="exp-day" data-k="${k}">导出今天的图片</button></div><div class="stats" style="margin-bottom:20px"><div class="stat"><span class="mut small">三件事</span><b>${st.done} / ${st.n3||3}</b></div><div class="stat"><span class="mut small">有效学习</span><b>${fmtH(st.min/60)} 小时</b><span class="mut small">目标 ${t||'休息'}</span></div><div class="stat"><span class="mut small">番茄</span><b>${tcount()} 颗</b></div><div class="stat"><span class="mut small">分心</span><b>${durTxt(distrMs(d.segs))}</b><span class="mut small">想分心 ${d.distr.length} 次</span></div><div class="stat"><span class="mut small">打工</span><b>${money(st.earn||0)}</b></div></div>
+ return`<div class="row between" style="margin-bottom:14px"><p class="mut small" style="margin:0">写完复盘，可以把今天导出成一张图，存进日记。</p><button class="btn pri" data-act="exp-day" data-k="${k}">导出今天的图片</button></div><div class="stats" style="margin-bottom:20px"><div class="stat"><span class="mut small">三件事</span><b>${st.done} / ${st.n3||3}</b></div><div class="stat"><span class="mut small">有效学习</span><b>${fmtH(st.min/60)} 小时</b><span class="mut small">目标 ${t||'休息'}</span></div><div class="stat"><span class="mut small">一共记录了</span><b>${durTxt(daySegs(k).filter(x=>x.cat!=='break').reduce((a,x)=>a+x.e-x.s,0))}</b><span class="mut small">不算休息</span></div><div class="stat"><span class="mut small">分心</span><b>${durTxt(distrMs(d.segs))}</b><span class="mut small">想分心 ${d.distr.length} 次</span></div>${showTab('job')?`<div class="stat"><span class="mut small">打工</span><b>${money(st.earn||0)}</b></div>`:''}</div>
  <section class="card" style="margin-bottom:20px"><div class="row between"><h2>时间去哪了</h2><a class="link" href="#tl">看竖版时间轴</a></div>${dayBar(k)}<details style="margin-top:10px"><summary>每一段的明细</summary>${vLog(d)}</details></section>
  <div class="grid g2"><section class="card"><h2>晚上回顾</h2><p class="lab" style="margin-top:0">今天的状态（1 到 5）</p>${rateRow(rate,'energy','精力')}${rateRow(rate,'mood','心情')}${rateRow(rate,'focus','专注')}
  <label class="lab" for="rl">今天学到的一件事（可以试着用英文写）</label><textarea id="rl" data-in="rev-learned" placeholder="A bounded monotone sequence always converges.">${esc(r.learned)}</textarea>
@@ -1200,9 +1221,9 @@ function vReview(){const k=today(),d=S.days[k],tm=S.days[addDays(k,1)],t=tgt(k),
  ${d.distr.length?`<p class="mut small" style="margin:14px 0 0">今天的分心：${d.distr.map(x=>`${hhmm(x.t)} ${esc(x.what)}${x.doing?'（'+esc(x.doing)+'）':''}`).join('；')}</p>`:''}<label class="lab" for="rm">今天哪一刻最想去打游戏或看视频，当时在做什么</label><textarea id="rm" data-in="rev-moment">${esc(r.moment)}</textarea><label class="lab" for="rc">明天只改一件小事</label><textarea id="rc" data-in="rev-change" placeholder="卡题超过 20 分钟就先换到计算题">${esc(r.change)}</textarea><div class="row" style="margin-top:14px"><button class="btn ${r.done?'':'pri'}" data-act="rev-done">${r.done?'已复盘 ✓':'复盘完成'}</button></div></section>
  <section class="card"><h2>明天的三件事（草稿）</h2>${[0,1,2].map(i=>`<input type="text" data-in="tm-t" data-i="${i}" value="${esc(tm.three[i].t)}" placeholder="${['最重要的一件','第二件','第三件'][i]}" aria-label="明天第 ${i+1} 件" style="margin-bottom:8px">`).join('')}${left?`<button class="btn" data-act="move">把没做完的 ${left} 件挪到明天</button>`:'<p class="mut small">今天的三件事没有剩下的。</p>'}<p class="mut small">明早打开"今天"就能看到。</p></section></div>${vBackupCard()}`}
 function vRoutineSet(){const r=S.settings.routine;return`<section class="card"><h2>固定流程</h2><p class="mut small" style="margin-top:0">每天在"今天"页打勾记时间。"一般几点"只是参考，可以不填；勾了"不记时间"的，打勾时只记做了。</p>${r.map((x,i)=>`<div class="rrow"><input type="text" value="${esc(x.n)}" data-in="rtn" data-i="${i}" data-f="n" aria-label="名称"><select data-ch="rtn-g" data-i="${i}" aria-label="分组"><option value="am" ${x.g==='am'?'selected':''}>早晨</option><option value="pm" ${x.g!=='am'?'selected':''}>白天晚上</option></select>${TIN(`data-in="rtn" data-i="${i}" data-f="at" aria-label="一般几点"`,x.at||'','一般几点')}<label class="ntl" title="打勾时不记时间"><input type="checkbox" data-ch="rtn-nt" data-i="${i}" ${x.nt?'checked':''}>不记时间</label><button class="x" data-act="rtn-del" data-i="${i}" aria-label="删掉${esc(x.n)}">×</button></div>`).join('')}<button class="btn ghost" data-act="rtn-add">加一项</button></section>`}
-function vCatSet(){const kinds=Object.entries(KIND_N);
- const row=x=>{const base=BASE_CATS.some(b=>b.id===x.id),id=esc(x.id),del=S.ui.delKey==='c'+x.id;return`<div class="crow"><label class="cswatch" style="background:${esc(x.col)}"><input type="color" value="${esc(x.col)}" data-ch="cat-col" data-id="${id}" aria-label="${esc(x.n)}的颜色"></label><input type="text" value="${esc(x.n)}" data-in="catn" data-id="${id}" aria-label="类别名称">${base?`<span class="mut small cbase">自带</span>`:`<select data-ch="cat-as" data-id="${id}" aria-label="算作">${kinds.map(([v,n])=>`<option value="${v}" ${x.as===v?'selected':''}>算作${n}</option>`).join('')}</select>`}${base?'<span></span>':`<button class="x ${del?'warn':''}" data-act="cat-del" data-id="${id}" aria-label="${del?'确定删除':'删除'}${esc(x.n)}">${del?'删?':'×'}</button>`}</div>`};
- return`<section class="card"><div class="row between"><h2>类别</h2><button class="btn ghost" data-act="cat-add">加一个类别</button></div><p class="mut small" style="margin-top:0">点色块换颜色。自己加的类别要选"算作"哪一种：算作学习的时间进有效学习、能熟番茄；算作打工的也能熟番茄；算作休闲的会超时提醒。删掉类别后，以前的记录还在，里面的事会回到它"算作"的那一类。</p>${CATS().filter(x=>!x.del).map(row).join('')}</section>`}
+function vCatSet(){
+ const row=x=>{const base=BASE_CATS.some(b=>b.id===x.id),id=esc(x.id),del=S.ui.delKey==='c'+x.id;return`<div class="crow"><label class="cswatch" style="background:${esc(x.col)}"><input type="color" value="${esc(x.col)}" data-ch="cat-col" data-id="${id}" aria-label="${esc(x.n)}的颜色"></label><input type="text" value="${esc(x.n)}" data-in="catn" data-id="${id}" aria-label="类别名称">${base?`<span class="mut small cbase">自带</span>`:`<span class="mut small cbase">自己加的</span>`}${base?'<span></span>':`<button class="x ${del?'warn':''}" data-act="cat-del" data-id="${id}" aria-label="${del?'确定删除':'删除'}${esc(x.n)}">${del?'删?':'×'}</button>`}</div>`};
+ return`<section class="card"><div class="row between"><h2>类别</h2><button class="btn ghost" data-act="cat-add">加一个类别</button></div><p class="mut small" style="margin-top:0">点色块换颜色。自己加的类别和自带的平行，时间单独统计；只有"学习"算进每天的有效学习目标。删掉类别后，以前的记录还在，里面的事移到"生活"。</p>${CATS().filter(x=>!x.del).map(row).join('')}</section>`}
 function vActSet(){const a=S.settings.acts;return`<section class="card"><h2>番茄钟里的事</h2><p class="mut small" style="margin-top:0">每件事放进一个类别。"提醒"是几分钟后响，填 0 就是不定时。</p><div class="arow ahead"><span>名称</span><span>类别</span><span>提醒（分）</span><span></span></div>${a.map((x,i)=>`<div class="arow"><input type="text" value="${esc(x.n)}" data-in="actn" data-i="${i}" aria-label="名称"><select data-ch="act-c" data-i="${i}" aria-label="类别">${acats().map(([v,n])=>`<option value="${v}" ${x.c===v?'selected':''}>${n}</option>`).join('')}</select><input type="number" min="0" max="600" inputmode="numeric" value="${tgtOf(x.n)}" data-in="act-t" data-i="${i}" aria-label="${esc(x.n)}的提醒分钟数"><button class="x" data-act="act-del" data-i="${i}" aria-label="删掉${esc(x.n)}">×</button></div>`).join('')}<button class="btn ghost" data-act="act-add">加一项</button></section>`}
 function vTipSet(){const own=(S.settings.tips||[]).filter(x=>x&&x.t),kinds=Object.keys(ICON);
  return`<section class="card" id="tipset"><h2>休息建议</h2><p class="mut small" style="margin-top:0">自己加的会和自带的一起轮流出现，自己加的出现得多一些。类型决定图标。</p><div class="add"><input type="text" id="tipnew" placeholder="比如：靠墙压腿，左右各 30 秒" aria-label="新的休息建议"><select id="tipkind" aria-label="类型">${kinds.map(k=>`<option value="${k}" ${k===(S.ui.tipKind||'拉伸')?'selected':''}>${k}</option>`).join('')}</select><button class="btn pri" data-act="tip-add">加上</button></div><p class="err" id="tiperr"></p>
@@ -1212,25 +1233,39 @@ function vTipSet(){const own=(S.settings.tips||[]).filter(x=>x&&x.t),kinds=Objec
 const SI=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const SETPG=[
  {g:'外观',id:'look',n:'风格和外观',ic:SI('<circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12.5" cy="7.8" r="1.3"/><circle cx="15.8" cy="10.8" r="1.3"/><path d="M12 20.5c-1.8 0-2-2.2-.6-3.2 1.2-.9 3.4-.3 5.4-1"/>'),c:'#e8452c',sum:()=>{const s=[...TOMATO_STYLES,...OTHER_STYLES].find(x=>x[0]===theme());return s?s[1]:''},v:()=>stylePicker(false)+vLookSet()},
+ {g:'外观',id:'pages',n:'页面和货币',ic:SI('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9h17M9 9v10.5"/>'),c:'#0ea5e9',sum:()=>`${Object.keys(OPT_TABS).filter(showTab).map(id=>OPT_TABS[id]).join('、')||'只显示常用页面'} · ${curName()}`,v:()=>vPagesSet()},
  {g:'计时',id:'pomo',n:'番茄钟和铃声',ic:SI('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.8M9.5 3.5h5"/>'),c:'#f08a24',sum:()=>`专注 ${PS().focusMin} 分钟 · ${toneName(PS().tone)}`,v:()=>vPomoSet()},
  {g:'计时',id:'tips',n:'休息建议',ic:SI('<path d="M5 10h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8.5 3.5c-.8 1.2.8 2 0 3.2M12.5 3.5c-.8 1.2.8 2 0 3.2"/>'),c:'#22a559',sum:()=>{const n=(S.settings.tips||[]).filter(x=>x&&x.t).length;return n?`自己加了 ${n} 条`:'用自带的建议'},v:()=>vTipSet()},
  {g:'每天',id:'acts',n:'类别和事项',ic:SI('<path d="M4 6.5h3M4 12h3M4 17.5h3M10 6.5h10M10 12h10M10 17.5h10"/>'),c:'#3b82f6',sum:()=>`${acats().length} 个类别 · ${(S.settings.acts||[]).length} 件事`,v:()=>vCatSet()+vActSet()},
  {g:'每天',id:'routine',n:'固定流程',ic:SI('<path d="M5 12.5l3 3 6-7"/><path d="M13.5 17.5H20M16 12.5h4M17.5 7.5H20"/>'),c:'#a855f7',sum:()=>`${(S.settings.routine||[]).length} 项`,v:()=>vRoutineSet()},
- {g:'每天',id:'target',n:'学习目标',ic:SI('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2"/>'),c:'#d94f0c',sum:()=>{const m=monday(today()),v=S.settings.targets[m]??S.settings.defTarget;return`本周每天 ${v} 小时`},v:()=>vTargetSet()},
+ {g:'每天',id:'target',n:'学习目标',ic:SI('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2"/>'),c:'#d94f0c',sum:()=>{const r=S.settings.ramp;return`本周每天 ${weekTgt(monday(today()))} 小时${r?` · 逐周加到 ${r.goal}`:''}`},v:()=>vTargetSet()},
  {g:'数据',id:'data',n:'数据与备份',ic:SI('<ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>'),c:'#5b6270',sum:()=>bkAgo().txt,warn:()=>bkAgo().red,v:()=>vDataSet()}];
+const PAGE_DESC={job:'打工的价目、每天要做的活、每月收入。关掉后，"今天"页、复盘和周报里的打工收入也一起藏起来。'};
+function vPagesSet(){return`<section class="card"><h2>显示哪些页面</h2><p class="mut small" style="margin-top:0">不是每个人都用得上。关掉只是藏起来，里面的数据都还在，再打开就回来了。</p>${Object.entries(OPT_TABS).map(([id,n])=>`<label class="tog"><span><b>${n}</b><br><span class="mut small">${PAGE_DESC[id]||''}</span></span><input type="checkbox" data-ch="show-tab" data-id="${id}" ${showTab(id)?'checked':''}></label>`).join('')}</section>
+ <section class="card" style="margin-top:16px"><h2>货币</h2><p class="mut small" style="margin-top:0">打工的报酬和收入用哪种钱显示。只换符号，不做汇率换算，数字保持不变。</p><select data-ch="cur" aria-label="货币" style="max-width:320px">${CURS.map(([c,s,n])=>`<option value="${c}" ${curOf()[0]===c?'selected':''}>${n}（${s.trim()}）</option>`).join('')}</select><p class="small">显示出来是这样：<b>${money(128.5)}</b></p></section>`}
 function vSetup(){const cur=SETPG.find(x=>x.id===S.ui.setPg),pg=cur||SETPG[0];let gi='';
  const menu=SETPG.map(x=>{const h=x.g!==gi?`${gi?'</div>':''}<p class="setg">${x.g}</p><div class="setlist">`:'';gi=x.g;const on=x===pg;
   return h+`<button class="setitem ${on?'on':''}" data-act="set-pg" data-v="${x.id}" ${on?'aria-current="true"':''}><span class="setic" style="background:${x.c}">${x.ic}</span><span class="setn"><b>${x.n}</b><span class="small ${x.warn&&x.warn()?'warn':'mut'}">${esc(x.sum())}</span></span><span class="setchev" aria-hidden="true">›</span></button>`}).join('')+'</div>';
  return`<div class="setwrap ${cur?'has-pg':''}"><nav class="setmenu" aria-label="设置分类">${menu}</nav><div class="setpane"><button class="link setback" data-act="set-pg" data-v="">‹ 设置</button>${pg.v()}</div></div>`}
 function vLookSet(){return`<section class="card"><h2>番茄钟外观</h2><p class="mut small" style="margin-top:0">每个类别各选一个。计时的时候按正在做的事自动换；在番茄钟页下面也能直接点着换。</p>${CATS().filter(x=>!x.del).map(x=>{const v=skinOf(x.id);return`<label class="lrow"><span><span class="cdot c-${esc(x.id)}"></span>${esc(x.n)}</span><select data-ch="cat-skin" data-id="${esc(x.id)}" aria-label="${esc(x.n)}的外观">${LOOKS.map(([k,n])=>`<option value="${k}" ${v===k?'selected':''}>${n}</option>`).join('')}</select></label>`}).join('')}</section>`}
-function vTargetSet(){const wk0=addDays(monday(today()),-14),weeks=[0,1,2,3,4,5,6,7].map(i=>addDays(wk0,i*7));
- return`<section class="card"><h2>每天的有效学习目标</h2><p class="mut small" style="margin-top:0">按周设置，单位是小时。旅行那周填 0。</p>${weeks.map(m=>`<label class="trow"><span>${md(m)} – ${md(addDays(m,6))}${m===monday(today())?' <b>本周</b>':''}</span><input type="number" min="0" max="14" step="0.5" value="${S.settings.targets[m]??S.settings.defTarget}" data-in="target" data-w="${m}" aria-label="${md(m)} 这周每天目标"><span class="mut small">小时</span></label>`).join('')}<label class="row" style="margin-top:10px"><input type="checkbox" data-ch="sunrest" ${S.settings.sunRest?'checked':''} style="width:22px;height:22px"> 周日算休息日，不计达标</label>
+function rampSteps(rd){const s=+rd.start,g=+rd.goal,st=Math.abs(+rd.step||1);if(!(s>=0&&g>=0&&s<=14&&g<=14))return null;const n=Math.ceil(Math.abs(g-s)/st-1e-9),m0=monday(today()),a=[];for(let i=0;i<=n;i++)a.push([addDays(m0,i*7),s<=g?Math.min(g,s+i*st):Math.max(g,s-i*st)]);return a}
+function rampPlan(rd){const a=rampSteps(rd);if(!a)return'先填好数字（0 到 14 小时）。';const f=([m,v],i)=>`${i?mdy(m):'本周'} <b>${i&&+S.settings.targets[m]===0?'0':v}</b>${i&&+S.settings.targets[m]===0?'<span class="mut">（手动）</span>':''}`;let p=a.map(f);if(a.length>7)p=[...p.slice(0,3),'…',...p.slice(-2)];const last=a[a.length-1];
+ return a.length<2?`每周都是 <b>${last[1]}</b> 小时。`:`${p.join(' → ')}<br><span class="mut">${a.length-1} 周后（${mdy(last[0])} 那周）到 ${last[1]} 小时，之后一直保持。</span>`}
+function vTargetSet(){const m0=monday(today()),r=S.settings.ramp,off=S.ui.tgtOff||0,wk0=addDays(m0,(off-2)*7),weeks=[0,1,2,3,4,5,6,7].map(i=>addDays(wk0,i*7));
+ const rd=S.ui.rd||(S.ui.rd=r?{start:r.start,step:r.step,goal:r.goal}:{start:weekTgt(m0),step:1,goal:Math.max(weekTgt(m0),+S.settings.defTarget||0)+2});
+ return`<section class="card"><h2>逐周增加</h2><p class="mut small" style="margin-top:0">定一个最终目标，每周自动往上加一点，加到目标就停，不用每周手动改。</p>
+ <div class="rampf"><label>本周从<input type="number" min="0" max="14" step="0.5" inputmode="decimal" value="${esc(rd.start)}" data-ch="rd" data-in="rd" data-f="start" aria-label="本周起点">小时开始</label><label>每周加<select data-ch="rd" data-f="step" aria-label="每周加多少"><option value="0.5" ${+rd.step===.5?'selected':''}>0.5 小时</option><option value="1" ${+rd.step!==.5?'selected':''}>1 小时</option></select></label><label>加到<input type="number" min="0" max="14" step="0.5" inputmode="decimal" value="${esc(rd.goal)}" data-ch="rd" data-in="rd" data-f="goal" aria-label="最终目标">小时为止</label></div>
+ <p class="small rampplan">${rampPlan(rd)}</p><div class="row"><button class="btn pri" data-act="ramp-ok">${r?'更新计划':'按这个计划排'}</button>${r?'<button class="btn ghost" data-act="ramp-off">不用逐周增加了</button>':''}</div>
+ ${r?`<p class="mut small" style="margin-bottom:0">现在的计划：从 ${mdy(r.from)} 那周的 ${r.start} 小时开始，每周加 ${r.step} 小时，到 ${r.goal} 小时为止。</p>`:''}</section>
+ <section class="card" style="margin-top:16px"><div class="row between"><h2>每一周</h2><span class="row"><button class="btn ghost" data-act="tgt-off" data-d="-1">← 更早</button>${off?'<button class="link" data-act="tgt-off" data-d="0">回到本周</button>':''}<button class="btn ghost" data-act="tgt-off" data-d="1">更晚 →</button></span></div><p class="mut small" style="margin-top:0">单位是小时。某一周想特别安排（比如旅行那周填 0），直接改那一周；点"手动 ↺"回到自动。</p>
+ ${weeks.map(m=>{const man=S.settings.targets[m]!=null;return`<label class="trow"><span>${mdy(m)} – ${md(addDays(m,6))}${m===m0?' <b>本周</b>':''}</span><input type="number" min="0" max="14" step="0.5" inputmode="decimal" value="${weekTgt(m)}" data-in="target" data-ch="tgt-re" data-w="${m}" aria-label="${md(m)} 这周每天目标"><span class="mut small">${man?`<button class="link tgtreset" data-act="tgt-auto" data-w="${m}" aria-label="${md(m)} 这周回到自动">手动 ↺</button>`:'自动'}</span></label>`}).join('')}
+ ${r?'':`<label class="row" style="margin-top:10px">没有计划时，每周默认<input type="number" min="0" max="14" step="0.5" inputmode="decimal" class="nin" value="${S.settings.defTarget}" data-ch="deftgt" aria-label="默认每天目标">小时</label>`}<label class="row" style="margin-top:10px"><input type="checkbox" data-ch="sunrest" ${S.settings.sunRest?'checked':''} style="width:22px;height:22px"> 周日算休息日，不计达标</label>
  </section>`}
 /* ============ 打工 ============ */
 const CATN={kitchen:'厨房',clean:'房屋清洁',yard:'庭院',laundry:'洗衣',car:'洗车',extra:'额外项目',drive:'接送',other:'其他'};
 const FREQN=[['days','固定在每周几'],['week','每周几次'],['biweek','每两周几次'],['month','每月几次'],['none','想做就做']];
 const WD1=['日','一','二','三','四','五','六'];
-const money=n=>'$'+(Math.round((+n||0)*100)/100);
+const money=n=>curSym()+(Math.round((+n||0)*100)/100);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const J=(id,name,cat,price,min,freq,x={})=>Object.assign({id,name,cat,price,min,freq,status:'agreed',steps:null,cap:null,note:''},x);
 const DEF_ITEMS=[
@@ -1305,7 +1340,7 @@ function vJobMonth(){const mk=S.ui.jobMonth||today().slice(0,7),rows=monthRows(m
  const sugg=gap>0&&daysLeft>0?mix.map(([it,n])=>`<li>「${esc(it.name)}」${n} 次 <span class="mut small">（${money(it.price)} 一次，每小时 ${money(perHour(it))}${wk>=1.5?`，约每周 ${fmtH(n/wk)} 次`:''}）</span></li>`).join(''):'';
  const [y,m]=mk.split('-').map(Number);
  return`<div class="row between" style="margin-bottom:14px"><button class="btn ghost" data-act="jm" data-d="-1">← 上个月</button><b>${y} 年 ${m} 月</b><button class="btn ghost" data-act="jm" data-d="1">下个月 →</button></div>
- <div class="grid g2"><section class="card"><h2>工资目标</h2><label class="row" style="margin-bottom:10px"><span>每月目标 $</span><input type="number" min="0" step="10" value="${goal}" data-in="j-goal" style="width:120px" aria-label="每月目标"></label>
+ <div class="grid g2"><section class="card"><h2>工资目标</h2><label class="row" style="margin-bottom:10px"><span>每月目标 ${esc(curSym().trim())}</span><input type="number" min="0" step="10" value="${goal}" data-in="j-goal" style="width:120px" aria-label="每月目标"></label>
  <div class="stats"><div class="stat"><span class="mut small">已经赚到</span><b>${money(earned)}</b></div><div class="stat"><span class="mut small">按计划能到</span><b>${money(proj)}</b></div><div class="stat"><span class="mut small">${gap?'还差':'超出'}</span><b>${money(gap||proj-goal)}</b></div></div>
  <div class="meter2" style="margin-top:14px" aria-hidden="true"><i class="pj" style="width:${pp}%"></i><i class="er" style="width:${pe}%"></i></div><p class="mut small">深色是已经赚到的，浅色是按模板和次数算出来还能赚的。</p>
  <div class="row" style="margin-top:10px"><button class="btn ${paid?'':'pri'}" data-act="j-paid">${paid?'本月已收款 ✓':'标记本月已收款'}</button></div></section>
@@ -1314,7 +1349,7 @@ function vJobMonth(){const mk=S.ui.jobMonth||today().slice(0,7),rows=monthRows(m
 
 function vJobSet(){const items=S.job.items;
  const row=it=>{const f=it.freq||{t:'none'},del=S.ui.delKey==='i'+it.id,id=esc(it.id);return`<details class="jitem" data-jid="${id}" ${S.ui.jopen===it.id?'open':''}><summary><span><b>${esc(it.name)}</b> <span class="mut small">${freqText(f)}${+it.gap?' · '+gapText(+it.gap):''}${it.status==='propose'?' · <span class="ptag">想提议</span>':''}</span></span><span class="jp">${money(it.price)}</span></summary>
- <div class="jgrid"><label>名称<input type="text" value="${esc(it.name)}" data-in="jf" data-id="${id}" data-f="name"></label><label>报酬（美元）<input type="number" min="0" step="0.5" value="${+it.price||0}" data-in="jf" data-id="${id}" data-f="price"></label><label>大概要多少分钟<input type="number" min="0" step="5" value="${+it.min||0}" data-in="jf" data-id="${id}" data-f="min"></label><label>类型<select data-ch="jf-cat" data-id="${id}">${Object.entries(CATN).map(([v,n])=>`<option value="${v}" ${it.cat===v?'selected':''}>${n}</option>`).join('')}</select></label><label>状态<select data-ch="jf-status" data-id="${id}"><option value="agreed" ${it.status==='agreed'?'selected':''}>已谈好</option><option value="propose" ${it.status==='propose'?'selected':''}>想提议</option></select></label></div>
+ <div class="jgrid"><label>名称<input type="text" value="${esc(it.name)}" data-in="jf" data-id="${id}" data-f="name"></label><label>报酬（${curName()}）<input type="number" min="0" step="0.5" value="${+it.price||0}" data-in="jf" data-id="${id}" data-f="price"></label><label>大概要多少分钟<input type="number" min="0" step="5" value="${+it.min||0}" data-in="jf" data-id="${id}" data-f="min"></label><label>类型<select data-ch="jf-cat" data-id="${id}">${Object.entries(CATN).map(([v,n])=>`<option value="${v}" ${it.cat===v?'selected':''}>${n}</option>`).join('')}</select></label><label>状态<select data-ch="jf-status" data-id="${id}"><option value="agreed" ${it.status==='agreed'?'selected':''}>已谈好</option><option value="propose" ${it.status==='propose'?'selected':''}>想提议</option></select></label></div>
  <div class="jgrid"><label>频率<select data-ch="jf-t" data-id="${id}">${FREQN.map(([v,n])=>`<option value="${v}" ${f.t===v?'selected':''}>${n}</option>`).join('')}</select></label>${f.t==='days'?`<label>时间（可空）<input type="time" value="${esc(f.at||'')}" data-in="jf" data-id="${id}" data-f="at"></label>`:f.t!=='none'?`<label>次数<input type="number" min="1" max="31" step="1" value="${+f.n||1}" data-in="jf" data-id="${id}" data-f="n"></label>`:''}</div>
  ${f.t==='days'?`<div class="days7" role="group" aria-label="每周几">${[1,2,3,4,5,6,0].map(dw=>`<button class="chip ${(f.days||[]).includes(dw)?'on':''}" data-act="jf-day" data-id="${id}" data-d="${dw}" aria-pressed="${(f.days||[]).includes(dw)}">${WD1[dw]}</button>`).join('')}</div>`:''}
  <div class="jgrid"><label>分几步打勾（用顿号隔开，不填就是一步）<input type="text" value="${esc((it.steps||[]).join('、'))}" data-in="jf" data-id="${id}" data-f="steps" placeholder="放进洗衣机、烘干、叠好"></label><label>两次之间至少隔几天（不填不限）<input type="number" min="0" max="60" step="1" value="${+it.gap||''}" data-in="jf" data-id="${id}" data-f="gap" placeholder="比如 3，或 7 = 一周"></label><label>每周最多算几次钱（不填不限）<input type="number" min="1" step="1" value="${it.cap||''}" data-in="jf" data-id="${id}" data-f="cap"></label><label>备注<input type="text" value="${esc(it.note||'')}" data-in="jf" data-id="${id}" data-f="note"></label></div>
@@ -1455,9 +1490,13 @@ Object.assign(CH,{
  rt:el=>{const d=curDay(),key=el.dataset.k,it=(S.settings.routine||[]).find(x=>rk(x)===key),n=it?it.n:key;if(el.checked){d.rt[key]=it&&it.nt?true:Date.now();saveDay(today());if(n==='睡觉'&&P.cur){stopAll();S.ui.flash={msg:'晚安。番茄钟的记录已经结束。',until:Date.now()+6000};render();return}}else{delete d.rt[key];saveDay(today())}render()},
  'rtn-nt':el=>{const x=S.settings.routine[+el.dataset.i];if(x){x.nt=el.checked;saveSet()}},
  'rtn-g':el=>{const x=S.settings.routine[+el.dataset.i];if(x){x.g=el.value;saveSet();render()}},
+ rd:el=>{const rd=S.ui.rd||(S.ui.rd={});const v=parseFloat(el.value);if(isNaN(v))return;rd[el.dataset.f]=v;const p=document.querySelector('.rampplan');if(p)p.innerHTML=rampPlan(rd)},
+ 'tgt-re':el=>{const m=el.dataset.w,sp=el.nextElementSibling;if(sp&&S.settings.targets[m]!=null)sp.innerHTML=`<button class="link tgtreset" data-act="tgt-auto" data-w="${m}" aria-label="${md(m)} 这周回到自动">手动 ↺</button>`},
+ deftgt:el=>{const v=parseFloat(el.value);if(isNaN(v)||v<0||v>14){el.setAttribute('aria-invalid','true');return}S.settings.defTarget=v;saveSet();render()},
+ 'show-tab':el=>{const s=S.settings.show||(S.settings.show={});s[el.dataset.id]=el.checked;saveSet();render()},
+ cur:el=>{if(!CURS.some(c=>c[0]===el.value))return;S.settings.cur=el.value;saveSet();render()},
  'cat-skin':el=>{if(!LOOKS.some(x=>x[0]===el.value))return;if(!PS().skins)PS().skins={};PS().skins[el.dataset.id]=el.value;saveSet();ptick(true)},
  'cat-col':el=>{const x=catOf(el.dataset.id);if(x&&/^#[0-9a-f]{6}$/i.test(el.value)){x.col=el.value;saveSet();render()}},
- 'cat-as':el=>{const x=catOf(el.dataset.id);if(x&&KIND_N[el.value]&&!BASE_CATS.some(b=>b.id===x.id)){x.as=el.value;saveSet();render()}},
  'act-c':el=>{const x=S.settings.acts[+el.dataset.i];if(x){x.c=el.value;saveSet();render()}},
  'tips-only':el=>{S.settings.tipsOnly=el.checked&&ownTips().length>0;saveSet();render()},
  'tlf-dz':el=>{if(S.ui.tlFill)S.ui.tlFill.dz=el.checked},
@@ -1467,6 +1506,7 @@ Object.assign(CH,{
  'tle-a':el=>{if(S.ui.tlSel)S.ui.tlSel.a=el.value},
  'tlf-a':el=>{if(S.ui.tlFill)S.ui.tlFill.a=el.value},
  'tl-date':async el=>{const v=el.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return;S.ui.tlFill=null;S.ui.tlSel=null;S.ui.tlDay=v<today()?v:null;await loadDay(tlDayKey());render()}});
+IN.rd=el=>CH.rd(el);
 Object.assign(ACT,{
  'tr-start':b=>{const n=b.dataset.n;if(P.cur&&P.cur.kind==='act'&&P.cur.act===n)return;startAct(n)},
  'tr-pick':b=>{const n=b.dataset.n,c=P.cur;S.ui.pick=(S.ui.pick===n||(c&&c.kind==='act'&&c.act===n))?null:n;S.ui.custT=null;const a=$id('acts');if(a)a.innerHTML=actChips();ptick(true)},
@@ -1548,8 +1588,14 @@ Object.assign(ACT,{
  conv:b=>{S.ui.conv=b.dataset.id;render();setTimeout(()=>{const el=$id('convIn');if(el){el.focus();el.select()}},0)},
  'conv-x':()=>{S.ui.conv=null;render()},
  'conv-ok':b=>{const id=b?b.dataset.id:S.ui.conv,c=S.curio.items.find(x=>x.id===id),el=$id('convIn');if(!c||!el)return;const v=el.value.trim();if(!v){el.focus();return}const t=newTask(v);t.idea=c.id;c.task=t.id;S.ui.conv=null;saveTasks();save('curio',S.curio);flash('写成任务了，在"今天"页的总任务栏里。');render()},
- 'cat-add':()=>{const cols=['#ef4444','#14b8a6','#ec4899','#84cc16','#0ea5e9','#f97316','#6366f1','#78716c'],used=CATS().map(x=>x.col),col=cols.find(c=>!used.includes(c))||cols[0];S.settings.cats.push({id:'k'+uid(),n:'新类别',col,as:'study'});saveSet();render()},
- 'cat-del':b=>{const id=b.dataset.id,x=catOf(id);if(!x||BASE_CATS.some(c=>c.id===id))return;if(S.ui.delKey!=='c'+id){S.ui.delKey='c'+id;render();return}S.ui.delKey=null;x.del=true;S.settings.acts.forEach(a=>{if(a.c===id)a.c=x.as});saveSet();render()}});
+ 'ramp-ok':()=>{const a=rampSteps(S.ui.rd||{});if(!a){flash('先填好数字（0 到 14 小时）。');return}const rd=S.ui.rd,m0=monday(today()),T=S.settings.targets;let kept=0;
+  Object.keys(T).forEach(m=>{if(m>=m0){if(+T[m]===0)kept++;else delete T[m]}});S.settings.ramp={from:m0,start:+rd.start,step:Math.abs(+rd.step||1),goal:+rd.goal};saveSet();const last=a[a.length-1];
+  flash(`排好了：${a.length>1?`每周加 ${S.settings.ramp.step} 小时，${mdy(last[0])} 那周到 ${last[1]} 小时。`:`每周 ${last[1]} 小时。`}${kept?`手动填 0 的 ${kept} 周保留了。`:''}`);render()},
+ 'ramp-off':()=>{const m0=monday(today()),v=weekTgt(m0);S.settings.ramp=null;S.settings.defTarget=v;S.ui.rd=null;saveSet();flash(`不再逐周增加了。没单独改过的周都按 ${v} 小时算。`);render()},
+ 'tgt-off':b=>{const d=+b.dataset.d;S.ui.tgtOff=d?(S.ui.tgtOff||0)+d*4:0;render()},
+ 'tgt-auto':b=>{delete S.settings.targets[b.dataset.w];saveSet();render()},
+ 'cat-add':()=>{const cols=['#ef4444','#14b8a6','#ec4899','#84cc16','#0ea5e9','#f97316','#6366f1','#78716c'],used=CATS().map(x=>x.col),col=cols.find(c=>!used.includes(c))||cols[0];S.settings.cats.push({id:'k'+uid(),n:'新类别',col});saveSet();render()},
+ 'cat-del':b=>{const id=b.dataset.id,x=catOf(id);if(!x||BASE_CATS.some(c=>c.id===id))return;if(S.ui.delKey!=='c'+id){S.ui.delKey='c'+id;render();return}S.ui.delKey=null;x.del=true;S.settings.acts.forEach(a=>{if(a.c===id)a.c='life'});saveSet();render()}});
 
 /* ============ 备份 / 导入 ============ */
 const BK_FORMAT=1,DOC_OK=/^(settings|stats|timer|job|kitchen|curio|tasks|d-\d{4}-\d{2}-\d{2}|w-\d{4}-\d{2}-\d{2})$/;
@@ -1572,9 +1618,26 @@ async function doBackup(b){if(S.ui.bkBusy)return'busy';S.ui.bkBusy=true;let r='f
  try{const ready=BKP&&BKP.blob&&Date.now()-BKP.t<20000?BKP.blob:null;BKP=null;if(!ready&&b)b.textContent='正在打包…';const blob=ready||await prepBackup();if(b)b.textContent='正在打开分享…';r=await saveFile(blob,'belay-'+today()+'.json');if(r==='saved'){S.meta.lastBackup=Date.now();save('meta',S.meta)}}catch(e){console.error(e)}
  S.ui.bkBusy=false;S.ui.bkMsg=r==='cancel'?'取消了，这次没有备份。':r==='fail'?'备份没成功，再试一次。':'备份好了。iPad 上选"存储到文件"，放进 iCloud 云盘或"我的 iPad"，旧的那份可以删掉。';render();return r}
 function bkAgo(){const t=S.meta&&S.meta.lastBackup;if(!t)return{txt:'还没备份过',red:true};const n=Math.round((parseD(today())-parseD(dkey(new Date(t))))/864e5);return{txt:n<=0?'今天备份过了':`距离上次备份已 ${n} 天`,red:n>2}}
+function vBkBanner(){const m=S.meta||{};if(m.bkSnooze===today())return'';const t=m.lastBackup;let msg;
+ if(!t){if(Object.keys(S.stats.days).length<3)return'';msg='还没备份过。'}else{const n=Math.round((parseD(today())-parseD(dkey(new Date(t))))/864e5);if(n<7)return'';msg=`已经 ${n} 天没备份了。`}
+ return`<section class="card bkban" role="status"><p><b>${msg}</b><span class="mut small"> 存一份到"文件"App，万一 iPad 出问题，记录还在。</span></p><button class="btn pri" data-act="bk-save" ${S.ui.bkBusy?'disabled':''}>现在备份</button><button class="link" data-act="bk-later">明天再说</button></section>`}
 function vBackupCard(){const a=bkAgo();return`<section class="card" style="margin-top:20px"><div class="row between"><div><h2 style="margin-bottom:4px">备份</h2><p class="small ${a.red?'warn':'mut'}" style="margin:0">${a.txt}${a.red?'，今晚存一份吧':''}</p></div><button class="btn pri" data-act="bk-save" ${S.ui.bkBusy?'disabled':''}>备份全部数据</button></div>${S.ui.bkMsg?`<p class="small" style="margin:10px 0 0">${esc(S.ui.bkMsg)}</p>`:''}<p class="mut small" style="margin:8px 0 0">要从备份恢复，去"设置"最下面。</p></section>`}
 function vDataSet(){const a=bkAgo();return`<section class="card" id="dataset"><h2>数据与备份</h2><p class="small" style="margin-top:0">记录只存在这台 iPad 上，不会上传到任何地方。删掉主屏幕图标或者清除 Safari 网站数据，记录就没了，所以要备份。备份会生成一个 .json 文件，里面是从第一天到现在的全部记录，只留最新的一份就够了。</p>${(()=>{const u=storeUsed(),kb=Math.max(1,Math.round(u/1024)),hi=u>3.5e6;return`<p class="small ${hi?'warn':'mut'}" style="margin-top:0">已经用了约 ${kb>=1024?(kb/1024).toFixed(1)+' MB':kb+' KB'}，浏览器一般给 5 MB 左右${hi?'，快满了，记得备份，并告诉 Claude 换更大的存储方式':'，还很宽裕'}。</p>`})()}<div class="row"><button class="btn pri" data-act="bk-save" ${S.ui.bkBusy?'disabled':''}>备份全部数据</button><span class="small ${a.red?'warn':'mut'}">${a.txt}</span></div>${S.ui.bkMsg?`<p class="small">${esc(S.ui.bkMsg)}</p>`:''}
- <p class="lab">从备份恢复</p><label class="btn" style="display:inline-flex;align-items:center">选择备份文件<input type="file" accept=".json,application/json,.txt,text/plain" data-ch="imp-file" hidden></label>${vImport()}</section>`}
+ <p class="mut small">超过 7 天没备份，"今天"页上会提醒你。</p><p class="lab">从备份恢复</p><label class="btn" style="display:inline-flex;align-items:center">选择备份文件<input type="file" accept=".json,application/json,.txt,text/plain" data-ch="imp-file" hidden></label>${vImport()}</section>${vSnaps()}`}
+/* 自动快照：每天第一次打开时，把全部数据另存一份在这台设备的 IndexedDB 里（空间比 localStorage 大得多），留最近 14 天。
+   改坏了、误删了可以退回去。它和数据在同一台 iPad 上，所以 iPad 丢了或删掉应用时帮不上忙，那种情况靠"备份到文件"。 */
+const SNAP_KEEP=14;
+function snapDB(){return new Promise((res,rej)=>{let r;try{r=indexedDB.open('belay-snap',1)}catch(e){rej(e);return}r.onupgradeneeded=()=>{const db=r.result;db.createObjectStore('meta',{keyPath:'id'});db.createObjectStore('data',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function snapRun(mode,fn){return snapDB().then(db=>new Promise((res,rej)=>{const tx=db.transaction(['meta','data'],mode);let out;try{out=fn(tx.objectStore('meta'),tx.objectStore('data'))}catch(e){rej(e)}tx.oncomplete=()=>{db.close();res(out&&typeof out==='object'&&'result' in out?out.result:out)};tx.onerror=tx.onabort=()=>{db.close();rej(tx.error)}}))}
+async function snapList(){const a=await snapRun('readonly',m=>m.getAll());return(a||[]).sort((x,y)=>y.at-x.at)}
+async function takeSnap(id,bk){bk=bk||await buildBackup();const json=JSON.stringify(bk),days=Object.keys(bk.docs).filter(k=>k.startsWith('d-')).length;await snapRun('readwrite',(m,d)=>{m.put({id,at:Date.now(),days,bytes:json.length});d.put({id,json})});
+ const old=(await snapList()).filter(x=>x.id!=='undo').slice(SNAP_KEEP);if(old.length)await snapRun('readwrite',(m,d)=>old.forEach(x=>{m.delete(x.id);d.delete(x.id)}));S.ui.snaps=null}
+async function dailySnap(){try{const k=today();if(!Object.keys(S.stats.days).length)return;if((await snapList()).some(x=>x.id===k))return;await takeSnap(k)}catch(e){console.warn('快照没存上',e)}}
+async function restoreSnap(id){const rec=await snapRun('readonly',(m,d)=>d.get(id));if(!rec||!rec.json)throw new Error('这份快照读不出来');const p=parseBackup(rec.json);delete p.docs.timer;
+ await takeSnap('undo');const t=new Date(p.exportedAt||Date.now());await applyImport('full',p,id==='undo'?'换回来了：恢复快照之前的样子。':`恢复好了：现在是 ${t.getMonth()+1}月${t.getDate()}日 ${pad(t.getHours())}:${pad(t.getMinutes())} 的样子。后悔的话，去"数据与备份"点"恢复之前的样子"。`)}
+function vSnaps(){const L=S.ui.snaps;if(L==null){S.ui.snaps='loading';snapList().then(a=>{S.ui.snaps=a;if(S.tab==='setup')render()},()=>{S.ui.snaps='fail';if(S.tab==='setup')render()})}
+ const body=L==null||L==='loading'?'<p class="mut small">正在读取…</p>':L==='fail'?'<p class="warn small">这台设备上用不了自动快照，记得常备份到文件。</p>':!L.length?'<p class="mut small">还没有快照。明天第一次打开 Belay 时会自动存第一份。</p>':`<ul class="snapl">${L.map(x=>{const d=new Date(x.at),cf=S.ui.delKey==='sn'+x.id,u=x.id==='undo';return`<li><span><b>${u?'恢复之前的样子':`${d.getMonth()+1}月${d.getDate()}日 ${WD[d.getDay()]}`}</b><br><span class="mut small">${u?`${d.getMonth()+1}月${d.getDate()}日 `:''}${pad(d.getHours())}:${pad(d.getMinutes())} 存的 · ${x.days} 天的记录</span></span><button class="btn ${cf?'warn':'ghost'}" data-act="snap-go" data-id="${esc(x.id)}" ${S.ui.impBusy?'disabled':''}>${cf?'确定恢复？':u?'换回这个':'恢复到这时'}</button></li>`}).join('')}</ul>`;
+ return`<section class="card" style="margin-top:16px"><h2>自动快照</h2><p class="small" style="margin-top:0">每天第一次打开 Belay 时，自动把全部数据存一份在这台 iPad 上，留最近 ${SNAP_KEEP} 天。不小心删了东西、改乱了，可以退回到那天打开时的样子。恢复前会先把现在的样子存成"恢复之前的样子"，后悔了还能换回来。</p><p class="mut small">快照和数据在同一台 iPad 上：iPad 丢了，或者删掉了主屏幕上的 Belay，快照也会一起没。所以还是要定期"备份全部数据"到文件。</p>${body}</section>`}
 function parseBackup(txt){let j;try{j=JSON.parse(String(txt).replace(/^﻿/,''))}catch(e){throw new Error('读不出来，这不是 Belay 的备份文件')}
  if(!j||typeof j!=='object'||Array.isArray(j))throw new Error('读不出来，这不是 Belay 的备份文件');if(j.app&&j.app!=='belay')throw new Error('这是别的应用的文件');
  const src=j.docs&&typeof j.docs==='object'?j.docs:j,wrapped=src===j.docs,docs={};
@@ -1596,18 +1659,20 @@ function mergeDoc(id,cur,inc){const[nw,od]=inc.u>cur.u?[inc,cur]:[cur,inc],out=c
  else if(id==='job'){out.items=unionArr(out.items,o.items);out.open=unionArr(out.open,o.open)}
  else if(id==='kitchen'){out.dishes=unionArr(out.dishes,o.dishes);out.shop=unionArr(out.shop,o.shop)}
  return{u:Math.max(cur.u,inc.u),data:out}}
-async function applyImport(mode){const p=S.ui.imp;if(!p||S.ui.impBusy)return;S.ui.impBusy=true;S.ui.impMsg='';render();S.importing=true;
+async function applyImport(mode,p0,okMsg){const p=p0||S.ui.imp;if(!p||S.ui.impBusy)return;S.ui.impBusy=true;S.ui.impMsg='';render();S.importing=true;
  try{await flushSaves();const cur=await allDocs(),out={};let nd=0;
-  if(mode==='full'){for(const id in cur)if(!p.docs[id])await delDoc(id);Object.assign(out,p.docs)}
+  if(mode==='full'){for(const id in cur)if(!p.docs[id]&&id!=='timer')await delDoc(id);Object.assign(out,p.docs)}
   else{for(const id in p.docs){if(id==='stats')continue;const a=cur[id],b=p.docs[id];if(!a){out[id]=b;continue}const m=mergeDoc(id,a,b);if(JSON.stringify(m.data)!==JSON.stringify(a.data))out[id]=m}
    const sa=(cur.stats&&cur.stats.data)||{},sb=(p.docs.stats&&p.docs.stats.data)||{},days=Object.assign({},sb.days||{},sa.days||{});
    for(const id in out)if(id.startsWith('d-'))days[id.slice(2)]=calcStats(normDay(clone(out[id].data)));out.stats={u:Date.now(),data:Object.assign({},sa,{days})}}
   for(const id in out){const v=out[id],body=clone(v.data);if(v.u)body._u=v.u;await write(id,body);if(id.startsWith('d-'))nd++}
-  try{sessionStorage.setItem('belay:impDone',mode==='full'?`导入完成：已经换成备份里的数据（${nd} 天）。`:`合并完成：更新了 ${nd} 天的记录。`)}catch(e){}
+  try{sessionStorage.setItem('belay:impDone',okMsg||(mode==='full'?`导入完成：已经换成备份里的数据（${nd} 天）。`:`合并完成：更新了 ${nd} 天的记录。`))}catch(e){}
   location.reload()}
  catch(e){console.error(e);S.importing=false;S.ui.impBusy=false;S.ui.impMsg='导入中途出错了（'+(e&&(e.message||e.code)||e)+'）。数据可能只导了一部分，用刚才存的备份再完整恢复一次。';render()}}
 Object.assign(ACT,{
- 'bk-save':b=>doBackup(b),
+ 'bk-save':async b=>{const r=await doBackup(b);if(r==='saved'&&S.tab==='today')flash('备份好了。7 天后再提醒你。')},
+ 'bk-later':()=>{S.meta.bkSnooze=today();save('meta',S.meta);render()},
+ 'snap-go':async b=>{const id=b.dataset.id,key='sn'+id;if(S.ui.delKey!==key){S.ui.delKey=key;render();return}S.ui.delKey=null;try{await restoreSnap(id)}catch(e){console.error(e);S.ui.impBusy=false;S.importing=false;flash('没恢复成功：'+(e&&e.message||e));render()}},
  'imp-bk':async b=>{const r=await doBackup(b);if(r==='saved'&&S.ui.imp){S.ui.impBk=true;render()}},
  'imp-skip':()=>{S.ui.impBk=true;render()},
  'imp-cancel':()=>{S.ui.imp=null;S.ui.impMsg='';S.ui.impSure=false;render()},
@@ -1618,7 +1683,7 @@ Object.assign(CH,{
   try{const p=parseBackup(await f.text());const cur=await allDocs();p.name=f.name;p.curDays=Object.keys(cur).filter(k=>k.startsWith('d-')).length;S.ui.imp=p;S.ui.impBk=!p.curDays}catch(e){S.ui.imp=null;S.ui.impMsg=e&&e.message||'读不了这个文件'}
   render();const bx=$id('impbox')||$id('dataset');if(bx)bx.scrollIntoView({block:'start'})}});
 async function safeLoadWeek(){try{await loadWeek(S.ui.weekOf||monday(today()))}catch(e){S.err=errMsg(e);syncUI()}}
-async function route(){const h=location.hash.slice(1);S.tab=TABS.some(t=>t[0]===h)?h:'today';S.ui.delKey=null;if(S.tab!=='focus'){S.ui.segPre=null;S.ui.dzF=null}S.ui.custT=null;S.ui.pick=null;S.ui.conv=null;S.ui.tkMenu=null;S.ui.bkMsg='';S.ui.bfOpen=false;S.ui.bfWarn='';S.ui.tlFill=null;S.ui.tlSel=null;S.ui.editDay=S.ui.editDay&&S.tab==='today';
+async function route(){const h=location.hash.slice(1);S.tab=visTabs().some(t=>t[0]===h)?h:"today";S.ui.delKey=null;if(S.tab!=='focus'){S.ui.segPre=null;S.ui.dzF=null}S.ui.custT=null;S.ui.pick=null;S.ui.conv=null;S.ui.tkMenu=null;S.ui.bkMsg='';S.ui.bfOpen=false;S.ui.bfWarn='';S.ui.tlFill=null;S.ui.tlSel=null;S.ui.editDay=S.ui.editDay&&S.tab==='today';
  if(S.mode==='cloud'||S.mode==='local'){try{if(S.tab==='review')await loadDay(addDays(today(),1));if(S.tab==='week')await loadWeek(S.ui.weekOf||monday(today()));if(S.tab==='tl')await loadDay(tlDayKey())}catch(e){S.err=errMsg(e)}}
  render();if(S.ui.scrollTo){const el=$id(S.ui.scrollTo);S.ui.scrollTo=null;if(el)el.scrollIntoView({block:'start'})}else window.scrollTo(0,0)}
 const isEditing=()=>{if(DRG)return true;const a=document.activeElement;return!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
@@ -1638,7 +1703,7 @@ window.addEventListener('hashchange',route);
 async function init(){S.mode='loading';S.err='';render();S.mode='local';
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
  try{await loadCore()}catch(e){S.mode='error';S.err='读取记录失败（'+(e&&(e.code||e.message)||'未知')+'）';render();return}
- S.lastDay=today();await route();try{const m=sessionStorage.getItem('belay:impDone');if(m){sessionStorage.removeItem('belay:impDone');flash(m)}}catch(e){}if(!S.ticking){S.ticking=true;setInterval(tick,1000);setInterval(()=>ptick(),250)}}
+ S.lastDay=today();await route();try{const m=sessionStorage.getItem('belay:impDone');if(m){sessionStorage.removeItem('belay:impDone');flash(m)}}catch(e){}setTimeout(dailySnap,4000);if(!S.ticking){S.ticking=true;setInterval(tick,1000);setInterval(()=>ptick(),250)}}
 /* 离线和更新：service worker 把应用存在设备上；发现新版本时显示提示条，点了才换 */
 function showUpdate(w){if($id('updbar'))return;const b=document.createElement('button');b.id='updbar';b.className='updbar';b.textContent='有新版本，点一下刷新';
  b.onclick=async()=>{b.textContent='正在更新…';b.disabled=true;try{await flushSaves()}catch(e){}w.postMessage('skipWaiting')};document.body.appendChild(b)}
