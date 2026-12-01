@@ -18,7 +18,7 @@
 ## 夜攀（游戏层）
 
 - 设计在 `docs/game-design.md`，分四个阶段做；代码在 index.html 的"夜攀（游戏层）"一段，数值都在 `GAME_CFG`。
-- 海拔不存，用 `gAlt()` 从 `settings` 之外的 `stats.days[k].min`（学习分钟）加上正在跑的学习计时现算，从 `game.start` 那天开始。
+- 海拔不存，用 `gAlt()` 现算：从 `game.start` 那天起每天的 `stats.days[k].min`（学习分钟），加上正在跑的学习计时。
 - 游戏自己的数据在文档 `game`（`belay:game`）：开关、声音、`days[k].anc`（挂上的锚点和高度）、`days[k].rest`（休息处）。`player` / `team` 给以后的组队留着。
 - 页面每次重画后 `gMount()` 把同一个小窗挪进 `#gslot`（今天页、番茄钟页），动画不会断；`gSync()` 对比必做的打勾，新打勾的才放动画。
 
