@@ -26,6 +26,7 @@
 - 生命扣到 0：`dead` 记下来、死亡次数 +1、生命回满、`from` 改成第二天（海拔和画面都从零开始），`relic` 里的历史最高海拔等保留。
 - 山：`mtn`（名字、期限、为什么、`from`、`height` = `gMtnHeight`）；到期在结算里 `gMtnEnd('deadline')`，登顶在 `gSync` 里 `gMtnEnd('summit')`，归档到 `mtns`。保护点按周记在 `shield[周一日期]`，当天的打算记在 `days[k].plan`（`shield` / `sick`，病假原因在 `why`）。
 - 晨间总览 `gMorning()` 每天一次（`seen`），营地 `gCamp()`，周报里的"夜攀这一周"是 `gWeekCard()`。
+- 阶段 3（补给箱、奖励）：数值在 `game.rw`（`RW_DEF()`：每件东西的面额 `v`、普通箱 / 完美天箱概率 `pN` / `pP`、月上限 `cap`、`starPer`、`quoteP`、`redoStar`）。没开的箱子在 `boxes`，开过的在 `opened`（月上限按 `opened` 里这个月的面额算），奖励券在 `inv`（`used` 记用掉的时间和备注），星尘 `star` / `starLog`，商店 `shop`，兑换记录 `redeem`，名言卡 `cards`（内置的在 `QUOTES`，自己加的在 `myQ`）。普通箱一天最多一个（`days[k].boxed`）；补做的"可做"带 `redo`，做完给星尘后记 `redoPaid`。开箱随机数用 `crypto.getRandomValues`。
 
 ## 时区（重要）
 

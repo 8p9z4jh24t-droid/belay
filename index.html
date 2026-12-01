@@ -543,6 +543,25 @@ body[data-cool=club][data-st=ringing] .pomo{animation-duration:.4s}
 .gprog{height:10px;border-radius:999px;background:#2a2160;overflow:hidden;margin:6px 0 10px}.gprog i{display:block;height:100%;background:#a99cf5;border-radius:999px}
 .gform{display:grid;gap:10px}.gform label{display:grid;gap:4px;font-size:13px;color:#c9c1ff}
 .gmname{font-size:20px}.gsum{text-align:center}.gflag{width:160px;margin:0 auto 6px;display:block}.gwhy{font-size:18px;color:#ffd23f}
+/* ===== 夜攀阶段 3：补给箱、背包 ===== */
+.gboxb{background:linear-gradient(135deg,#ffcc33,#ff9f1c)!important;color:#120d30!important;border-color:#ffe9a8!important;font-weight:700;animation:gboxp 1.6s ease-in-out infinite}.gboxb[hidden]{display:none!important}.gboxb b{margin-left:4px}
+@keyframes gboxp{0%,100%{box-shadow:0 0 0 0 rgba(255,204,51,.6)}50%{box-shadow:0 0 0 6px rgba(255,204,51,0)}}
+.gbcv{display:block;width:100%;max-width:480px;aspect-ratio:160/100;margin:6px auto 0;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:14px;cursor:pointer}
+.gbhint{text-align:center;color:#c9c1ff;min-height:1.5em;margin:8px 0 0}
+.gbres{min-height:20px}
+.gcard{margin:10px auto;max-width:420px;text-align:center;padding:14px 16px;border-radius:16px;border:2px solid var(--rc);background:radial-gradient(circle at 50% 0,color-mix(in srgb,var(--rc) 35%,transparent),transparent 70%),#1d1650;animation:gcardin .5s cubic-bezier(.2,.9,.3,1)}
+.gcard .grar{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--rc);color:#120d30;font-weight:700;font-size:13px}.gcard .gin{display:block;font-size:24px;margin:6px 0 4px;color:#fff;text-shadow:0 0 14px var(--rc)}.gcard p{margin:0}
+.r-blue{--rc:#4fa3ff}.r-purple{--rc:#b26bff}.r-gold{--rc:#ffcc33}.r-rainbow{--rc:#ff7ad9}
+.gcard.r-rainbow{border-image:linear-gradient(90deg,#7dffb0,#7df9ff,#a99cf5,#ff7ad9,#ffcc33) 1;border-radius:0}
+@keyframes gcardin{from{opacity:0;transform:translateY(14px) scale(.92)}to{opacity:1;transform:none}}
+.gquote{margin:12px auto;max-width:420px;padding:14px 16px;border-radius:14px;background:#fff8e6;color:#3a2a14;animation:gflip .6s .45s both cubic-bezier(.2,.9,.3,1)}.gquote span{font-size:12px;color:#8a6040;font-weight:700}.gquote blockquote{margin:6px 0;font-size:17px;line-height:1.6}.gquote cite{font-size:13px;color:#8a6040;font-style:normal}
+@keyframes gflip{from{opacity:0;transform:perspective(600px) rotateY(80deg)}to{opacity:1;transform:none}}
+.gtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ginv{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}.ginv li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:#1d1650}.ginv li>div{flex:1;min-width:0}.ginv .gdot{width:12px;height:12px;border-radius:50%;background:var(--rc,#a99cf5);flex:none;box-shadow:0 0 8px var(--rc,#a99cf5)}
+.ginv .row{margin-top:6px}.gstar{font-size:22px;font-weight:700;color:#ffe9a8;margin:0 0 6px}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0 14px}.gqc{position:relative;padding:10px 12px;border-radius:12px;background:#fff8e6;color:#3a2a14;font-size:14px}.gqc blockquote{margin:0 0 4px;line-height:1.5}.gqc cite{font-size:12px;color:#8a6040;font-style:normal}
+.gqc.unk{background:#1d1650;color:#6d62a8;display:grid;place-items:center;min-height:80px}.gqc.unk span{font-size:28px}.gqc.unk cite{color:#b9b0ee}.gqc .x{position:absolute;top:2px;right:2px}
+.grw input{width:72px;text-align:right}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* 任务的小类别和预计时间（第二行） */
@@ -1121,7 +1140,7 @@ function normGame(g0){const o=Object.assign(defGame(),g0&&typeof g0==='object'?g
  if(!o.player||typeof o.player!=='object')o.player={id:'me',name:''};if(!TIMBRES.some(t=>t[0]===o.timbre))o.timbre=GAME_CFG.timbre;if(!(+o.vol>=0&&+o.vol<=1))o.vol=GAME_CFG.vol;
  if(!K.test(o.start||'')){o.start=today();S._gameNew=true}if(!K.test(o.from||''))o.from=o.start;if(!K.test(o.settled||''))o.settled=addDays(o.start,-1);
  if(!(o.hp>=0&&o.hp<=GAME_CFG.hpMax))o.hp=GAME_CFG.hpMax;['res','shield'].forEach(f=>{if(!o[f]||typeof o[f]!=='object')o[f]={}});if(!Array.isArray(o.mtns))o.mtns=[];
- if(o.mtn&&!(o.mtn.name&&K.test(o.mtn.deadline||'')&&okNum(o.mtn.height)))o.mtn=null;o.relic=Object.assign({maxAlt:0,deaths:0,summits:0},o.relic||{});return o}
+ if(o.mtn&&!(o.mtn.name&&K.test(o.mtn.deadline||'')&&okNum(o.mtn.height)))o.mtn=null;o.relic=Object.assign({maxAlt:0,deaths:0,summits:0},o.relic||{});normRw(o);return o}
 const G={st:null,el:null,cv:null,cx:null,off:null,W:0,H:0,ready:false,raf:0,tmo:0,inView:true,drawP:null,tgtP:0,lt:0,chunks:new Map(),stars:null,hudKey:'',demo:null,rm:false,queue:[],spr:null,ov:null,
  fx:{parts:[],rings:[],flash:0,fcol:'#fff',hit:0,shake:0,pose:'',poseT:0,poseX:0,poseY:0,wob:0,ledge:1,glow:0}};
 try{G.rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
@@ -1159,6 +1178,7 @@ function gSettleDay(k){const g=G.st,d=S.days[k]||normDay(null),day=g.days[k]||{a
  if(day.plan==='shield'&&r!=='shield'&&g.shield[monday(k)]===k)delete g.shield[monday(k)];/* 没用上的保护点退回去 */
  const perfect=r==='rest'&&tg>0&&wants.every(x=>x.done)&&min>=tg,hp0=g.hp;let box=r==='rest'?'normal':null;
  if(r==='hang')g.hp=Math.max(0,g.hp-1);if(perfect){if(g.hp<GAME_CFG.hpMax)g.hp++;else box='perfect'}
+ {const dd=gDay(k);if(r==='rest'&&!dd.boxed){dd.boxed=true;g.boxes.push({id:uid(),type:'normal',k,at:Date.now()})}if(box==='perfect')g.boxes.push({id:uid(),type:'perfect',k,at:Date.now()})}
  const alt=gAltTo(k);g.relic.maxAlt=Math.max(g.relic.maxAlt||0,alt);
  const res={r,hp0,hp:g.hp,perfect,box,n:ms.length,dn,min:Math.round(min),alt,left:ms.filter(x=>!x.done).map(x=>x.t.trim()),why:day.why||''};
  if(g.hp<=0){g.relic.deaths=(g.relic.deaths||0)+1;g.dead={k,alt,seen:false,mtn:g.mtn?g.mtn.name:''};res.dead=true;g.hp=GAME_CFG.hpMax;g.from=addDays(k,1)}/* 掉下去了：这座山从零开始，遗物留着 */
@@ -1192,6 +1212,8 @@ function gSync(){if(!gOn())return;const k=today(),d=S.days[k];if(!d)return;
  fresh.slice(pairs).forEach(x=>{day.anc.push({key:gKey(x),alt:Math.round(alt*10)/10,m:tm,t:Date.now()});out.push(day.anc.length);ch=true});
  const all=ms.length>0&&done.length===ms.length;let ace=false;
  if(all&&day.rest==null){day.rest=Math.round(alt);ace=out.length>0;ch=true}
+ if(all&&!day.boxed){day.boxed=true;G.st.boxes.push({id:uid(),type:'normal',k,at:Date.now()});ch=true}
+ /* 补做前一天没做完的必做：每件给星尘 */let rs=0;(d.want||[]).forEach(w=>{if(w.redo&&w.done&&!w.redoPaid){w.redoPaid=true;rs+=+G.st.rw.redoStar||0}});if(rs){G.st.star+=rs;G.st.starLog.push({at:Date.now(),d:rs,why:'补做'});ch=true;saveDay(k);if(G.ready)setTimeout(()=>gPop(`<b>补做完成</b><i>✦${rs}</i>`,'#ffe9a8'),300)}
  else if(!all&&day.rest!=null){day.rest=null;ch=true}
  if(ch)saveGame();
  if(G.ready&&out.length)gGo(out,ace);
@@ -1256,6 +1278,14 @@ const GS={ac:null,out:null,nz:null,rv:null,bus:null,
   const t2=t+.38;this.osc(ac,t2,'sine',120,1,.7,{f2:35,fT:.9});this.noise(ac,t2-.15,.7,.22,{type:'bandpass',f:300,f2:6000,q:1.2});
   [659.25,830.61,987.77,1318.51,1975.53].forEach((f,i)=>{this.osc(ac,t2,i%2?'triangle':'sine',f,2.6,.07,{atk:.04});this.osc(ac,t2,'sine',f*1.004,2.6,.04,{atk:.04})});
   this.fm(ac,t2,1318.51,2,2.5,1.8,.12);this.voice(ac,t2+1,2637,.35);for(let i=0;i<18;i++)this.osc(ac,t2+.1+Math.random()*1.9,'sine',2600+Math.random()*3400,.12,.03)},
+ /* 开箱：流星划过来（越稀有越响），砸进箱子 */
+ meteor(r){const big=r==='gold'||r==='rainbow',ac=this.begin(.7);if(!ac)return;const t=ac.currentTime+.01;this.noise(ac,t,1.1,.18,{type:'bandpass',f:400,f2:5000,q:1.5,atk:.9});this.osc(ac,t,'triangle',300,1,.06,{f2:1400,fT:1,atk:.9});if(big)[329.63,415.3,493.88].forEach(f=>this.osc(ac,t+.45,'triangle',f*2,.8,.05,{atk:.5}))},
+ reveal(r){const ac=this.begin(r==='blue'?.6:1);if(!ac)return;const t=ac.currentTime+.01,N=GAME_CFG.notes;this.osc(ac,t,'sine',140,.3,.8,{f2:40,fT:.25});this.noise(ac,t,.015,.45,{f:4000});
+  if(r==='blue'){this.voice(ac,t,N[1],.8);return}
+  if(r==='purple'){this.voice(ac,t,N[1],.7);this.voice(ac,t+.12,N[3],.7);for(let i=0;i<6;i++)this.osc(ac,t+.2+i*.05,'sine',2600+i*300,.12,.03);return}
+  this.osc(ac,t,'sine',90,1,.7,{f2:35,fT:.9});[659.25,830.61,987.77,1318.51].forEach(f=>{this.osc(ac,t,'triangle',f,2,.07,{atk:.03});this.osc(ac,t,'sine',f*1.004,2,.05,{atk:.03})});this.voice(ac,t,N[3],.8);this.voice(ac,t+.5,2637,.3);
+  for(let i=0;i<14;i++)this.osc(ac,t+.1+i*.09,'sine',2400+Math.random()*3600,.14,.03);if(r==='rainbow')[1,1.26,1.5,2,2.52,3,4].forEach((m,i)=>this.voice(ac,t+.25+i*.08,N[0]*m,.4))},
+ flip(){const ac=this.begin(.3);if(!ac)return;const t=ac.currentTime+.01;this.noise(ac,t,.08,.12,{type:'bandpass',f:2500,q:.8});this.noise(ac,t+.06,.06,.08,{type:'bandpass',f:4000,q:.8})},
  /* 心跳：只剩 1 点生命时 */
  heart(){const ac=this.begin(.2);if(!ac)return;const t=ac.currentTime+.02;[0,.9].forEach(d=>{this.osc(ac,t+d,'sine',62,.16,.8,{f2:45,fT:.15});this.osc(ac,t+d+.22,'sine',55,.18,.5,{f2:40,fT:.16})})},
  /* 掉下去：往下滑的呼啸 + 最后"咚" */
@@ -1266,9 +1296,10 @@ document.addEventListener('pointerdown',()=>{if(GS.ok())GS.ctx()},{passive:true,
 /* ---------- 小窗 ---------- */
 const SPK_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>';
 const GI_OV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',GI_CAMP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M5.5 19L12 6l6.5 13M12 6V3.5M9.5 19l2.5-5 2.5 5"/></svg>';
+const GI_BOX='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v11H4zM3 6h18v3H3zM12 6v14M9 3.5l3 2.5 3-2.5"/></svg>';
 const SPK_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
 function gBuild(){const el=document.createElement('section');el.className='gwin';el.setAttribute('aria-label','夜攀');
- el.innerHTML=`<div class="gbar"><span class="gname">夜攀</span><b class="galt2"></b><span class="ganc2"></span><button class="gbtn" data-act="g-show">展开</button></div><div class="gstage"><canvas class="gcv" data-act="g-ov" aria-hidden="true"></canvas><div class="ghud"><div class="gtl"><span class="glab">海拔</span><b class="galt"></b><span class="ghp" aria-label="生命"></span><span class="gday"></span><span class="gmtn"></span></div><div class="gtr"><button class="gbtn gic" data-act="g-mute"></button><button class="gbtn" data-act="g-ov">${GI_OV}<span class="gl">全程</span></button><button class="gbtn" data-act="g-camp">${GI_CAMP}<span class="gl">营地</span></button><button class="gbtn" data-act="g-hide">收起</button></div><p class="gstat" role="status"></p><p class="ganc"></p></div><div class="gpop" aria-hidden="true"></div></div><div class="gyday"></div>`;
+ el.innerHTML=`<div class="gbar"><span class="gname">夜攀</span><b class="galt2"></b><span class="ganc2"></span><button class="gbtn" data-act="g-show">展开</button></div><div class="gstage"><canvas class="gcv" data-act="g-ov" aria-hidden="true"></canvas><div class="ghud"><div class="gtl"><span class="glab">海拔</span><b class="galt"></b><span class="ghp" aria-label="生命"></span><span class="gday"></span><span class="gmtn"></span></div><div class="gtr"><button class="gbtn gboxb" data-act="g-box" hidden>${GI_BOX}<span class="gl">补给箱</span><b class="gboxn"></b></button><button class="gbtn gic" data-act="g-mute"></button><button class="gbtn" data-act="g-ov">${GI_OV}<span class="gl">全程</span></button><button class="gbtn" data-act="g-camp">${GI_CAMP}<span class="gl">营地</span></button><button class="gbtn" data-act="g-hide">收起</button></div><p class="gstat" role="status"></p><p class="ganc"></p></div><div class="gpop" aria-hidden="true"></div></div><div class="gyday"></div>`;
  G.el=el;G.cv=el.querySelector('canvas');G.cx=G.cv.getContext('2d');G.off=document.createElement('canvas');
  if('ResizeObserver' in window)new ResizeObserver(()=>{gResize();gKick()}).observe(el);
  if('IntersectionObserver' in window)new IntersectionObserver(es=>{G.inView=es[es.length-1].isIntersecting;if(G.inView)gKick()}).observe(el);
@@ -1418,7 +1449,7 @@ function gAce(){const f=G.fx;GS.ace();
  if(!gVisible()){gPing();gHud(true);return}
  const now=performance.now(),H=G.H,U=H*GAME_CFG.pitch,cx=gRouteX(G.drawP*U),cy=Math.round(H-(G.drawP*U-((G.camP==null?G.drawP:G.camP)*U-H*GAME_CFG.camAt)));f.hit=now+(G.rm?0:110);f.flash=.85;f.fcol='#ffe9a8';f.shake=G.rm?0:7;f.pose='cheer';f.poseT=now+2300;f.glow=3;f.ledge=0;
  const cols=['#ffd23f','#fff3c4','#ff5d8f','#7df9ff','#ffffff'];[0,170,340,560].forEach((d,i)=>setTimeout(()=>{const x=cx+(i%2?-1:1)*(8+i*5),y=cy-16-i*4;gBurst(x,y,'#ffd23f',G.rm?10:42,1.7,cols);G.fx.rings.push({x,y,r:1,sp:1.5,life:.5,l0:.5,c:cols[i]});gKick()},d));
- gPop('<b>全清！</b><small>到达今天的休息处</small>','#ffd23f','ace');gHud(true);
+ gPop(`<b>全清！</b><small>到达今天的休息处${G.demo?'':' · 补给箱 +1'}</small>`,'#ffd23f','ace');gHud(true);
  setTimeout(()=>{if(gVisible()&&!G.spr&&!G.queue.length){G.ov={hold:GAME_CFG.ovHold};gHud(true);gKick()}},GAME_CFG.ovAfter);gKick()}
 /* 设置里"看一遍演示"：不改记录。爬一会儿 → 冲上锚点 1 → 再爬 → 锚点 2 → 锚点 3 + 全清 → 缩小看全程 */
 function gDemo(){if(!gOn())return;if(G.st.hide){G.st.hide=false;saveGame(0);render()}const el=G.el;if(!el||!el.isConnected)return;el.scrollIntoView({block:'center',behavior:'smooth'});
@@ -1433,11 +1464,11 @@ function gHud(force){if(!G.el||!G.st)return;const g=G.st,{alt,base}=gAlt(),A=Mat
  const stat=G.ov?'今天的全程：从出发的地方到现在':G.spr?'冲向锚点！':G.demo?'演示：爬一会儿，完成一件就冲上锚点':plan==='sick'?'今天请了病假：裹着睡袋在吊帐里养病':plan==='shield'&&!rest?'今天用了保护点：在休息处多待一天':!ms.length?'还没选今天的路线：在"今天必做"写上要挂的锚点':rest?(live?'到了休息处，在吊帐里挑灯学习':G.perfect?'完美天！头顶出现了极光':'到达休息处，吊帐挂好了'):live?'专注攀爬中：完成这件就冲上锚点':brk?'在岩架上歇一会儿':`还差 ${ms.length-dn} 个锚点到今天的休息处`;
  const anc=G.demo?`锚点 ${G.demo.nd}/3`:ms.length?`锚点 ${dn}/${ms.length}`:'';
  const mt=g.mtn?`${g.mtn.name} ${Math.min(100,Math.floor(alt/g.mtn.height*100))}% · 还有 ${gDaysLeft()} 天`:'还没有山 · 去营地起名';
- const key=[A,td,stat,anc,g.snd,g.hide,!!G.ov,g.hp,mt].join('|');if(key===G.hudKey&&!force)return;G.hudKey=key;
+ const nb=g.boxes.length,key=[A,td,stat,anc,g.snd,g.hide,!!G.ov,g.hp,mt,nb].join('|');if(key===G.hudKey&&!force)return;G.hudKey=key;
  const q=s=>G.el.querySelector(s);q('.galt').textContent=A;q('.gday').textContent=`今天 +${td} m`;q('.gstat').textContent=stat;q('.ganc').textContent=anc;q('.galt2').textContent=A+' m';q('.ganc2').textContent=`${gHearts(g.hp)} ${anc}`;
  const hp=q('.ghp');hp.textContent=gHearts(g.hp);hp.className='ghp'+(g.hp===1?' low':'');hp.setAttribute('aria-label',`生命 ${g.hp}/${GAME_CFG.hpMax}`);q('.gmtn').textContent=mt;
  const ob=q('.gtr [data-act="g-ov"]');ob.querySelector('.gl').textContent=G.ov?'回来':'全程';ob.setAttribute('aria-pressed',G.ov?'true':'false');ob.setAttribute('aria-label',G.ov?'回到现在':'看今天的全程');
- q('.gtr [data-act="g-camp"]').setAttribute('aria-label','营地：生命、保护点、病假、山');
+ q('.gtr [data-act="g-camp"]').setAttribute('aria-label','营地：生命、保护点、病假、山');const bb=q('.gboxb');bb.hidden=!nb;q('.gboxn').textContent=nb>1?'×'+nb:'';bb.setAttribute('aria-label',`开补给箱，还有 ${nb} 个`);
  const mb=q('[data-act="g-mute"]');mb.innerHTML=g.snd?SPK_ON:SPK_OFF;mb.setAttribute('aria-label',g.snd?'音效开着，点一下关掉':'音效关着，点一下打开')}
 /* 昨天还没结算、也没全做完：凌晨做完的话，在小窗下面补勾（记录起床时间以前都算昨天） */
 function gYday(){const box=G.el&&G.el.querySelector('.gyday');if(!box)return;const y=addDays(today(),-1),d=S.days[y];
@@ -1445,7 +1476,7 @@ function gYday(){const box=G.el&&G.el.querySelector('.gyday');if(!box)return;con
  if(!ms.length||!left.length){box.innerHTML='';return}
  box.innerHTML=`<p><b>昨天还差 ${left.length} 个锚点</b>，昨晚还没结算。凌晨做完的话在这里补勾，记录起床时间以前都算昨天：</p><div class="row">${left.map(([x,i])=>`<label class="gychk"><input type="checkbox" data-ch="g-yday" data-i="${i}"><span>${esc(x.t)}</span></label>`).join('')}</div>`}
 function gYdayCheck(i){const y=addDays(today(),-1),d=S.days[y];if(!d||!gUnsettledY())return;const x=d.three[i];if(!x||x.done)return;x.done=true;if(x.tid)setTaskDone(x.tid,true);saveDay(y);
- const day=gDay(y),{alt}=gAlt();day.anc.push({key:gKey(x),alt:Math.round(alt),m:+(S.stats.days[y]&&S.stats.days[y].min)||0,t:Date.now(),late:true});const ms=d.three.filter(z=>z.t.trim()),all=ms.every(z=>z.done);if(all)day.rest=Math.round(alt);saveGame(0);
+ const day=gDay(y),{alt}=gAlt();day.anc.push({key:gKey(x),alt:Math.round(alt),m:+(S.stats.days[y]&&S.stats.days[y].min)||0,t:Date.now(),late:true});const ms=d.three.filter(z=>z.t.trim()),all=ms.every(z=>z.done);if(all){day.rest=Math.round(alt);if(!day.boxed){day.boxed=true;G.st.boxes.push({id:uid(),type:'normal',k:y,at:Date.now()})}}saveGame(0);
  GS.anchor(day.anc.length);gPop(all?'<b>昨天全清！</b><small>补上了，昨晚在休息处睡</small>':`<b>补上了</b><i>${day.anc.length}</i>`,all?'#ffd23f':'#7df9ff',all?'ace':'');G.drawP=null;G.camP=null;gYday();gHud(true);gKick()}
 
 /* ---------- 弹窗（营地、晨间总览、登顶） ---------- */
@@ -1489,6 +1520,7 @@ function gMorning(news){const g=G.st,t=today(),dt=parseD(t),dead=g.dead&&!g.dead
  ${news.filter(x=>x.mtnEnd).map(x=>{const e=x.mtnEnd;return`<section class="gdeath"><h2>${esc(e.name)} 到期了：${e.grade==='登顶'?'登顶！':e.grade+'牌'}</h2><p>爬到 ${e.reached} / ${e.height} m（${e.pct}%）。${e.grade==='登顶'?'':'≥100% 登顶，≥80% 金，≥60% 银，其余铜。'}</p><p class="mut">这座山存进了营地的"爬过的山"。去营地开一座新山吧。</p><button class="btn" data-act="g-camp">去营地</button></section>`}).join('')}
  <h2>早上好 · ${dt.getMonth()+1}月${dt.getDate()}日 ${WD[dt.getDay()]}</h2>
  <section><h3>昨晚</h3><div class="grow2"><canvas class="gmini" data-mini="${last?last.r:'rest'}"></canvas><div><p><b>${esc(head)}</b></p><p>海拔 <b>${Math.floor(alt)} m</b> · 生命 <span class="ghpbig${g.hp===1?' low':''}">${gHearts(g.hp)}</span></p>${news.length>1?`<ul class="glist">${news.map(ln).join('')}</ul>`:''}</div></div></section>
+ ${g.boxes.length?`<section><h3>补给箱</h3><p>有 <b>${g.boxes.length}</b> 个补给箱没开${g.boxes.some(b=>b.type==='perfect')?`（其中完美天箱 ${g.boxes.filter(b=>b.type==='perfect').length} 个）`:''}。</p><button class="btn pri" data-act="g-box">开箱</button></section>`:''}
  <section><h3>危险提醒</h3>${danger}${redo}</section>
  <section><h3>近 7 天</h3>${gWeekBars()}</section>
  <section><h3>今天的路线</h3><p>${ms.length?`${ms.length} 个锚点${est?`，预计 ${fmtMin(est)}`:''}。学习目标 ${tgt(t)?tgt(t)+' 小时，大约 +'+tgt(t)*60*GAME_CFG.mPerMin+' m':'：今天是休息日'}。`:'还没选今天的路线：在"今天必做"写上要挂的锚点。'}</p>${mt}</section>
@@ -1505,7 +1537,7 @@ function gCamp(){const g=G.st,t=today(),y=addDays(t,-1),uy=gUnsettledY(),{alt}=g
   :`<p><b class="gmname">${esc(m.name)}</b>${m.why?`<br><span class="mut">"${esc(m.why)}"</span>`:''}</p><p>${Math.floor(alt)} / ${m.height} m（${Math.min(100,Math.floor(alt/m.height*100))}%）· 期限 ${mdy(m.deadline)}，还有 ${gDaysLeft()} 天</p><div class="gprog"><i style="width:${Math.min(100,alt/m.height*100).toFixed(1)}%"></i></div><div class="row"><button class="btn" data-act="g-mtn-edit">改名字或期限</button><button class="btn ghost" data-act="g-mtn-quit">${S.ui.gQuit?'再点一次：放弃这座山':'换一座山'}</button></div>`;
  const hist=Object.keys(g.res).sort().reverse().slice(0,14).map(k=>{const r=g.res[k];return`<li><b>${md(k)}</b> ${r.dead?'掉下去了':RES_N[r.r]}${r.perfect?' · 完美天':''} · ${gHearts(r.hp)}${r.why?` · ${esc(r.why)}`:''}</li>`}).join('');
  const arch=g.mtns.slice().reverse().map(x=>`<li><b>${esc(x.name)}</b> · ${x.grade} · ${x.reached}/${x.height} m（${x.pct}%）· ${mdy(x.end)}</li>`).join('');
- return`<div class="gcamp"><div class="row between"><h2>营地</h2><button class="gx" data-act="gov-x" aria-label="关上">×</button></div>
+ return`<div class="gcamp"><div class="row between"><h2>营地</h2><button class="gx" data-act="gov-x" aria-label="关上">×</button></div><div class="row"><button class="btn" data-act="g-bag" data-v="inv">背包 · 奖励券</button><button class="btn" data-act="g-bag" data-v="shop">星尘商店 ✦${g.star}</button><button class="btn" data-act="g-bag" data-v="cards">名言图鉴</button>${g.boxes.length?`<button class="btn pri" data-act="g-box">开补给箱（${g.boxes.length}）</button>`:''}</div>
  <section><h3>生命 <span class="ghpbig${g.hp===1?' low':''}">${gHearts(g.hp)}</span></h3><p class="mut small">必做全做完才能爬到当天的休息处。没做完、又没用保护点或请病假，就挂在岩壁上过夜，扣 1 点；扣完就掉下去，这座山从零开始。完美天（必做、可做全做完，学习也达标）回 1 点。每天的结果在第二天记录起床时间时结算，没记的话中午 12 点结算。</p></section>
  <section><h3>保护点</h3><p class="mut small">每周一个，用不完不累积。用了的那天不扣生命，在上一个休息处多待一天。</p><div class="row">${shieldBtn(t,'今天')}${uy?shieldBtn(y,'昨天'):''}</div></section>
  <section><h3>病假</h3><p class="mut small">生病了就请，不限次数，不扣生命，也不用保护点。原因会写进周报。</p>${sickRow(t,'今天')}${uy?sickRow(y,'昨天'):''}</section>
@@ -1521,8 +1553,9 @@ function gSummit(rec){if(!rec)return;GS.ace();setTimeout(()=>GS.ace(),900);if(!G
 function gDemoDeath(){const g=G.st;gOverlay(`<div class="gmorn"><section class="gdeath"><canvas class="gmini" data-mini="dead"></canvas><h2>演示：你从岩壁上掉了下去</h2><p>真的掉下去时：这座山从零开始，生命回满。保留历史最高海拔（现在 ${g.relic.maxAlt} m）、掉下去的次数、登顶次数。</p></section><button class="btn pri gbig" data-act="gov-x">知道了</button></div>`,'demo');document.querySelectorAll('#gov canvas[data-mini]').forEach(c=>gMini(c,'dead',true));GS.fall()}
 /* 周报里的一行：这一周每天的结果（病假写原因） */
 function gWeekCard(days){if(!gOn())return'';const g=G.st,rows=days.map(k=>{const r=g.res[k],p=(g.days[k]||{}).plan;return[k,r?(r.dead?'掉下去了':RES_N[r.r]+(r.perfect?' · 完美天':'')):k===today()?'今天':k>today()?'':(p?RES_N[p]+'（还没结算）':'还没结算'),r&&r.r==='sick'?r.why:'',r?gHearts(r.hp):'']});
- if(!rows.some(r=>g.res[r[0]]))return'';const cnt=c=>days.filter(k=>g.res[k]&&g.res[k].r===c).length;
- return`<section class="card" style="margin-bottom:20px"><h2>夜攀这一周</h2><p class="mut small">休息处 ${cnt('rest')} 天 · 挂壁 ${cnt('hang')} 天 · 保护点 ${cnt('shield')} · 病假 ${cnt('sick')} 天</p><div class="scroll"><table class="tbl"><thead><tr><th>日期</th><th>结果</th><th>生命</th><th>病假原因</th></tr></thead><tbody>${rows.map(([k,a,b,c])=>`<tr><td>${md(k)} ${WD[parseD(k).getDay()]}</td><td>${esc(a)}</td><td>${c}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table></div></section>`}
+ const ds=new Set(days),op=g.opened.filter(o=>ds.has(o.k)),rd=g.redeem.filter(x=>ds.has(dayOf(x.at)));
+ if(!rows.some(r=>g.res[r[0]])&&!op.length&&!rd.length)return'';const cnt=c=>days.filter(k=>g.res[k]&&g.res[k].r===c).length;
+ return`<section class="card" style="margin-bottom:20px"><h2>夜攀这一周</h2><p class="mut small">休息处 ${cnt('rest')} 天 · 挂壁 ${cnt('hang')} 天 · 保护点 ${cnt('shield')} · 病假 ${cnt('sick')} 天</p><p class="small">这周开了 ${op.length} 个补给箱，开出 ${gMoney(op.reduce((a,o)=>a+(o.v||0),0))}${op.some(o=>o.star)?` 和 ✦${op.reduce((a,o)=>a+(o.star||0),0)}`:''}；兑换 ${rd.length?rd.map(x=>x.kind==='shop'?`${esc(x.n)}（✦${x.price}）`:`${esc(x.n)} ${gMoney(x.v)}${x.note?'：'+esc(x.note):''}`).join('、'):'没有'}${rd.some(x=>x.kind!=='shop')?`，奖励券合计 ${gMoney(rd.filter(x=>x.kind!=='shop').reduce((a,x)=>a+x.v,0))}`:''}。</p><div class="scroll"><table class="tbl"><thead><tr><th>日期</th><th>结果</th><th>生命</th><th>病假原因</th></tr></thead><tbody>${rows.map(([k,a,b,c])=>`<tr><td>${md(k)} ${WD[parseD(k).getDay()]}</td><td>${esc(a)}</td><td>${c}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table></div></section>`}
 function vGameSet(){const g=G.st;return`<section class="card"><h2>夜攀</h2><p class="mut small" style="margin-top:0">把学习变成夜里攀岩："今天必做"的每一件是一段绳距。学习计时的时候小人往上爬，越接近锚点越慢，永远差一点；完成这件事，它就冲上去扣上锚点。全部完成就到达今天的休息处。海拔是你学了多少分钟（1 分钟 = 1 米）。游戏只读你的记录，关掉也不影响任何数据。</p>
 <label class="tog"><span><b>开启夜攀</b><br><span class="mut small">在"今天"和"番茄钟"页显示岩壁小窗，小窗右上角可以随时收起</span></span><input type="checkbox" data-ch="g-on" ${g.on?'checked':''}></label>
 ${g.on?`<label class="tog"><span><b>音效</b><br><span class="mut small">听不到的话，看看 iPad 是不是开了静音</span></span><input type="checkbox" data-ch="g-snd" ${g.snd?'checked':''}></label>
@@ -1531,6 +1564,119 @@ ${g.on?`<label class="tog"><span><b>音效</b><br><span class="mut small">听不
 <p class="lab">试听（点下去 → 冲上去 → 扣上）</p><div class="row"><button class="btn" data-act="g-test" data-v="1">第 1 个锚点</button><button class="btn" data-act="g-test" data-v="2">第 2 个</button><button class="btn" data-act="g-test" data-v="3">第 3 个</button><button class="btn" data-act="g-test" data-v="ace">全清</button></div>
 <div class="row" style="margin-top:14px"><button class="btn pri" data-act="g-demo">去"今天"页看一遍演示</button><button class="btn" data-act="g-demo-death">看掉下去的动画</button><button class="btn" data-act="g-camp">打开营地</button></div><p class="mut small">演示只播动画和声音，不会改你的记录。</p>`:''}
 <p class="mut small">游戏从 ${esc(mdy(g.start))} 开始；现在这座山的海拔从 ${esc(mdy(g.from))} 开始算。</p></section>`}
+
+/* ============ 夜攀阶段 3：补给箱、奖励券、星尘商店、名言卡 ============
+   软件本身不碰钱：奖励券只是记下"你允许自己花多少"，用了就写进兑换记录。
+   - 普通箱：当天必做全清那一刻给一个（days[k].boxed 记着，一天最多一个）。
+   - 完美天箱：完美天又是满血，结算时给。
+   - 开箱纯随机，没有保底；概率、面额、月上限都在"设置 → 补给箱和奖励"里改。
+   - 这个月开出的奖励加上这一个会超过月上限，这一个就变成星尘（面额 × starPer）。
+   - 名言卡：每个箱子有 quoteP% 的机会附带一张，收集到的放进图鉴。 */
+const RW_DEF=()=>({items:[
+ {id:'piton',n:'铜岩钉',r:'blue',v:1,pN:90,pP:70},
+ {id:'draw',n:'银快挂',r:'purple',v:5,pN:8,pP:20},
+ {id:'gem',n:'金水晶',r:'gold',v:10,pN:1.8,pP:7},
+ {id:'axe',n:'星辰冰镐',r:'rainbow',v:20,pN:.2,pP:2.5},
+ {id:'shard',n:'极光碎片',r:'rainbow',v:50,pN:0,pP:.5}],
+ cap:30,starPer:10,quoteP:35,redoStar:20});
+const RAR={blue:['蓝','#4fa3ff'],purple:['紫','#b26bff'],gold:['金','#ffcc33'],rainbow:['彩','#ff7ad9']};
+/* 内置的名言（只收出处确定的），以后可以在背包 → 名言图鉴里自己加 */
+const QUOTES=[['q1','千里之行，始于足下。','老子《道德经》'],['q2','合抱之木，生于毫末；九层之台，起于累土。','老子《道德经》'],['q3','不积跬步，无以至千里；不积小流，无以成江海。','荀子《劝学》'],['q4','锲而不舍，金石可镂。','荀子《劝学》'],
+ ['q5','路漫漫其修远兮，吾将上下而求索。','屈原《离骚》'],['q6','会当凌绝顶，一览众山小。','杜甫《望岳》'],['q7','长风破浪会有时，直挂云帆济沧海。','李白《行路难》'],['q8','大鹏一日同风起，扶摇直上九万里。','李白《上李邕》'],
+ ['q9','博观而约取，厚积而薄发。','苏轼《稼说送张琥》'],['q10','古之立大事者，不惟有超世之才，亦必有坚忍不拔之志。','苏轼《晁错论》'],['q11','世之奇伟、瑰怪，非常之观，常在于险远，而人之所罕至焉。','王安石《游褒禅山记》'],['q12','不畏浮云遮望眼，自缘身在最高层。','王安石《登飞来峰》'],
+ ['q13','纸上得来终觉浅，绝知此事要躬行。','陆游《冬夜读书示子聿》'],['q14','山重水复疑无路，柳暗花明又一村。','陆游《游山西村》'],['q15','业精于勤，荒于嬉；行成于思，毁于随。','韩愈《进学解》'],['q16','千磨万击还坚劲，任尔东西南北风。','郑燮《竹石》'],
+ ['q17','学而不思则罔，思而不学则殆。','《论语》'],['q18','知之者不如好之者，好之者不如乐之者。','《论语》'],['q19','天行健，君子以自强不息。','《周易》'],['q20','苟日新，日日新，又日新。','《礼记·大学》'],
+ ['q21','知不足，然后能自反也；知困，然后能自强也。','《礼记·学记》'],['q22','因为山就在那里。','乔治·马洛里，被问到为什么要登珠峰'],['q23','最好的出路，永远是穿过去。','罗伯特·弗罗斯特'],['q24','我们必须想象西西弗斯是幸福的。','加缪《西西弗神话》'],
+ ['q25','求知若饥，虚心若愚。','史蒂夫·乔布斯，引自《全球概览》'],['q26','好的开始是成功的一半。','亚里士多德《政治学》引用的谚语']];
+function normRw(o){const d=RW_DEF(),r=Object.assign(d,o.rw&&typeof o.rw==='object'?o.rw:{});const base=RW_DEF().items;
+ r.items=base.map(b=>{const x=(Array.isArray(r.items)?r.items:[]).find(y=>y&&y.id===b.id)||{};const n=f=>+x[f]>=0?+x[f]:b[f];return Object.assign({},b,{v:n('v'),pN:n('pN'),pP:n('pP')})});
+ ['cap','starPer','quoteP','redoStar'].forEach(f=>{if(!(+r[f]>=0))r[f]=RW_DEF()[f];r[f]=+r[f]});o.rw=r;
+ ['boxes','inv','starLog','shop','redeem','myQ','opened'].forEach(f=>{if(!Array.isArray(o[f]))o[f]=[]});if(!o.cards||typeof o.cards!=='object')o.cards={};if(!(+o.star>=0))o.star=0}
+const gRand=()=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}catch(e){return Math.random()}};
+const gMoney=v=>curSym()+(Math.round(v*100)/100);
+const gItem=id=>G.st.rw.items.find(x=>x.id===id)||G.st.rw.items[0];
+function gRoll(type){const it=G.st.rw.items.map(x=>[x,Math.max(0,+(type==='perfect'?x.pP:x.pN)||0)]).filter(([,w])=>w>0),tot=it.reduce((a,[,w])=>a+w,0);if(!tot)return G.st.rw.items[0];let r=gRand()*tot;for(const[x,w]of it)if((r-=w)<0)return x;return it[it.length-1][0]}
+const gMonthWon=()=>{const m=today().slice(0,7);return G.st.opened.filter(o=>o.k&&o.k.slice(0,7)===m&&o.v).reduce((a,o)=>a+o.v,0)};
+const gAllQ=()=>[...QUOTES.map(([id,t,by])=>({id,t,by})),...G.st.myQ];
+function gGiveBox(type,k){G.st.boxes.push({id:uid(),type,k,at:Date.now()});saveGame(0);gHud(true)}
+function gOpenBox(){const g=G.st,b=g.boxes.shift();if(!b)return null;const it=gRoll(b.type),cap=+g.rw.cap||0,over=cap>0&&gMonthWon()+it.v>cap+1e-9;
+ const res={id:b.id,type:b.type,k:today(),boxK:b.k,item:it.id,n:it.n,r:it.r,at:Date.now()};
+ if(over){res.star=Math.round(it.v*g.rw.starPer);g.star+=res.star;g.starLog.push({at:Date.now(),d:res.star,why:`${it.n}（本月额度用完了）`})}
+ else{res.v=it.v;g.inv.push({id:uid(),item:it.id,n:it.n,r:it.r,v:it.v,at:Date.now(),k:today(),used:null})}
+ if(gRand()*100<(+g.rw.quoteP||0)){const all=gAllQ(),q=all[Math.floor(gRand()*all.length)];if(q){const c=g.cards[q.id];res.q=q.id;res.qNew=!c;g.cards[q.id]={n:(c?c.n:0)+1,at:c?c.at:Date.now()}}}
+ g.opened.push(res);saveGame(0);return res}
+
+/* ---------- 开箱：先一颗流星（颜色就是稀有度），砸进箱子，光柱，东西升起来 ---------- */
+const PIX={
+ piton:[['.....OO.....','....O..O....','....O..O....','.....OO.....','.....BB.....','.....BB.....','.....BB.....','.....BB.....','.....BD.....','......D.....','......D.....'],{O:'#ffd9a0',B:'#d08a45',D:'#8a5428'}],
+ draw:[['....SSS.....','...S...S....','...S...S....','....S.S.....','.....PP.....','.....PP.....','.....PP.....','.....PP.....','....SSS.....','...S...S....','...S...S....','....SSS.....'],{S:'#eef2f8',P:'#b26bff'}],
+ gem:[['....YYYY....','...YWYYYY...','..YWYYYYYY..','.YYYYYYYYYD.','..YYYYYYYD..','...YYYYYD...','....YYYD....','.....YD.....','......D.....'],{Y:'#ffcc33',W:'#fff6c2',D:'#b8860b'}],
+ axe:[['SSSSSSSSS...','.S...SS..W..','.....SS.WWW.','.....HH..W..','.....HH.....','.....HH.....','.....HH.....','.....HH.....','.....HH.....','.....SS.....','......S.....'],{S:'#dfe9ff',H:'#4fa3ff',W:'#ffffff'}],
+ shard:[['.....a......','....aab.....','...aabbc....','..aabbccd...','.aabbccdde..','..bbccdde...','...ccdde....','....dde.....','.....e......'],{a:'#7dffb0',b:'#7df9ff',c:'#a99cf5',d:'#ff7ad9',e:'#ffcc33'}],
+ star:[['..w......w..','.www....www.','..w..yy..w..','....yyyy....','.....yy.....','..w......w..','.www........','..w.........'],{w:'#ffffff',y:'#ffe9a8'}]};
+function gPix(g,id,x,y,s){const p=PIX[id];if(!p)return;const[m,c]=p;m.forEach((row,j)=>{for(let i=0;i<row.length;i++){const k=row[i];if(c[k]){g.fillStyle=c[k];g.fillRect(x+i*s,y+j*s,s,s)}}})}
+const gRarCol=(r,ts)=>r==='rainbow'?`hsl(${Math.round(ts/4)%360},100%,70%)`:RAR[r][1];
+function gBoxOpenUI(demoRar){const g=G.st;if(!demoRar&&!g.boxes.length){gBag('inv');return}const b=demoRar?{type:'normal'}:g.boxes[0];
+ gOverlay(`<div class="gboxm"><div class="row between"><h2>${b.type==='perfect'?'完美天补给箱':'补给箱'}${demoRar?'（演示）':` <span class="mut small gbleft">还有 ${g.boxes.length} 个</span>`}</h2><button class="gx" data-act="gov-x" aria-label="关上">×</button></div><canvas class="gbcv" data-act="g-box-go" aria-label="点一下开箱"></canvas><p class="gbhint">点一下开箱</p><div class="gbres" aria-live="polite"></div></div>`,'box');
+ const cv=document.querySelector('#gov .gbcv');cv.width=160;cv.height=100;G.bx={ph:'idle',t0:performance.now(),res:null,demo:demoRar||null,parts:[],trail:[],cv,type:b.type};requestAnimationFrame(gBoxFrame)}
+function gBoxGo(){const B=G.bx;if(!B||B.ph!=='idle')return;
+ if(B.demo){const it=G.st.rw.items.find(x=>x.r===B.demo)||G.st.rw.items[0];B.res={item:it.id,n:it.n,r:it.r,v:it.v,demo:true}}else B.res=gOpenBox();if(!B.res)return;
+ B.ph='go';B.t0=performance.now();GS.meteor(B.res.r);const h=document.querySelector('#gov .gbhint');if(h)h.textContent='';
+ setTimeout(()=>{if(G.bx===B){GS.reveal(B.res.r);B.hit=performance.now()}},1100);setTimeout(()=>{if(G.bx===B)gBoxCard(B)},1500);gHud(true)}
+function gBoxFrame(ts){const B=G.bx;if(!B||!B.cv.isConnected)return;const g=B.cv.getContext('2d'),W=160,H=100,t=(ts-B.t0)/1000,r=B.res&&B.res.r,col=r?gRarCol(r,ts):'#ffffff';
+ let sx=0,sy=0;if(B.hit){const e=(ts-B.hit)/1000,m=Math.max(0,1-e/.45)*(r==='gold'||r==='rainbow'?5:3);sx=Math.round((Math.random()*2-1)*m);sy=Math.round((Math.random()*2-1)*m)}
+ g.save();g.translate(sx,sy);const sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#05031a');sk.addColorStop(1,'#241a58');g.fillStyle=sk;g.fillRect(-6,-6,W+12,H+12);
+ for(let i=0;i<70;i++){g.globalAlpha=.3+.6*Math.abs(Math.sin(ts/900*(.5+gH(i,3))+i));g.fillStyle='#fff';g.fillRect(Math.floor(gH(i,1)*W),Math.floor(gH(i,2)*70),1,1)}g.globalAlpha=1;
+ g.fillStyle='#2a2347';g.fillRect(-6,84,W+12,22);g.fillStyle='#7a6fb0';g.fillRect(-6,84,W+12,1);for(let x=0;x<W;x+=3)if(gH(x,5)>.6){g.fillStyle='#3d3464';g.fillRect(x,86+Math.floor(gH(x,6)*12),2,1)}
+ const cx=80,cy=84,open=B.hit&&ts>B.hit,bob=B.ph==='idle'?Math.round(Math.sin(ts/300)):0;
+ /* 光柱 */if(open){const e=(ts-B.hit)/1000;g.globalAlpha=Math.max(.25,.7-e*.2)*(.85+.15*Math.sin(ts/90));g.fillStyle=col;g.fillRect(cx-6+Math.round(Math.sin(ts/200)),0,12,cy-8);g.globalAlpha=.25;g.fillRect(cx-12,0,24,cy-8);g.globalAlpha=1}
+ /* 箱子 */g.fillStyle='#5a3a1c';g.fillRect(cx-11,cy-13+bob,22,13);g.fillStyle='#8a5a2b';for(let j=0;j<3;j++)g.fillRect(cx-10,cy-12+j*4+bob,20,3);g.fillStyle='#c9c1ff';[[-11,-13],[9,-13],[-11,-2],[9,-2]].forEach(([dx,dy])=>g.fillRect(cx+dx,cy+dy+bob,2,2));
+ if(!open){g.globalAlpha=B.ph==='idle'?.4+.4*Math.sin(ts/250):.9;g.fillStyle=B.ph==='go'&&t>.45?col:'#ffe9a8';g.fillRect(cx-10,cy-14+bob,20,1);g.globalAlpha=1;g.fillStyle='#6b4522';g.fillRect(cx-12,cy-17+bob,24,4);g.fillStyle='#9a6a35';g.fillRect(cx-11,cy-16+bob,22,2)}
+ else{const e=(ts-B.hit)/1000,ly=cy-17-Math.round(e*60),lx=cx+12+Math.round(e*40);if(ly>-10){g.fillStyle='#6b4522';g.fillRect(lx-12,ly,24,4)}}
+ /* 流星 */if(B.ph==='go'&&t<1.1){const p=t/1.1,e=p*p,x=-8+e*(cx+8),y=-8+e*(cy-14+8);B.trail.push([x,y]);if(B.trail.length>22)B.trail.shift();const big=r==='gold'||r==='rainbow'?3:2;
+  B.trail.forEach(([tx,ty],i)=>{g.globalAlpha=i/B.trail.length*.8;g.fillStyle=t>.45?gRarCol(r,ts+i*30):'#ffffff';g.fillRect(Math.round(tx),Math.round(ty),big-1||1,big-1||1)});g.globalAlpha=1;g.fillStyle='#fff';g.fillRect(Math.round(x)-1,Math.round(y)-1,big,big);g.fillStyle=t>.45?col:'#fff';g.fillRect(Math.round(x),Math.round(y),big,big)}
+ /* 砸进去那一下：粒子、闪光 */if(B.hit&&!B.burst){B.burst=1;const n=r==='gold'||r==='rainbow'?90:50;for(let i=0;i<n;i++){const a=gRand()*6.283,s=.5+gRand()*2.4;B.parts.push({x:cx,y:cy-14,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.2,l:.6+gRand()*.9,c:i%4===0?'#ffffff':null})}}
+ B.parts=B.parts.filter(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.vx*=.97;p.l-=1/60;g.globalAlpha=Math.max(0,Math.min(1,p.l*1.5));g.fillStyle=p.c||gRarCol(r,ts+p.x*20);g.fillRect(Math.round(p.x),Math.round(p.y),1,1);return p.l>0});g.globalAlpha=1;
+ /* 东西升起来 */if(open&&ts-B.hit>200){const e=Math.min(1,(ts-B.hit-200)/700),iy=Math.round(cy-30-e*26+Math.sin(ts/400)*2),id=B.res.star?'star':B.res.item;g.globalAlpha=.35;g.fillStyle=col;g.beginPath();g.arc(cx,iy+11,16+Math.sin(ts/200)*2,0,6.283);g.fill();g.globalAlpha=1;
+  for(let i=0;i<8;i++){const a=ts/700+i*.785,R=20;g.fillStyle=i%2?'#fff':col;g.fillRect(Math.round(cx+Math.cos(a)*R),Math.round(iy+11+Math.sin(a)*R*.6),1,1)}gPix(g,id,cx-12,iy,2)}
+ if(B.hit){const e=(ts-B.hit)/1000;if(e<.5){g.globalAlpha=(1-e/.5)*.9;g.fillStyle=col;g.fillRect(-6,-6,W+12,H+12);g.globalAlpha=1}}
+ g.restore();requestAnimationFrame(gBoxFrame)}
+function gBoxCard(B){const box=document.querySelector('#gov .gbres');if(!box)return;const lf=document.querySelector('#gov .gbleft');if(lf)lf.textContent=G.st.boxes.length?`还剩 ${G.st.boxes.length} 个`:'开完了';const x=B.res,[rn]=RAR[x.r],g=G.st,q=x.q&&gAllQ().find(z=>z.id===x.q),more=!x.demo&&g.boxes.length;
+ const what=x.demo?`${gMoney(x.v)} 使用权（演示，不会放进背包）`:x.star?`本月的奖励额度（${gMoney(g.rw.cap)}）用完了，变成 <b>✦${x.star} 星尘</b>`:`<b>${gMoney(x.v)} 使用权</b> · 已经放进背包`;
+ box.innerHTML=`<div class="gcard r-${x.r}"><span class="grar">${rn}</span><b class="gin">${esc(x.n)}</b><p>${what}</p></div>${q?`<div class="gquote"><span>名言卡${x.qNew?' · 新！':''}</span><blockquote>${esc(q.t)}</blockquote><cite>— ${esc(q.by||'')}</cite></div>`:''}
+ <div class="row center">${more?`<button class="btn pri" data-act="g-box">开下一个（还有 ${g.boxes.length} 个）</button>`:''}${x.demo?'':'<button class="btn" data-act="g-bag" data-v="inv">去背包</button>'}<button class="btn${more?'':' pri'}" data-act="gov-x">收下</button></div>`;
+ if(q)setTimeout(()=>GS.flip(),450)}
+
+/* ---------- 背包：奖励券、星尘商店、名言图鉴、记录 ---------- */
+function gBag(tab){S.ui.gTab=tab||S.ui.gTab||'inv';gOverlay(gBagHTML(),'bag')}
+function gBagRe(){const b=document.querySelector('#gov .govbox');if(b&&G.ovKind==='bag')b.innerHTML=gBagHTML();gHud(true)}
+function gBagHTML(){const g=G.st,tab=S.ui.gTab||'inv',T=[['inv','奖励券'],['shop','星尘商店'],['cards','名言图鉴'],['log','记录']];
+ const tabs=`<div class="gtabs" role="tablist">${T.map(([v,n])=>`<button role="tab" class="chip ${tab===v?'on':''}" aria-selected="${tab===v}" data-act="g-bag" data-v="${v}">${n}</button>`).join('')}</div>`;
+ let body='';const cap=+g.rw.cap||0,won=gMonthWon();
+ if(tab==='inv'){const un=g.inv.filter(x=>!x.used),used=g.inv.filter(x=>x.used).slice(-20).reverse(),sum=un.reduce((a,x)=>a+x.v,0);
+  body=`<p>没用的奖励券合计 <b>${gMoney(sum)}</b> · 这个月开出了 ${gMoney(won)}${cap?` / 上限 ${gMoney(cap)}`:'（没设上限）'}</p>${g.boxes.length?`<button class="btn pri" data-act="g-box">开补给箱（${g.boxes.length} 个）</button>`:''}
+  ${un.length?`<ul class="ginv">${un.slice().reverse().map(x=>`<li class="r-${x.r}"><span class="gdot"></span><div><b>${esc(x.n)}</b> · ${gMoney(x.v)} 使用权<br><span class="mut small">${mdy(x.k)} 开到</span>${S.ui.gUse===x.id?`<div class="row"><input type="text" id="guse-note" placeholder="买了什么（可选）" maxlength="40"><button class="btn pri" data-act="g-use-ok" data-id="${x.id}">确认使用</button><button class="btn ghost" data-act="g-use-x">算了</button></div>`:''}</div>${S.ui.gUse===x.id?'':`<button class="btn" data-act="g-use" data-id="${x.id}">使用</button>`}</li>`).join('')}</ul>`:'<p class="mut">还没有奖励券。必做全清就能开补给箱。</p>'}
+  ${used.length?`<p class="lab">用过的</p><ul class="glist">${used.map(x=>`<li>${esc(x.n)} ${gMoney(x.v)} · ${mdy(dayOf(x.used.at))} 用掉${x.used.note?' · '+esc(x.used.note):''}</li>`).join('')}</ul>`:''}<p class="mut small">"使用权"的意思：可以拿自己的零花钱买这么多钱的东西。软件不碰钱，只帮你记账。</p>`}
+ else if(tab==='shop'){body=`<p class="gstar">✦ ${g.star} 星尘</p><p class="mut small">月上限用完以后，补给箱会开出星尘；补做前一天没做完的必做，每件也给 ✦${g.rw.redoStar}。星尘一直攒着，换你自己定的大奖。</p>
+  ${g.shop.length?`<ul class="ginv">${g.shop.map(x=>{const ok=g.star>=x.price,p=Math.min(100,g.star/x.price*100);return`<li><span class="gdot" style="background:#ffe9a8"></span><div><b>${esc(x.n)}</b> · ✦${x.price}<div class="gprog"><i style="width:${p.toFixed(1)}%"></i></div>${S.ui.gBuy===x.id?`<div class="row"><button class="btn pri" data-act="g-buy-ok" data-id="${x.id}">确认兑换（扣 ✦${x.price}）</button><button class="btn ghost" data-act="g-buy-x">算了</button></div>`:''}</div>${S.ui.gBuy===x.id?'':`<div class="row" style="flex-wrap:nowrap"><button class="btn" data-act="g-buy" data-id="${x.id}" ${ok?'':'disabled'}>${ok?'兑换':`还差 ${x.price-g.star}`}</button><button class="x" data-act="g-shop-del" data-id="${x.id}" aria-label="删掉${esc(x.n)}">×</button></div>`}</li>`}).join('')}</ul>`:'<p class="mut">还没有大奖。在下面加一个，比如"一次旅行"。</p>'}
+  <div class="gform"><label>大奖的名字<input type="text" id="gs-name" maxlength="30" placeholder="比如：一次旅行"></label><label>要多少星尘<input type="number" id="gs-price" min="1" inputmode="numeric" placeholder="比如：3000"></label><button class="btn" data-act="g-shop-add">加进商店</button></div>`}
+ else if(tab==='cards'){const all=gAllQ(),got=all.filter(q=>g.cards[q.id]).length;body=`<p>收集了 <b>${got}</b> / ${all.length} 张</p><div class="gcards">${all.map(q=>{const c=g.cards[q.id],own=g.myQ.some(m=>m.id===q.id);return c?`<div class="gqc"><blockquote>${esc(q.t)}</blockquote><cite>— ${esc(q.by||'')}${c.n>1?` · ×${c.n}`:''}</cite>${own?`<button class="x" data-act="g-q-del" data-id="${q.id}" aria-label="删掉这张">×</button>`:''}</div>`:`<div class="gqc unk"><span>？</span>${own?`<cite>自己加的，还没抽到</cite><button class="x" data-act="g-q-del" data-id="${q.id}" aria-label="删掉这张">×</button>`:''}</div>`}).join('')}</div>
+  <div class="gform"><label>自己加一句<input type="text" id="gq-t" maxlength="80" placeholder="一句让你想继续爬的话"></label><label>出处（可选）<input type="text" id="gq-by" maxlength="40" placeholder="谁说的、出自哪里"></label><button class="btn" data-act="g-q-add">加进卡池</button></div>`}
+ else{const rd=g.redeem.slice(-30).reverse(),op=g.opened.slice(-30).reverse();body=`<p class="lab">兑换记录</p>${rd.length?`<ul class="glist">${rd.map(x=>`<li>${mdy(dayOf(x.at))} · ${x.kind==='shop'?`星尘商店：${esc(x.n)}（✦${x.price}）`:`${esc(x.n)} ${gMoney(x.v)}`}${x.note?' · '+esc(x.note):''}</li>`).join('')}</ul>`:'<p class="mut">还没有兑换过。</p>'}
+  <p class="lab">开箱记录</p>${op.length?`<ul class="glist">${op.map(x=>`<li>${mdy(x.k)} · ${x.type==='perfect'?'完美天箱':'普通箱'} · ${esc(x.n)}${x.star?` → ✦${x.star}`:` ${gMoney(x.v)}`}${x.q?' · 名言卡':''}</li>`).join('')}</ul>`:'<p class="mut">还没开过箱子。</p>'}
+  <p class="lab">概率公示</p>${gOddsTable()}`}
+ return`<div class="gbag"><div class="row between"><h2>背包</h2><button class="gx" data-act="gov-x" aria-label="关上">×</button></div>${tabs}${body}</div>`}
+function gOddsTable(){const it=G.st.rw.items,sN=it.reduce((a,x)=>a+(+x.pN||0),0),sP=it.reduce((a,x)=>a+(+x.pP||0),0),pc=(p,s)=>s?(p/s*100).toFixed(p/s*100<1?2:1)+'%':'—';
+ return`<div class="scroll"><table class="tbl"><thead><tr><th>东西</th><th>稀有度</th><th class="n">面额</th><th class="n">普通箱</th><th class="n">完美天箱</th></tr></thead><tbody>${it.map(x=>`<tr><td>${esc(x.n)}</td><td>${RAR[x.r][0]}</td><td class="n">${gMoney(x.v)}</td><td class="n">${pc(+x.pN||0,sN)}</td><td class="n">${pc(+x.pP||0,sP)}</td></tr>`).join('')}</tbody></table></div><p class="mut small">纯随机，没有保底。期望值：普通箱 ${gMoney(it.reduce((a,x)=>a+x.v*(+x.pN||0),0)/(sN||1))}，完美天箱 ${gMoney(it.reduce((a,x)=>a+x.v*(+x.pP||0),0)/(sP||1))}。</p>`}
+/* 设置 → 补给箱和奖励 */
+function vBoxSet(){const g=G.st,it=g.rw.items,sN=it.reduce((a,x)=>a+(+x.pN||0),0),sP=it.reduce((a,x)=>a+(+x.pP||0),0),bad=s=>Math.abs(s-100)>.01;
+ return`<section class="card"><h2>补给箱和奖励</h2><p class="mut small" style="margin-top:0">必做全清开一个普通箱；完美天又是满血，再开一个完美天箱。每个箱子开出一件东西，对应一张现实的奖励券（${curName()}，货币在"页面和货币"里换）。软件不碰钱，只记录你允许自己花多少。</p>
+ <div class="scroll"><table class="tbl grw"><thead><tr><th>东西</th><th>稀有度</th><th class="n">面额</th><th class="n">普通箱 %</th><th class="n">完美天箱 %</th></tr></thead><tbody>${it.map((x,i)=>`<tr><td>${esc(x.n)}</td><td>${RAR[x.r][0]}</td>${['v','pN','pP'].map(f=>`<td class="n"><input type="number" min="0" step="any" inputmode="decimal" value="${x[f]}" data-ch="g-rw" data-i="${i}" data-f="${f}" aria-label="${esc(x.n)}的${f==='v'?'面额':f==='pN'?'普通箱概率':'完美天箱概率'}"></td>`).join('')}</tr>`).join('')}
+ <tr><td colspan="3" class="mut small">合计（应该是 100）</td><td class="n ${bad(sN)?'warn':''}">${Math.round(sN*100)/100}</td><td class="n ${bad(sP)?'warn':''}">${Math.round(sP*100)/100}</td></tr></tbody></table></div>
+ ${bad(sN)||bad(sP)?'<p class="warn small">概率加起来不是 100：开箱时会按比例换算，但最好改成正好 100。</p>':''}
+ ${[['cap','每月上限（'+curSym()+'）','这个月开出的奖励到了上限，箱子改开星尘。填 0 就是不设上限。'],['starPer','1 '+curSym()+' 换多少星尘','超过上限的那件东西，面额乘这个数变成星尘。'],['quoteP','名言卡出现的概率（%）','每个箱子顺带一张名言卡的机会。'],['redoStar','补做一件给多少星尘','挂壁过夜后，补做前一天没做完的必做。']].map(([f,n,d])=>`<label class="lrow"><span><span><b>${n}</b><br><span class="mut small">${d}</span></span></span><input type="number" min="0" step="any" inputmode="decimal" value="${g.rw[f]}" data-ch="g-rwc" data-f="${f}" aria-label="${n}"></label>`).join('')}
+ <p class="lab">看看开箱是什么样子（演示，不会放进背包）</p><div class="row">${Object.entries(RAR).map(([r,[n]])=>`<button class="btn" data-act="g-box-demo" data-v="${r}">${n}</button>`).join('')}</div>
+ <div class="row" style="margin-top:12px"><button class="btn" data-act="g-bag" data-v="inv">打开背包</button><button class="btn ghost" data-act="g-rw-reset">${S.ui.gRwReset?'再点一次：全部改回默认':'改回默认数值'}</button></div></section>`}
 
 /* ============ views ============ */
 /* ============ 旅行 ============
@@ -2025,6 +2171,7 @@ const SI=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const SETPG=[
  {g:'外观',id:'look',n:'风格和外观',ic:SI('<circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12.5" cy="7.8" r="1.3"/><circle cx="15.8" cy="10.8" r="1.3"/><path d="M12 20.5c-1.8 0-2-2.2-.6-3.2 1.2-.9 3.4-.3 5.4-1"/>'),c:'#e8452c',sum:()=>{const s=[...TOMATO_STYLES,...OTHER_STYLES].find(x=>x[0]===theme());return s?s[1]:''},v:()=>stylePicker(false)+vLookSet()},
  {g:'外观',id:'game',n:'夜攀',ic:SI('<path d="M3 20l6-10 4 6 3-4 5 8z"/><path d="M17 3.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/>'),c:'#2a1d6e',sum:()=>gOn()?`开着 · 海拔 ${Math.floor(gAlt().alt)} m`:'关着',v:()=>vGameSet()},
+ {g:'外观',id:'gbox',n:'补给箱和奖励',ic:SI('<path d="M4 9h16v11H4zM3 6h18v3H3zM12 6v14"/>'),c:'#b8860b',sum:()=>gOn()?`本月 ${gMoney(gMonthWon())}${+G.st.rw.cap?' / '+gMoney(G.st.rw.cap):''} · ✦${G.st.star}`:'夜攀关着',v:()=>gOn()?vBoxSet():'<section class="card"><p>先在"夜攀"里打开游戏。</p></section>'},
  {g:'外观',id:'pages',n:'页面和货币',ic:SI('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9h17M9 9v10.5"/>'),c:'#0ea5e9',sum:()=>`${Object.keys(OPT_TABS).filter(showTab).map(id=>OPT_TABS[id]).join('、')||'只显示常用页面'} · ${curName()}`,v:()=>vPagesSet()},
  {g:'计时',id:'pomo',n:'番茄钟和铃声',ic:SI('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.8M9.5 3.5h5"/>'),c:'#f08a24',sum:()=>`专注 ${PS().focusMin} 分钟 · ${toneName(PS().tone)}`,v:()=>vPomoSet()},
  {g:'计时',id:'tips',n:'休息建议',ic:SI('<path d="M5 10h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8.5 3.5c-.8 1.2.8 2 0 3.2M12.5 3.5c-.8 1.2.8 2 0 3.2"/>'),c:'#22a559',sum:()=>{const n=(S.settings.tips||[]).filter(x=>x&&x.t).length;return n?`自己加了 ${n} 条`:'用自带的建议'},v:()=>vTipSet()},
@@ -2295,6 +2442,8 @@ Object.assign(CH,{
  trf:el=>{const d=trDraft();d[el.dataset.f]=el.value;d.err='';const c=$id('trcalc');if(c)c.innerHTML=trCalcHTML()},
  'cat-skin':el=>{if(!LOOKS.some(x=>x[0]===el.value))return;if(!PS().skins)PS().skins={};PS().skins[el.dataset.id]=el.value;saveSet();ptick(true)},
  'cat-col':el=>{const x=catOf(el.dataset.id);if(x&&/^#[0-9a-f]{6}$/i.test(el.value)){x.col=el.value;saveSet();render()}},
+ 'g-rw':el=>{const x=G.st.rw.items[+el.dataset.i],f=el.dataset.f,v=+el.value;if(!x||!['v','pN','pP'].includes(f)||!(v>=0))return;x[f]=v;saveGame(0);render()},
+ 'g-rwc':el=>{const f=el.dataset.f,v=+el.value;if(!['cap','starPer','quoteP','redoStar'].includes(f)||!(v>=0))return;G.st.rw[f]=f==='quoteP'?Math.min(100,v):v;saveGame(0);render()},
  'g-yday':el=>{if(el.checked)gYdayCheck(+el.dataset.i)},
  'g-on':el=>{G.st.on=el.checked;G.ready=false;/* 关着的那些天不结算 */if(G.st.on&&G.st.settled<addDays(today(),-1))G.st.settled=addDays(today(),-1);saveGame(0);render()},
  'g-snd':el=>{G.st.snd=el.checked;saveGame(0);if(G.st.snd)GS.anchor(1);render()},
@@ -2391,6 +2540,21 @@ Object.assign(ACT,{
 'g-tim':b=>{if(!TIMBRES.some(t=>t[0]===b.dataset.v))return;G.st.timbre=b.dataset.v;saveGame(0);GS.anchor(3);render()},
 'g-test':b=>{const v=b.dataset.v;if(v==='ace')GS.ace();else{GS.start();GS.riser(GAME_CFG.sprintMs/1000,+v);GS.anchor(+v,GAME_CFG.sprintMs/1000)}},
 'g-camp':()=>{gCampOpen()},
+'g-box':()=>{gBoxOpenUI()},
+'g-box-go':()=>{gBoxGo()},
+'g-box-demo':b=>{if(RAR[b.dataset.v])gBoxOpenUI(b.dataset.v)},
+'g-bag':b=>{if(G.ovKind==='bag'){S.ui.gTab=b.dataset.v;S.ui.gUse=null;S.ui.gBuy=null;gBagRe()}else gBag(b.dataset.v)},
+'g-use':b=>{S.ui.gUse=b.dataset.id;gBagRe();setTimeout(()=>{const e=$id('guse-note');if(e)e.focus()},0)},
+'g-use-x':()=>{S.ui.gUse=null;gBagRe()},
+'g-use-ok':b=>{const x=G.st.inv.find(v=>v.id===b.dataset.id);if(!x||x.used)return;const note=(($id('guse-note')||{}).value||'').trim();x.used={at:Date.now(),note};G.st.redeem.push({at:Date.now(),kind:'voucher',n:x.n,v:x.v,note});S.ui.gUse=null;saveGame(0);GS.flip();gBagRe()},
+'g-buy':b=>{S.ui.gBuy=b.dataset.id;gBagRe()},
+'g-buy-x':()=>{S.ui.gBuy=null;gBagRe()},
+'g-buy-ok':b=>{const x=G.st.shop.find(v=>v.id===b.dataset.id);if(!x||G.st.star<x.price)return;G.st.star-=x.price;G.st.starLog.push({at:Date.now(),d:-x.price,why:x.n});G.st.redeem.push({at:Date.now(),kind:'shop',n:x.n,price:x.price});S.ui.gBuy=null;saveGame(0);GS.ace();gBagRe()},
+'g-shop-add':()=>{const n=(($id('gs-name')||{}).value||'').trim(),p=Math.round(+(($id('gs-price')||{}).value||0));if(!n){$id('gs-name').focus();return}if(!(p>0)){$id('gs-price').focus();return}G.st.shop.push({id:uid(),n,price:p});saveGame(0);gBagRe()},
+'g-shop-del':b=>{G.st.shop=G.st.shop.filter(x=>x.id!==b.dataset.id);saveGame(0);gBagRe()},
+'g-q-add':()=>{const t=(($id('gq-t')||{}).value||'').trim(),by=(($id('gq-by')||{}).value||'').trim();if(!t){$id('gq-t').focus();return}G.st.myQ.push({id:'my-'+uid(),t,by});saveGame(0);gBagRe()},
+'g-q-del':b=>{G.st.myQ=G.st.myQ.filter(x=>x.id!==b.dataset.id);delete G.st.cards[b.dataset.id];saveGame(0);gBagRe()},
+'g-rw-reset':()=>{if(!S.ui.gRwReset){S.ui.gRwReset=true;render();return}S.ui.gRwReset=false;G.st.rw=RW_DEF();saveGame(0);render()},
 'gov-x':()=>{gCloseOv()},
 'g-morning':()=>{const y=addDays(today(),-1),r=G.st.res[y];gMorning(r?[Object.assign({k:y},r)]:[])},
 'g-demo-death':()=>{gDemoDeath()},
