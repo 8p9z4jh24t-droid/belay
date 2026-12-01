@@ -22,6 +22,10 @@
 - 画面不按海拔比例，按"绳距"画（`gRoute()` / `gNow()`）：一件必做 = 一段绳距，约一个小窗高。学习时往下一个锚点爬，最多到 `GAME_CFG.reach`（60%）；点完成才冲上去（`G.queue` → `G.spr`，1 秒），到了才放 `gClipFx`。锚点里的 `m` 是挂上时当天学了几分钟，用来算这段爬了多少。
 - 游戏自己的数据在文档 `game`（`belay:game`）：开关、声音、`days[k].anc`（挂上的锚点和高度）、`days[k].rest`（休息处）。`player` / `team` 给以后的组队留着。
 - 页面每次重画后 `gMount()` 把同一个小窗挪进 `#gslot`（今天页、番茄钟页），动画不会断；`gSync()` 对比必做的打勾，新打勾的才放动画。
+- 阶段 2（生命、结算、山）：`gSettle()` 一天一天补结算到 `gSettleUntil()`（今天记了起床或过了中午 → 结算到昨天），结果存 `res[k]`（rest / hang / shield / sick / off / flight），`settled` 是结算到哪天。规则顺序：必做全清 → 休息处；否则飞行日 → 病假 → 保护点 → 目标为 0 的休息日 → 挂壁（−1 生命）。完美天 +1，满了就记 `box:'perfect'`（阶段 3 开箱用）。
+- 生命扣到 0：`dead` 记下来、死亡次数 +1、生命回满、`from` 改成第二天（海拔和画面都从零开始），`relic` 里的历史最高海拔等保留。
+- 山：`mtn`（名字、期限、为什么、`from`、`height` = `gMtnHeight`）；到期在结算里 `gMtnEnd('deadline')`，登顶在 `gSync` 里 `gMtnEnd('summit')`，归档到 `mtns`。保护点按周记在 `shield[周一日期]`，当天的打算记在 `days[k].plan`（`shield` / `sick`，病假原因在 `why`）。
+- 晨间总览 `gMorning()` 每天一次（`seen`），营地 `gCamp()`，周报里的"夜攀这一周"是 `gWeekCard()`。
 
 ## 时区（重要）
 

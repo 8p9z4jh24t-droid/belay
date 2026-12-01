@@ -514,6 +514,35 @@ body[data-cool=club][data-st=ringing] .pomo{animation-duration:.4s}
 .gflash{position:fixed;inset:0;pointer-events:none;z-index:60;background:radial-gradient(circle at 50% 35%,rgba(255,214,90,.5),rgba(255,214,90,.12) 45%,rgba(255,214,90,0) 70%);animation:gflash .85s ease-out forwards}
 @keyframes gflash{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
 @media(max-width:600px){.galt{font-size:14px}.gpop b{font-size:20px}.gpop i{font-size:20px}.gpop.ace b{font-size:28px}}
+/* ===== 夜攀阶段 2：生命、山、补勾昨天、营地 / 晨间总览弹窗 ===== */
+.gwin{container-type:inline-size}
+.ghp{font-size:15px;color:#ff5d8f;letter-spacing:1px;line-height:1}.ghp.low{animation:ghb 1.1s ease-in-out infinite}
+@keyframes ghb{0%,100%{transform:scale(1)}12%{transform:scale(1.25)}24%{transform:scale(1)}}
+.gmtn{font-size:12px;color:#c9c1ff;width:100%}
+.gbtn .gl{margin-left:4px}.gbtn{display:inline-flex;align-items:center}
+@container (max-width:560px){.gbtn .gl{display:none}.gbtn{padding:4px 9px}.galt{font-size:14px}}
+.gwin.min .gyday{display:none}.gyday{background:#120d30;color:#efeaff;padding:0 14px;font-size:13px}.gyday:not(:empty){padding:10px 14px 12px;border-top:1px solid rgba(201,193,255,.2)}.gyday p{margin:0 0 8px}
+.gychk{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid rgba(201,193,255,.35);border-radius:999px;min-height:40px;cursor:pointer}.gychk input{width:20px;height:20px;accent-color:#ffd23f}
+.gov{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px}
+.govbg{position:absolute;inset:0;background:rgba(5,3,20,.72)}
+.govbox{position:relative;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:22px;padding:20px 20px 24px;background:#120d30;color:#efeaff;box-shadow:0 20px 60px rgba(0,0,0,.5);
+ --bg:#120d30;--card:#1d1650;--ink:#efeaff;--mut:#b9b0ee;--line:#3a3168;--acc:#ffd23f;--on:#120d30;--acc2:#2a2160;animation:govin .35s cubic-bezier(.2,.9,.3,1)}
+@keyframes govin{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.govbox h2{margin:0 0 10px;font-size:22px}.govbox h3{margin:0 0 8px;font-size:15px;color:#c9c1ff;display:flex;align-items:center;gap:10px}
+.govbox section{padding:14px 0;border-top:1px solid rgba(201,193,255,.18)}.govbox p{margin:0 0 8px;line-height:1.55}.govbox .mut{color:#b9b0ee}
+.govbox input[type=text],.govbox input[type=date]{background:#0a0722;color:#efeaff;border:1px solid #3a3168;border-radius:10px;padding:8px 10px;min-height:40px;font:inherit;flex:1;min-width:0}
+.gx{font-size:26px;line-height:1;background:none;border:0;color:#c9c1ff;width:44px;height:44px;cursor:pointer}
+.gmini{display:block;width:200px;height:112px;image-rendering:pixelated;image-rendering:crisp-edges;border-radius:12px;flex:none}
+.grow2{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.grow2>div{flex:1;min-width:180px}
+.ghpbig{color:#ff5d8f;font-size:20px;letter-spacing:2px}.ghpbig.low{animation:ghb 1.1s ease-in-out infinite;display:inline-block}
+.gdanger{background:rgba(255,45,85,.14);border:1px solid rgba(255,93,143,.45);border-radius:12px;padding:10px 12px}
+.glist{margin:0 0 10px;padding-left:20px;line-height:1.7}
+.gbars{display:block;width:100%;max-width:420px;height:auto}.gbars .gbv{fill:#efeaff;font-size:12px;font-weight:600}.gbars .gbd{fill:#b9b0ee;font-size:11px}.gbars .gbr{fill:#c9c1ff;font-size:11px}.gbars .gbr.hang{fill:#ff8fab;font-weight:700}
+.gbig{width:100%;min-height:52px;font-size:17px;margin-top:10px}
+.gdeath{text-align:center;border-top:0!important}.gdeath .gmini{margin:0 auto 10px;width:300px;height:168px}
+.gprog{height:10px;border-radius:999px;background:#2a2160;overflow:hidden;margin:6px 0 10px}.gprog i{display:block;height:100%;background:#a99cf5;border-radius:999px}
+.gform{display:grid;gap:10px}.gform label{display:grid;gap:4px;font-size:13px;color:#c9c1ff}
+.gmname{font-size:20px}.gsum{text-align:center}.gflag{width:160px;margin:0 auto 6px;display:block}.gwhy{font-size:18px;color:#ffd23f}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* 任务的小类别和预计时间（第二行） */
@@ -1076,14 +1105,23 @@ const GAME_CFG={
  vol:.8,timbre:'crystal',
  aceDelay:450,    // 最后一个锚点扣上之后多久放"全清"
  ovAfter:2400,    // 全清欢呼完多久缩小看全程
- ovHold:4200      // 全程停多久再拉回来
+ ovHold:4200,     // 全程停多久再拉回来
+ /* 阶段 2 */
+ hpMax:3,         // 生命满值
+ settleH:12,      // 没记起床时间的话，中午 12 点自动结算昨天
+ grades:[[1,'登顶'],[.8,'金'],[.6,'银'],[0,'铜']] // 到期评级：爬到山高的百分之几
 };
-const TIMBRES=[['crystal','清亮水晶','干净清脆的"叮"，一个比一个高'],['crystal2','厚重水晶','同样的"叮"，多一层低音，更有分量']];
-const defGame=()=>({v:1,on:true,hide:false,snd:true,vol:GAME_CFG.vol,timbre:GAME_CFG.timbre,start:'',days:{},player:{id:'me',name:''},team:null});
-function normGame(g0){const o=Object.assign(defGame(),g0&&typeof g0==='object'?g0:{});if(!o.days||typeof o.days!=='object')o.days={};
+const TIMBRES=[['crystal','清亮水晶','干净清脆的"叮"，一个比一个高，带回声'],['future','未来击杀','低音重击 + 三个音往上冲 + 数码闪光，短促有力，像 FPS 的击杀确认']];
+/* 每天的结算结果 */
+const RES_N={rest:'休息处',hang:'挂壁过夜',shield:'保护点',sick:'病假',off:'休息日',flight:'飞行'};
+const defGame=()=>({v:2,on:true,hide:false,snd:true,vol:GAME_CFG.vol,timbre:GAME_CFG.timbre,start:'',from:'',days:{},
+ hp:GAME_CFG.hpMax,settled:'',seen:'',res:{},shield:{},mtn:null,mtns:[],dead:null,relic:{maxAlt:0,deaths:0,summits:0},player:{id:'me',name:''},team:null});
+function normGame(g0){const o=Object.assign(defGame(),g0&&typeof g0==='object'?g0:{}),K=/^\d{4}-\d{2}-\d{2}$/;if(!o.days||typeof o.days!=='object')o.days={};
  for(const k in o.days){const d=o.days[k];if(!d||typeof d!=='object'){delete o.days[k];continue}if(!Array.isArray(d.anc))d.anc=[];d.anc=d.anc.filter(a=>a&&typeof a==='object');if(d.rest!=null&&!okNum(d.rest))d.rest=null}
  if(!o.player||typeof o.player!=='object')o.player={id:'me',name:''};if(!TIMBRES.some(t=>t[0]===o.timbre))o.timbre=GAME_CFG.timbre;if(!(+o.vol>=0&&+o.vol<=1))o.vol=GAME_CFG.vol;
- if(!/^\d{4}-\d{2}-\d{2}$/.test(o.start||'')){o.start=today();S._gameNew=true}return o}
+ if(!K.test(o.start||'')){o.start=today();S._gameNew=true}if(!K.test(o.from||''))o.from=o.start;if(!K.test(o.settled||''))o.settled=addDays(o.start,-1);
+ if(!(o.hp>=0&&o.hp<=GAME_CFG.hpMax))o.hp=GAME_CFG.hpMax;['res','shield'].forEach(f=>{if(!o[f]||typeof o[f]!=='object')o[f]={}});if(!Array.isArray(o.mtns))o.mtns=[];
+ if(o.mtn&&!(o.mtn.name&&K.test(o.mtn.deadline||'')&&okNum(o.mtn.height)))o.mtn=null;o.relic=Object.assign({maxAlt:0,deaths:0,summits:0},o.relic||{});return o}
 const G={st:null,el:null,cv:null,cx:null,off:null,W:0,H:0,ready:false,raf:0,tmo:0,inView:true,drawP:null,tgtP:0,lt:0,chunks:new Map(),stars:null,hudKey:'',demo:null,rm:false,queue:[],spr:null,ov:null,
  fx:{parts:[],rings:[],flash:0,fcol:'#fff',hit:0,shake:0,pose:'',poseT:0,poseX:0,poseY:0,wob:0,ledge:1,glow:0}};
 try{G.rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
@@ -1092,12 +1130,48 @@ const gOn=()=>!!(G.st&&G.st.on);
 /* 学习计时正在跑的那一段（还没存进记录），也算进去 */
 const gLive=()=>{const c=P.cur;return c&&c.kind==='act'&&bk(c.cat)==='study'?Math.max(0,Date.now()-c.s)/MIN:0};
 const gTodayMin=()=>{const s=S.stats.days[today()];return(+(s&&s.min)||0)+gLive()};
-function gAlt(){const k0=G.st.start,t=today(),sd=S.stats.days;let past=0,td=0;for(const k in sd){if(k<k0||k>t)continue;const m=+(sd[k]&&sd[k].min)||0;if(k===t)td+=m;else past+=m}
+/* 海拔从 G.st.from 开始算：开新山、掉下去以后，from 会改成那一天 */
+function gAlt(){const k0=G.st.from,t=today(),sd=S.stats.days;let past=0,td=0;for(const k in sd){if(k<k0||k>t)continue;const m=+(sd[k]&&sd[k].min)||0;if(k===t)td+=m;else past+=m}
  const M=GAME_CFG.mPerMin;return{base:past*M,alt:(past+td+gLive())*M}}
+/* 到某一天结束时的海拔（结算用） */
+function gAltTo(k){const k0=G.st.from,sd=S.stats.days;let m=0;for(const d in sd)if(d>=k0&&d<=k)m+=+(sd[d]&&sd[d].min)||0;return m*GAME_CFG.mPerMin}
+const gHearts=hp=>'♥'.repeat(Math.max(0,hp))+'♡'.repeat(Math.max(0,GAME_CFG.hpMax-hp));
+/* 山：高度 = 从开始到期限，每天的学习目标（小时）× 60 × 每分钟米数。每天达标，正好在期限那天登顶 */
+function gMtnHeight(from,to){let h=0;for(let k=from,n=0;k<=to&&n<3700;k=addDays(k,1),n++)h+=tgt(k)*60*GAME_CFG.mPerMin;return Math.round(h)}
+const gGrade=p=>(GAME_CFG.grades.find(([x])=>p>=x)||GAME_CFG.grades[GAME_CFG.grades.length-1])[1];
+const gDaysLeft=()=>G.st.mtn?Math.round((parseD(G.st.mtn.deadline)-parseD(today()))/864e5):0;
+
+/* ---------- 结算：每天的结果在第二天记录起床时间时算（没记就中午 12 点） ---------- */
+const gWakeKey=()=>{const r=(S.settings&&S.settings.routine)||[];const x=r.find(x=>/起床/.test(x.n))||r.find(x=>x.g==='am');return x?rk(x):null};
+const gWoke=k=>{const d=S.days[k],w=gWakeKey();return!!(d&&w&&d.rt&&d.rt[w])};
+/* 结算到哪一天之前（不含）：今天记了起床或者过了中午，昨天也能结算 */
+const gSettleUntil=()=>{const t=today();return gWoke(t)||Date.now()>=wallAt(t,GAME_CFG.settleH,0)?t:addDays(t,-1)};
+const gUnsettledY=()=>{const y=addDays(today(),-1);return y>=G.st.start&&y>G.st.settled};
+const gFlight=k=>trips().some(tr=>dayOf(tr.dep)===k||dayOf(tr.arr)===k||(tr.dep<dayStart(k)&&tr.arr>dayStart(k)));
+const gShieldFree=k=>!G.st.shield[monday(k)]||G.st.shield[monday(k)]===k;
+let gSettling=false;
+async function gSettle(){if(!gOn()||gSettling)return;const until=gSettleUntil();let k=addDays(G.st.settled,1);if(k<G.st.start)k=G.st.start;if(k>=until)return;gSettling=true;const out=[];
+ try{for(let n=0;k<until&&n<400;k=addDays(k,1),n++){await loadDay(k);out.push(gSettleDay(k))}}catch(e){console.warn('夜攀结算出错',e)}finally{gSettling=false}
+ if(out.length){G.news=(G.news||[]).concat(out);saveGame(0);gHud(true);gMorningMaybe()}}
+function gSettleDay(k){const g=G.st,d=S.days[k]||normDay(null),day=g.days[k]||{anc:[],rest:null},ms=d.three.filter(x=>x.t.trim()),dn=ms.filter(x=>x.done).length,all=ms.length>0&&dn===ms.length;
+ const wants=(d.want||[]).filter(x=>x.t&&x.t.trim()),min=+(S.stats.days[k]&&S.stats.days[k].min)||0,tg=tgt(k)*60;
+ let r;if(all)r='rest';else if(gFlight(k))r='flight';else if(day.plan==='sick')r='sick';else if(day.plan==='shield')r='shield';else if(!tg)r='off';else r='hang';
+ if(day.plan==='shield'&&r!=='shield'&&g.shield[monday(k)]===k)delete g.shield[monday(k)];/* 没用上的保护点退回去 */
+ const perfect=r==='rest'&&tg>0&&wants.every(x=>x.done)&&min>=tg,hp0=g.hp;let box=r==='rest'?'normal':null;
+ if(r==='hang')g.hp=Math.max(0,g.hp-1);if(perfect){if(g.hp<GAME_CFG.hpMax)g.hp++;else box='perfect'}
+ const alt=gAltTo(k);g.relic.maxAlt=Math.max(g.relic.maxAlt||0,alt);
+ const res={r,hp0,hp:g.hp,perfect,box,n:ms.length,dn,min:Math.round(min),alt,left:ms.filter(x=>!x.done).map(x=>x.t.trim()),why:day.why||''};
+ if(g.hp<=0){g.relic.deaths=(g.relic.deaths||0)+1;g.dead={k,alt,seen:false,mtn:g.mtn?g.mtn.name:''};res.dead=true;g.hp=GAME_CFG.hpMax;g.from=addDays(k,1)}/* 掉下去了：这座山从零开始，遗物留着 */
+ g.res[k]=res;g.settled=k;
+ if(g.mtn&&k>=g.mtn.deadline)res.mtnEnd=gMtnEnd('deadline',k);
+ return Object.assign({k},res)}
+/* 一座山结束（到期 / 登顶 / 换山）：归档，记评级 */
+function gMtnEnd(how,k){const g=G.st,m=g.mtn;if(!m)return null;const reached=how==='summit'?m.height:gAltTo(k),pct=m.height?reached/m.height:0,grade=how==='quit'?'放弃':gGrade(pct);
+ g.relic.maxAlt=Math.max(g.relic.maxAlt||0,Math.round(reached));const rec={name:m.name,why:m.why||'',from:m.from,deadline:m.deadline,height:m.height,reached:Math.round(reached),pct:Math.round(pct*1000)/10,grade,how,end:k};g.mtns.push(rec);if(how==='summit'||grade==='登顶')g.relic.summits=(g.relic.summits||0)+1;g.mtn=null;saveGame(0);return rec}
 const gKey=x=>x.tid?'id:'+x.tid:'t:'+x.t.trim();
 const gDay=k=>G.st.days[k]||(G.st.days[k]={anc:[],rest:null});
 /* 整条路线（单位：绳距）：每个挂过的锚点在第几段、每天从哪出发 */
-function gRoute(){const t=today(),ks=Object.keys(G.st.days).filter(k=>k>=G.st.start&&k<=t).sort();let p=0;const bolts=[],days=[];
+function gRoute(){const t=today(),ks=Object.keys(G.st.days).filter(k=>k>=G.st.from&&k<=t).sort();let p=0;const bolts=[],days=[];
  for(const k of ks){const d=G.st.days[k],st=p;d.anc.forEach((a,i)=>{p++;bolts.push({P:p,i,k})});days.push({k,st,end:p,rest:d.rest!=null})}
  const td=days.find(x=>x.k===t);return{bolts,days,P0:td?td.st:p}}
 /* 现在画面上的状态 */
@@ -1121,6 +1195,8 @@ function gSync(){if(!gOn())return;const k=today(),d=S.days[k];if(!d)return;
  else if(!all&&day.rest!=null){day.rest=null;ch=true}
  if(ch)saveGame();
  if(G.ready&&out.length)gGo(out,ace);
+ /* 登顶：海拔到了山高 */
+ if(G.st.mtn&&G.st.mtn.height>0&&alt>=G.st.mtn.height){const rec=gMtnEnd('summit',k);setTimeout(()=>gSummit(rec),out.length?2600:400)}
  G.ready=true}
 const gVisible=()=>{if(!(G.el&&G.el.isConnected&&!G.st.hide&&G.W&&!document.hidden))return false;const r=G.el.getBoundingClientRect();return r.bottom>40&&r.top<innerHeight-40};
 /* 点了完成：小窗看得见就排队冲上去；看不见（收起了）就只放声音 */
@@ -1136,17 +1212,27 @@ const GS={ac:null,out:null,nz:null,rv:null,bus:null,
  /* 混响：一段慢慢变小的噪声，让"叮"后面有回声尾巴 */
  ir(ac,sec){const n=Math.round(ac.sampleRate*sec),b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}return b},
  ok(){return gOn()&&G.st.snd&&+G.st.vol>0},
- begin(){if(!this.ok())return null;const ac=this.ctx();if(!ac)return null;const b=ac.createGain();b.gain.value=+G.st.vol;b.connect(this.out);b.connect(this.rv);this.bus=b;return ac},
+ /* wet：回声有多少（未来击杀要干脆，回声少一点） */
+ begin(wet){if(!this.ok())return null;const ac=this.ctx();if(!ac)return null;const b=ac.createGain();b.gain.value=+G.st.vol;b.connect(this.out);const w=ac.createGain();w.gain.value=wet==null?1:wet;b.connect(w);w.connect(this.rv);this.bus=b;return ac},
  nbuf(ac){if(!this.nz){const n=ac.sampleRate,b=ac.createBuffer(1,n,n),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;this.nz=b}return this.nz},
  env(ac,t,peak,atk,dec){const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+atk);g.gain.exponentialRampToValueAtTime(.0001,t+atk+dec);g.connect(this.bus);return g},
  osc(ac,t,type,f,dur,peak,o={}){const v=ac.createOscillator();v.type=type;v.frequency.setValueAtTime(f,t);if(o.f2)v.frequency.exponentialRampToValueAtTime(o.f2,t+(o.fT||dur));let node=v;if(o.lp){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=o.lp;v.connect(fl);node=fl}node.connect(this.env(ac,t,peak,o.atk||.002,dur));v.start(t);v.stop(t+(o.atk||.002)+dur+.06)},
  noise(ac,t,dur,peak,o={}){const s=ac.createBufferSource();s.buffer=this.nbuf(ac);const fl=ac.createBiquadFilter();fl.type=o.type||'highpass';fl.frequency.setValueAtTime(o.f||4000,t);if(o.f2)fl.frequency.exponentialRampToValueAtTime(o.f2,t+dur);fl.Q.value=o.q||.7;s.connect(fl);fl.connect(this.env(ac,t,peak,o.atk||.001,dur));s.start(t,Math.random()*.5);s.stop(t+dur+.06)},
  fm(ac,t,f,ratio,idx,dur,peak){const c=ac.createOscillator(),m=ac.createOscillator(),mg=ac.createGain();c.frequency.value=f;m.frequency.value=f*ratio;mg.gain.setValueAtTime(f*idx,t);mg.gain.exponentialRampToValueAtTime(f*.02+1,t+dur*.5);m.connect(mg);mg.connect(c.frequency);c.connect(this.env(ac,t,peak,.002,dur));c.start(t);m.start(t);c.stop(t+dur+.06);m.stop(t+dur+.06)},
  /* 一个"叮"：短促的高频咔 + 金属感的主音 + 高八度 + 紧跟着的第二下（ti-ding）+ 长一点的尾巴 */
- voice(ac,t,f,a,tb){const thick=tb==='crystal2';
-  this.noise(ac,t,.016,.38*a,{f:6000});this.fm(ac,t,f,2,3.4,thick?1.1:.9,.3*a);this.osc(ac,t,'triangle',f*2,.35,.1*a);
-  this.osc(ac,t+.06,'sine',f*1.5,.75,.15*a);this.osc(ac,t+.02,'sine',f*4,.25,.035*a);this.osc(ac,t+.12,'sine',f*3,.6,.04*a);
-  if(thick){this.osc(ac,t,'sawtooth',f/2,.55,.07*a,{lp:2200});this.osc(ac,t,'sine',f/2,.9,.13*a)}},
+ voice(ac,t,f,a){
+  this.noise(ac,t,.016,.38*a,{f:6000});this.fm(ac,t,f,2,3.4,.9,.3*a);this.osc(ac,t,'triangle',f*2,.35,.1*a);
+  this.osc(ac,t+.06,'sine',f*1.5,.75,.15*a);this.osc(ac,t+.02,'sine',f*4,.25,.035*a);this.osc(ac,t+.12,'sine',f*3,.6,.04*a)},
+ /* 合成器的一个音：两个微微走音的锯齿波 + 低八度方波，低通滤波器一下打开再收回，听起来"未来感" */
+ synth(ac,t,f,dur,peak){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.Q.value=7;fl.frequency.setValueAtTime(900,t);fl.frequency.exponentialRampToValueAtTime(7500,t+Math.min(.05,dur*.5));fl.frequency.exponentialRampToValueAtTime(1400,t+dur);fl.connect(this.env(ac,t,peak,.003,dur));
+  [['sawtooth',f*.994],['sawtooth',f*1.006],['square',f/2]].forEach(([ty,fr])=>{const v=ac.createOscillator();v.type=ty;v.frequency.value=fr;v.connect(fl);v.start(t);v.stop(t+dur+.06)})},
+ /* 未来击杀：低音重击 + 三个音往上冲（1-3-5）+ 数码闪光，大约 1 秒。第 n 个锚点整体升高 */
+ future(ac,t,n,a){const N=GAME_CFG.notes,f=N[Math.max(1,Math.min(n,N.length))-1];
+  this.osc(ac,t,'sine',150,.34,.95*a,{f2:40,fT:.22});this.osc(ac,t,'triangle',95,.1,.4*a,{f2:45,fT:.08});
+  this.noise(ac,t,.012,.55*a,{f:3500});this.noise(ac,t,.07,.2*a,{type:'lowpass',f:700});
+  [1,1.2599,1.4983].forEach((m,i)=>this.synth(ac,t+.03+i*.065,f*m,i===2?.45:.09,(i===2?.13:.1)*a));
+  this.osc(ac,t+.16,'sine',f*2.997,.4,.05*a);
+  for(let i=0;i<7;i++)this.osc(ac,t+.2+i*.026,'square',3200+((i*1373+n*611)%3600),.025,.022*a);this.noise(ac,t+.2,.2,.05*a,{f:7500})},
  /* 点下去那一下：一声"嗖" + 绳子哗啦 */
  start(){const ac=this.begin();if(!ac)return;const t=ac.currentTime+.005;this.noise(ac,t,.2,.24,{type:'bandpass',f:700,f2:3200,q:1.4});[.03,.07,.12].forEach(d=>this.noise(ac,t+d,.03,.1,{f:2500}));this.osc(ac,t,'sine',130,.09,.22,{f2:60,fT:.09})},
  /* 往上冲的过程：越来越紧的蓄力声，正好在扣上锚点时停 */
@@ -1155,30 +1241,43 @@ const GS={ac:null,out:null,nz:null,rv:null,bus:null,
   const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.12,t+dur-.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur+.04);s.connect(fl);fl.connect(g);g.connect(this.bus);s.start(t);s.stop(t+dur+.1);
   const v=ac.createOscillator(),vg=ac.createGain();v.type='triangle';v.frequency.setValueAtTime(f/4,t);v.frequency.exponentialRampToValueAtTime(f/2,t+dur);vg.gain.setValueAtTime(.0001,t);vg.gain.exponentialRampToValueAtTime(.06,t+dur-.02);vg.gain.exponentialRampToValueAtTime(.0001,t+dur+.04);v.connect(vg);vg.connect(this.bus);v.start(t);v.stop(t+dur+.1)},
  /* 扣上锚点：低音冲击 + "叮"，第 2、3 个后面多几个往上走的小音，大约 1 秒 */
- anchor(n,delay){const ac=this.begin();if(!ac)return;const t=ac.currentTime+.01+(delay||0),N=GAME_CFG.notes,f=N[Math.max(1,Math.min(n,N.length))-1],thick=G.st.timbre==='crystal2';
-  this.osc(ac,t,'sine',150,.28,thick?.75:.55,{f2:45,fT:.25});this.noise(ac,t,.09,.12,{type:'lowpass',f:900});
-  this.voice(ac,t,f,1,G.st.timbre);if(n>=2)this.osc(ac,t+.16,'sine',f*2,.5,.05);if(n>=3)this.osc(ac,t+.26,'sine',f*2.52,.6,.05)},
+ anchor(n,delay){const fut=G.st&&G.st.timbre==='future',ac=this.begin(fut?.35:1);if(!ac)return;const t=ac.currentTime+.01+(delay||0),N=GAME_CFG.notes,f=N[Math.max(1,Math.min(n,N.length))-1];
+  if(fut){this.future(ac,t,n,1);return}
+  this.osc(ac,t,'sine',150,.28,.55,{f2:45,fT:.25});this.noise(ac,t,.09,.12,{type:'lowpass',f:900});
+  this.voice(ac,t,f,1);if(n>=2)this.osc(ac,t+.16,'sine',f*2,.5,.05);if(n>=3)this.osc(ac,t+.26,'sine',f*2.52,.6,.05)},
  /* 全清：大约 3 秒。四个音往上走 → 大和弦慢慢散开 + 低音"轰" + 风声 + 星星一样闪的高音 + 最后一声高"叮" */
- ace(){const ac=this.begin();if(!ac)return;const t=ac.currentTime+.01,N=GAME_CFG.notes,tb=G.st.timbre;
-  N.slice(0,4).forEach((f,i)=>this.voice(ac,t+i*.09,f,.55,tb));
+ ace(){const fut=G.st&&G.st.timbre==='future',ac=this.begin(fut?.5:1);if(!ac)return;const t=ac.currentTime+.01,N=GAME_CFG.notes;
+  if(fut){/* 未来击杀版全清：重击 + 五个音一路冲上去 + 和弦 + 长一点的数码闪光 */
+   this.osc(ac,t,'sine',160,.6,1,{f2:32,fT:.5});this.noise(ac,t,.015,.6,{f:3000});this.noise(ac,t-.05,.5,.18,{type:'bandpass',f:400,f2:6000,q:1.2});
+   [1,1.2599,1.4983,2,2.5198].forEach((m,i)=>this.synth(ac,t+.04+i*.07,N[0]*m,.1,.1));
+   const t3=t+.42;[1,1.2599,1.4983,2].forEach(m=>this.synth(ac,t3,N[0]*m,1.1,.07));this.osc(ac,t3,'sine',130,.8,.7,{f2:40,fT:.7});
+   for(let i=0;i<16;i++)this.osc(ac,t3+.05+i*.045,'square',3000+((i*1373)%4200),.03,.02);this.noise(ac,t3,.6,.05,{f:7500});return}
+  N.slice(0,4).forEach((f,i)=>this.voice(ac,t+i*.09,f,.55));
   const t2=t+.38;this.osc(ac,t2,'sine',120,1,.7,{f2:35,fT:.9});this.noise(ac,t2-.15,.7,.22,{type:'bandpass',f:300,f2:6000,q:1.2});
   [659.25,830.61,987.77,1318.51,1975.53].forEach((f,i)=>{this.osc(ac,t2,i%2?'triangle':'sine',f,2.6,.07,{atk:.04});this.osc(ac,t2,'sine',f*1.004,2.6,.04,{atk:.04})});
-  this.fm(ac,t2,1318.51,2,2.5,1.8,.12);this.voice(ac,t2+1,2637,.35,tb);for(let i=0;i<18;i++)this.osc(ac,t2+.1+Math.random()*1.9,'sine',2600+Math.random()*3400,.12,.03)}};
+  this.fm(ac,t2,1318.51,2,2.5,1.8,.12);this.voice(ac,t2+1,2637,.35);for(let i=0;i<18;i++)this.osc(ac,t2+.1+Math.random()*1.9,'sine',2600+Math.random()*3400,.12,.03)},
+ /* 心跳：只剩 1 点生命时 */
+ heart(){const ac=this.begin(.2);if(!ac)return;const t=ac.currentTime+.02;[0,.9].forEach(d=>{this.osc(ac,t+d,'sine',62,.16,.8,{f2:45,fT:.15});this.osc(ac,t+d+.22,'sine',55,.18,.5,{f2:40,fT:.16})})},
+ /* 掉下去：往下滑的呼啸 + 最后"咚" */
+ fall(){const ac=this.begin(.6);if(!ac)return;const t=ac.currentTime+.02;this.osc(ac,t,'triangle',900,1.3,.12,{f2:70,fT:1.3});this.noise(ac,t,1.3,.16,{type:'bandpass',f:2500,f2:300,q:1.5});this.osc(ac,t+1.35,'sine',110,.5,.9,{f2:35,fT:.4});this.noise(ac,t+1.35,.25,.3,{type:'lowpass',f:500})}};
 /* iPad 上声音要在点屏幕的那一下才能打开 */
 document.addEventListener('pointerdown',()=>{if(GS.ok())GS.ctx()},{passive:true,capture:true});
 
 /* ---------- 小窗 ---------- */
 const SPK_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>';
+const GI_OV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',GI_CAMP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M5.5 19L12 6l6.5 13M12 6V3.5M9.5 19l2.5-5 2.5 5"/></svg>';
 const SPK_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
 function gBuild(){const el=document.createElement('section');el.className='gwin';el.setAttribute('aria-label','夜攀');
- el.innerHTML=`<div class="gbar"><span class="gname">夜攀</span><b class="galt2"></b><span class="ganc2"></span><button class="gbtn" data-act="g-show">展开</button></div><div class="gstage"><canvas class="gcv" data-act="g-ov" aria-hidden="true"></canvas><div class="ghud"><div class="gtl"><span class="glab">海拔</span><b class="galt"></b><span class="gday"></span></div><div class="gtr"><button class="gbtn gic" data-act="g-mute"></button><button class="gbtn" data-act="g-ov">全程</button><button class="gbtn" data-act="g-hide">收起</button></div><p class="gstat" role="status"></p><p class="ganc"></p></div><div class="gpop" aria-hidden="true"></div></div>`;
+ el.innerHTML=`<div class="gbar"><span class="gname">夜攀</span><b class="galt2"></b><span class="ganc2"></span><button class="gbtn" data-act="g-show">展开</button></div><div class="gstage"><canvas class="gcv" data-act="g-ov" aria-hidden="true"></canvas><div class="ghud"><div class="gtl"><span class="glab">海拔</span><b class="galt"></b><span class="ghp" aria-label="生命"></span><span class="gday"></span><span class="gmtn"></span></div><div class="gtr"><button class="gbtn gic" data-act="g-mute"></button><button class="gbtn" data-act="g-ov">${GI_OV}<span class="gl">全程</span></button><button class="gbtn" data-act="g-camp">${GI_CAMP}<span class="gl">营地</span></button><button class="gbtn" data-act="g-hide">收起</button></div><p class="gstat" role="status"></p><p class="ganc"></p></div><div class="gpop" aria-hidden="true"></div></div><div class="gyday"></div>`;
  G.el=el;G.cv=el.querySelector('canvas');G.cx=G.cv.getContext('2d');G.off=document.createElement('canvas');
  if('ResizeObserver' in window)new ResizeObserver(()=>{gResize();gKick()}).observe(el);
  if('IntersectionObserver' in window)new IntersectionObserver(es=>{G.inView=es[es.length-1].isIntersecting;if(G.inView)gKick()}).observe(el);
  return el}
 /* 每次重画页面后调用：把同一个小窗挪进新页面的 #gslot，动画不会断 */
 function gMount(){if(!G.st)return;const s=$id('gslot');if(s){if(!G.st.on)s.remove();else{const el=G.el||gBuild();el.dataset.k=s.dataset.k||'wide';el.classList.toggle('min',!!G.st.hide);s.replaceWith(el);gResize()}}
- gSync();/* 先把小窗放回页面再对必做，不然这时小窗不在页面上，会当成看不见 */if(G.el&&G.el.isConnected){gHud(true);gKick()}}
+ gSync();/* 先把小窗放回页面再对必做，不然这时小窗不在页面上，会当成看不见 */if(G.el&&G.el.isConnected){gHud(true);gYday();gKick()}
+ gSettle();gMorningMaybe();
+ /* 昨天还没结算：把昨天的记录读进来，才能在小窗下面补勾 */const y=addDays(today(),-1);if(gOn()&&gUnsettledY()&&!S.days[y])loadDay(y).then(()=>{gYday()},()=>{})}
 function gResize(){if(!G.el||!G.el.isConnected||G.st.hide)return;const st=G.el.querySelector('.gstage');if(!st.clientWidth)return;const Px=GAME_CFG.px,W=Math.max(40,Math.floor(st.clientWidth/Px)),H=Math.max(30,Math.floor(st.clientHeight/Px));
  if(W!==G.W||H!==G.H){G.W=W;G.H=H;G.cv.width=W;G.cv.height=H;G.chunks.clear();G.stars=null}G.cv.style.width=W*Px+'px';G.cv.style.height=H*Px+'px'}
 function gKick(){if(G.tmo){clearTimeout(G.tmo);G.tmo=0}if(!G.raf)G.raf=requestAnimationFrame(gFrame)}
@@ -1188,7 +1287,7 @@ function gFrame(ts){G.raf=0;if(!G.el||!G.el.isConnected||!gOn()||G.st.hide||!G.i
  const busy=Math.abs((G.camP||0)-(G.drawP||0))>.002||f.parts.length||f.rings.length||f.flash>.01||f.shake>.2||ts<f.poseT||f.ledge<1||f.glow>.05||gLive()>0||G.demo||G.spr||G.queue.length||G.ov||Math.abs(G.drawP-G.tgtP)>.002;
  if(busy)G.raf=requestAnimationFrame(gFrame);else G.tmo=setTimeout(()=>{G.tmo=0;gKick()},150)}
 const gEase=e=>e<.5?4*e*e*e:1-Math.pow(-2*e+2,3)/2;
-function gStep(ts){const f=G.fx,dt=Math.min(.1,Math.max(0,(ts-(G.lt||ts))/1000));G.lt=ts;const nw=gNow();G.now=nw;G.tgtP=nw.P;
+function gStep(ts){const f=G.fx,dt=Math.min(.1,Math.max(0,(ts-(G.lt||ts))/1000));G.lt=ts;const nw=gNow();G.now=nw;G.tgtP=nw.P;G.perfect=gPerfectNow();
  if(G.drawP==null||Math.abs(G.tgtP-G.drawP)>6)G.drawP=G.tgtP;
  if(ts<f.hit)return;/* 顿帧：扣上锚点的那一下，画面停一小下 */
  if(!G.spr&&G.queue.length){const q=G.queue.shift();G.spr={n:q.n,ace:q.ace,from:G.drawP,to:nw.P0+q.n,t0:ts,dur:GAME_CFG.sprintMs};GS.riser(G.spr.dur/1000,q.n)}
@@ -1253,6 +1352,8 @@ function gScene(g,W,H,bottom,ts,nw){const f=G.fx,U=G.H*GAME_CFG.pitch,sy=y=>Math
  if(!G.stars)G.stars=Array.from({length:Math.round(W*G.H/80)},(_,i)=>({x:Math.floor(gH(i,1)*W),y:gH(i,2),b:gH(i,3),p:gH(i,4)*6.28}));
  const tw=ts/1000,hs=H/G.H;G.stars.forEach(s=>{for(let r=0;r<Math.ceil(hs);r++){const y=Math.floor(((s.y*G.H+bottom*.12)%G.H+G.H)%G.H+r*G.H);if(y>=H)continue;g.globalAlpha=Math.min(1,.3+.6*Math.abs(Math.sin(tw*(.5+s.b)+s.p))+f.glow*.4);g.fillStyle=s.b>.85?'#ffe9a8':s.b>.6?'#c9c1ff':'#ffffff';g.fillRect(s.x,y,1,1)}});g.globalAlpha=1;
  const mx=W-14,my=Math.min(24,Math.round(G.H*.3));g.fillStyle='#fff6d5';g.fillRect(mx-2,my-3,5,7);g.fillRect(mx-3,my-2,7,5);g.fillStyle='#e6dcb4';g.fillRect(mx,my-1,1,1);g.fillRect(mx-2,my+1,2,1);
+ /* 完美天（必做、可做全做完，学习也达标）：头顶出现极光 */
+ if(G.perfect||(G.demo&&G.demo.rest)){for(let x=0;x<W;x+=1){const y=Math.round(10+Math.sin(x*.07+tw*.6)*4+Math.sin(x*.023+tw*.3)*5);for(let j=0;j<14;j++){g.globalAlpha=(1-j/14)*.22*(.7+.3*Math.sin(x*.05+tw));g.fillStyle=j<6?'#7dffb0':'#c77dff';g.fillRect(x,y+j,1,1)}}g.globalAlpha=1}
  /* 远处的山：今天爬得越高，它沉得越低 */
  const climbed=Math.max(0,(dp-nw.P0)*U);[[1,'#1d1648',18,.25,14],[2,'#120d30',11,.6,7]].forEach(([k,col,hh,sp,fq])=>{g.fillStyle=col;for(let x=0;x<W;x++){const t=Math.round(H-hh*.45-gN(x/fq+k*50)*hh+climbed*sp);if(t<H)g.fillRect(x,t,1,H-t)}});
  const c0=Math.floor(bottom/64),c1=Math.floor((bottom+H)/64);for(let ci=Math.max(0,c0);ci<=c1;ci++)g.drawImage(gChunk(ci),0,sy(ci*64+63));
@@ -1295,7 +1396,11 @@ function gDraw(ts){const g=G.cx,W=G.W,H=G.H,f=G.fx,nw=G.now||gNow(),U=H*GAME_CFG
   if(e>.3)gOvMarks(g,nw,ox,k,Ht,bot,U,(e-.3)/.7,ts)}
  f.parts.forEach(p=>{g.globalAlpha=Math.min(1,p.life/p.l0*1.6);g.fillStyle=p.c;g.fillRect(Math.round(p.x),Math.round(p.y),p.s,p.s)});
  f.rings.forEach(r=>{g.globalAlpha=Math.min(1,r.life/r.l0*1.5);g.fillStyle=r.c;const N=Math.max(12,Math.round(r.r*6));for(let i=0;i<N;i++){const an=i/N*6.283;g.fillRect(Math.round(r.x+Math.cos(an)*r.r),Math.round(r.y+Math.sin(an)*r.r),1,1)}});
- g.globalAlpha=1;if(f.flash>.01){g.globalAlpha=Math.min(1,f.flash);g.fillStyle=f.fcol;g.fillRect(0,0,W,H);g.globalAlpha=1}}
+ g.globalAlpha=1;if(f.flash>.01){g.globalAlpha=Math.min(1,f.flash);g.fillStyle=f.fcol;g.fillRect(0,0,W,H);g.globalAlpha=1}
+ /* 只剩 1 点生命：结霜、画面发暗、边上跟着心跳一闪一闪 */
+ if(G.st.hp===1&&!G.demo){const vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(5,3,20,0)');vg.addColorStop(1,'rgba(5,3,20,.6)');g.fillStyle=vg;g.fillRect(0,0,W,H);
+  const hb=(ts%1100)/1100,pu=hb<.12?hb/.12:hb<.3?1-(hb-.12)/.18:0;g.globalAlpha=pu*.18;g.fillStyle='#ff2d55';g.fillRect(0,0,W,2);g.fillRect(0,H-2,W,2);g.fillRect(0,0,2,H);g.fillRect(W-2,0,2,H);g.globalAlpha=1;
+  if(!G.frost||G.frost.width!==W||G.frost.height!==H){const c=document.createElement('canvas');c.width=W;c.height=H;const x2=c.getContext('2d');x2.fillStyle='#dff3ff';for(let x=0;x<W;x++)for(let y=0;y<H;y++){const ed=Math.min(x,y,W-1-x,H-1-y);if(ed<7&&gH(x,y)>.55+ed*.07)x2.fillRect(x,y,1,1)}G.frost=c}g.drawImage(G.frost,0,0)}}
 
 /* ---------- 扣上锚点、全清：这一下要爽 ---------- */
 function gBurst(x,y,col,cnt,spd,cols){for(let i=0;i<cnt;i++){const an=Math.random()*6.283,s=(.35+Math.random())*spd;G.fx.parts.push({x,y,vx:Math.cos(an)*s,vy:Math.sin(an)*s-.5,g:.045,dr:.95,life:.45+Math.random()*.55,l0:1,c:cols?cols[i%cols.length]:(Math.random()<.25?'#ffffff':col),s:Math.random()<.22?2:1})}}
@@ -1321,21 +1426,111 @@ function gDemo(){if(!gOn())return;if(G.st.hide){G.st.hide=false;saveGame(0);rend
  G.ov=null;G.demo={P0:G.drawP==null?gNow().P:G.drawP,nd:0,prog:0,rest:false,climb:false};gHud(true);gKick();
  T(300,()=>{G.demo.prog=.45});T(2000,()=>go(1));T(3700,()=>{G.demo.prog=.4});T(5200,()=>go(2));T(6900,()=>{G.demo.prog=.4});T(8400,()=>go(3,true));
  T(8400+GAME_CFG.sprintMs+GAME_CFG.aceDelay+GAME_CFG.ovAfter+GAME_CFG.ovHold+1700,()=>{G.demo=null;G.ov=null;G.drawP=null;G.camP=null})}
-function gHud(force){if(!G.el||!G.st)return;const {alt,base}=gAlt(),A=Math.floor(alt),td=Math.max(0,Math.floor(alt-base));
- const k=today(),d=S.days[k],ms=d?d.three.filter(x=>x.t.trim()):[],dn=ms.filter(x=>x.done).length,day=G.st.days[k],live=gLive()>0,brk=P.cur&&P.cur.kind==='break',rest=day&&day.rest!=null;
- const stat=G.ov?'今天的全程：从出发的地方到现在':G.spr?'冲向锚点！':G.demo?'演示：爬一会儿，完成一件就冲上锚点':!ms.length?'还没选今天的路线：在"今天必做"写上要挂的锚点':rest?(live?'到了休息处，在吊帐里挑灯学习':'到达休息处，吊帐挂好了'):live?'专注攀爬中：完成这件就冲上锚点':brk?'在岩架上歇一会儿':`还差 ${ms.length-dn} 个锚点到今天的休息处`;
- const anc=G.demo?`锚点 ${G.demo.nd}/3`:ms.length?`锚点 ${dn}/${ms.length}`:'';const key=[A,td,stat,anc,G.st.snd,G.st.hide,!!G.ov].join('|');if(key===G.hudKey&&!force)return;G.hudKey=key;
- const q=s=>G.el.querySelector(s);q('.galt').textContent=A;q('.gday').textContent=`今天 +${td} m`;q('.gstat').textContent=stat;q('.ganc').textContent=anc;q('.galt2').textContent=A+' m';q('.ganc2').textContent=anc;
- const ob=q('.gtr [data-act="g-ov"]');ob.textContent=G.ov?'回来':'全程';ob.setAttribute('aria-pressed',G.ov?'true':'false');
- const mb=q('[data-act="g-mute"]');mb.innerHTML=G.st.snd?SPK_ON:SPK_OFF;mb.setAttribute('aria-label',G.st.snd?'音效开着，点一下关掉':'音效关着，点一下打开')}
+/* 今天现在算不算完美天：必做全做完、可做也全做完、学习达到今天的目标 */
+function gPerfectNow(){const k=today(),d=S.days[k],tg=tgt(k)*60;if(!d||!tg)return false;const ms=d.three.filter(x=>x.t.trim()),ws=(d.want||[]).filter(x=>x.t&&x.t.trim());return ms.length>0&&ms.every(x=>x.done)&&ws.every(x=>x.done)&&gTodayMin()>=tg}
+function gHud(force){if(!G.el||!G.st)return;const g=G.st,{alt,base}=gAlt(),A=Math.floor(alt),td=Math.max(0,Math.floor(alt-base));
+ const k=today(),d=S.days[k],ms=d?d.three.filter(x=>x.t.trim()):[],dn=ms.filter(x=>x.done).length,day=g.days[k],live=gLive()>0,brk=P.cur&&P.cur.kind==='break',rest=day&&day.rest!=null,plan=day&&day.plan;
+ const stat=G.ov?'今天的全程：从出发的地方到现在':G.spr?'冲向锚点！':G.demo?'演示：爬一会儿，完成一件就冲上锚点':plan==='sick'?'今天请了病假：裹着睡袋在吊帐里养病':plan==='shield'&&!rest?'今天用了保护点：在休息处多待一天':!ms.length?'还没选今天的路线：在"今天必做"写上要挂的锚点':rest?(live?'到了休息处，在吊帐里挑灯学习':G.perfect?'完美天！头顶出现了极光':'到达休息处，吊帐挂好了'):live?'专注攀爬中：完成这件就冲上锚点':brk?'在岩架上歇一会儿':`还差 ${ms.length-dn} 个锚点到今天的休息处`;
+ const anc=G.demo?`锚点 ${G.demo.nd}/3`:ms.length?`锚点 ${dn}/${ms.length}`:'';
+ const mt=g.mtn?`${g.mtn.name} ${Math.min(100,Math.floor(alt/g.mtn.height*100))}% · 还有 ${gDaysLeft()} 天`:'还没有山 · 去营地起名';
+ const key=[A,td,stat,anc,g.snd,g.hide,!!G.ov,g.hp,mt].join('|');if(key===G.hudKey&&!force)return;G.hudKey=key;
+ const q=s=>G.el.querySelector(s);q('.galt').textContent=A;q('.gday').textContent=`今天 +${td} m`;q('.gstat').textContent=stat;q('.ganc').textContent=anc;q('.galt2').textContent=A+' m';q('.ganc2').textContent=`${gHearts(g.hp)} ${anc}`;
+ const hp=q('.ghp');hp.textContent=gHearts(g.hp);hp.className='ghp'+(g.hp===1?' low':'');hp.setAttribute('aria-label',`生命 ${g.hp}/${GAME_CFG.hpMax}`);q('.gmtn').textContent=mt;
+ const ob=q('.gtr [data-act="g-ov"]');ob.querySelector('.gl').textContent=G.ov?'回来':'全程';ob.setAttribute('aria-pressed',G.ov?'true':'false');ob.setAttribute('aria-label',G.ov?'回到现在':'看今天的全程');
+ q('.gtr [data-act="g-camp"]').setAttribute('aria-label','营地：生命、保护点、病假、山');
+ const mb=q('[data-act="g-mute"]');mb.innerHTML=g.snd?SPK_ON:SPK_OFF;mb.setAttribute('aria-label',g.snd?'音效开着，点一下关掉':'音效关着，点一下打开')}
+/* 昨天还没结算、也没全做完：凌晨做完的话，在小窗下面补勾（记录起床时间以前都算昨天） */
+function gYday(){const box=G.el&&G.el.querySelector('.gyday');if(!box)return;const y=addDays(today(),-1),d=S.days[y];
+ if(!gOn()||G.st.hide||!gUnsettledY()||!d){box.innerHTML='';return}const ms=d.three.map((x,i)=>[x,i]).filter(([x])=>x.t.trim());const left=ms.filter(([x])=>!x.done);
+ if(!ms.length||!left.length){box.innerHTML='';return}
+ box.innerHTML=`<p><b>昨天还差 ${left.length} 个锚点</b>，昨晚还没结算。凌晨做完的话在这里补勾，记录起床时间以前都算昨天：</p><div class="row">${left.map(([x,i])=>`<label class="gychk"><input type="checkbox" data-ch="g-yday" data-i="${i}"><span>${esc(x.t)}</span></label>`).join('')}</div>`}
+function gYdayCheck(i){const y=addDays(today(),-1),d=S.days[y];if(!d||!gUnsettledY())return;const x=d.three[i];if(!x||x.done)return;x.done=true;if(x.tid)setTaskDone(x.tid,true);saveDay(y);
+ const day=gDay(y),{alt}=gAlt();day.anc.push({key:gKey(x),alt:Math.round(alt),m:+(S.stats.days[y]&&S.stats.days[y].min)||0,t:Date.now(),late:true});const ms=d.three.filter(z=>z.t.trim()),all=ms.every(z=>z.done);if(all)day.rest=Math.round(alt);saveGame(0);
+ GS.anchor(day.anc.length);gPop(all?'<b>昨天全清！</b><small>补上了，昨晚在休息处睡</small>':`<b>补上了</b><i>${day.anc.length}</i>`,all?'#ffd23f':'#7df9ff',all?'ace':'');G.drawP=null;G.camP=null;gYday();gHud(true);gKick()}
+
+/* ---------- 弹窗（营地、晨间总览、登顶） ---------- */
+function gOverlay(html,kind){gCloseOv(true);const o=document.createElement('div');o.className='gov';o.id='gov';o.innerHTML=`<div class="govbg" data-act="gov-x"></div><div class="govbox" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(o);document.documentElement.style.overflow='hidden';G.ovKind=kind;G.ovT=performance.now();return o}
+function gCloseOv(quiet){const o=$id('gov');if(o){o.remove();document.documentElement.style.overflow=''}G.ovKind=null;if(!quiet)gHud(true)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$id('gov'))gCloseOv()});
+/* 小场景（晨间总览里）：昨晚是在休息处睡的，还是挂在岩壁上，还是病了 */
+function gMini(cv,r,dead){const W=100,H=56,g=cv.getContext('2d');cv.width=W;cv.height=H;const t0=performance.now(),parts=[];
+ const draw=ts=>{const t=(ts-t0)/1000,sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#0a0722');sk.addColorStop(1,'#271c5c');g.fillStyle=sk;g.fillRect(0,0,W,H);
+  for(let i=0;i<40;i++){g.globalAlpha=.3+.6*Math.abs(Math.sin(t*(.5+gH(i,3))+i));g.fillStyle='#fff';g.fillRect(Math.floor(gH(i,1)*W),Math.floor(gH(i,2)*H),1,1)}g.globalAlpha=1;
+  for(let y=0;y<H;y++){const L=34+Math.round((gN(y/9)-.5)*6),R=70+Math.round((gN(y/8+40)-.5)*6);for(let x=L;x<R;x++){g.fillStyle=gH(Math.floor(x/4),Math.floor(y/3))>.5?'#3d3464':'#342c57';g.fillRect(x,y,1,1)}g.fillStyle='#7a6fb0';g.fillRect(L,y,1,1)}
+  if(dead){/* 掉下去：小人从上面翻着掉下来，绳子断了 */const p=Math.min(1,t/1.4),y=Math.round(6+p*p*44),x=52+Math.round(Math.sin(t*9)*3);g.fillStyle='#ff9f1c';if(p<.25)gLine(g,52,2,x,y-6);else{gLine(g,52,2,50,8+Math.round(p*10));}
+   g.save();g.translate(x,y);g.rotate(t*7*(p<1?1:0)+(p>=1?1.57:0));gClimber(g,0,0,'cheer',ts);g.restore();if(p>=1){g.fillStyle='#ffd23f';gText(g,'z',x+5,y-10,'#ffd23f')}
+   if(Math.random()<.4&&p<1)parts.push({x:46+Math.random()*12,y:0,vy:.5+Math.random()});parts.forEach(q=>{q.y+=q.vy;g.fillStyle='#6a5f96';g.fillRect(Math.round(q.x),Math.round(q.y),1,1)})}
+  else if(r==='hang'){/* 挂在岩壁上过夜：发抖、结霜 */const sx=Math.round(Math.sin(t*40)*.6);gLamp(g,52+sx,34);gClimber(g,52+sx,34,'hang',ts);g.fillStyle='#ff9f1c';gLine(g,52+sx,35,50,H);g.fillStyle='#dff3ff';for(let i=0;i<30;i++){const x=Math.floor(gH(i,7)*W),y=Math.floor(gH(i,8)*H);if(Math.min(x,y,W-1-x,H-1-y)<5)g.fillRect(x,y,1,1)}if(Math.floor(t*2)%2){g.fillStyle='#c9e8ff';g.fillRect(57,24,1,1);g.fillRect(58,23,1,1)}}
+  else{const mode=r==='flight'?'':'sleep';G.fx.ledge=1;gPortaledge(g,52,36,mode,ts);if(r==='sick'){g.fillStyle='#ff5d8f';g.fillRect(44,25,3,1);g.fillRect(45,24,1,3)}if(r==='flight'){g.fillStyle='#e8ecf5';const px=Math.round((t*14)%(W+20))-10;g.fillRect(px,10,7,1);g.fillRect(px+2,9,2,3);g.fillRect(px+6,9,1,1)}}
+  if(cv.isConnected)requestAnimationFrame(draw)};requestAnimationFrame(draw)}
+/* 近 7 天每天爬了多少米：一组柱子，只标今天和最高的那天，每天下面写结果 */
+function gWeekBars(){const t=today(),ks=[6,5,4,3,2,1,0].map(i=>addDays(t,-i)),v=ks.map(k=>Math.round(((+(S.stats.days[k]&&S.stats.days[k].min)||0)+(k===t?gLive():0))*GAME_CFG.mPerMin)),mx=Math.max(30,...v),W=336,H=150,top=20,base=112,bw=30,step=W/7;
+ const hi=v.indexOf(Math.max(...v));let s=`<svg class="gbars" viewBox="0 0 ${W} ${H}" role="img" aria-label="近 7 天每天爬了多少米"><line x1="0" y1="${base+.5}" x2="${W}" y2="${base+.5}" stroke="rgba(201,193,255,.35)"/>`;
+ ks.forEach((k,i)=>{const h=Math.round(v[i]/mx*(base-top)),x=Math.round(i*step+(step-bw)/2),y=base-h,r=G.st.res[k],lab=k===t?'今天':r?(r.perfect?'完美天':RES_N[r.r]):'—',hang=r&&r.r==='hang';
+  const tip=`${md(k)}：爬了 ${v[i]} m · ${k===t?'今天还在爬':r?(RES_N[r.r]+(r.perfect?'，完美天':'')):'没有结算'}`;
+  s+=`<g><title>${esc(tip)}</title><rect x="${x-4}" y="${top-6}" width="${bw+8}" height="${H-top}" fill="transparent"/>`;
+  if(h>=4)s+=`<path d="M${x} ${base}V${y+4}Q${x} ${y} ${x+4} ${y}H${x+bw-4}Q${x+bw} ${y} ${x+bw} ${y+4}V${base}Z" fill="#a99cf5"/>`;else if(h>0)s+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="#a99cf5"/>`;
+  if(k===t||i===hi)s+=`<text x="${x+bw/2}" y="${y-5}" text-anchor="middle" class="gbv">${v[i]}</text>`;
+  s+=`<text x="${x+bw/2}" y="${base+16}" text-anchor="middle" class="gbd">${md(k)}</text><text x="${x+bw/2}" y="${base+32}" text-anchor="middle" class="gbr${hang?' hang':''}">${esc(lab)}</text></g>`});
+ return s+'</svg>'}
+/* 晨间总览：记录完起床时间后播一次（没记的话中午以后打开时播） */
+function gMorningMaybe(){if(!gOn()||G.demo||G.ovKind||$id('ringov'))return;const t=today(),y=addDays(t,-1);if(G.st.seen===t)return;if(!['today','focus'].includes(S.tab))return;
+ /* 要等记了起床时间（或者过了中午），而且昨天已经结算完 */if(gSettleUntil()!==t||(y>=G.st.start&&G.st.settled<y))return;
+ const news=(G.news||[]).filter(x=>x.k<t);const yr=G.st.res[y];if(!news.length&&!yr&&!(G.st.dead&&!G.st.dead.seen)){G.st.seen=t;saveGame(0);return}
+ G.st.seen=t;saveGame(0);gMorning(news.length?news:yr?[Object.assign({k:addDays(t,-1)},yr)]:[])}
+function gMorning(news){const g=G.st,t=today(),dt=parseD(t),dead=g.dead&&!g.dead.seen?g.dead:null,last=news[news.length-1],{alt}=gAlt(),d=S.days[t],ms=d?d.three.filter(x=>x.t.trim()):[],est=ms.reduce((a,x)=>a+(+x.est||0),0);
+ const ln=x=>{const r=RES_N[x.r]||x.r,dh=x.hp-x.hp0;return`<li><b>${md(x.k)}</b> ${x.dead?'掉下去了':r}${x.perfect?' · 完美天':''}${dh<0?` · 生命 ${dh}`:dh>0?` · 生命 +${dh}`:''}${x.r==='sick'&&x.why?` · ${esc(x.why)}`:''}</li>`};
+ const head=last?(last.dead?'昨晚体力耗尽，从岩壁上掉了下去':{rest:last.perfect?'昨晚是完美天：极光下在吊帐里睡了个好觉':'昨晚在休息处的吊帐里睡了个好觉',hang:'昨晚没到休息处，挂在岩壁上瑟瑟发抖过了一夜',shield:'昨晚用了保护点，在上一个休息处多待了一天',sick:'昨晚请了病假，裹着睡袋在吊帐里养病',off:'昨天是休息日，在营地好好休息',flight:'昨天在飞机上，不算'}[last.r]):'';
+ /* 最近一次挂壁的那天（一般是昨天；昨天是休息日的话，往前找） */const hk=[...news].reverse().find(x=>x.r==='hang'&&x.k>=addDays(t,-3)),yd=hk&&S.days[hk.k],left=yd?yd.three.filter(x=>x.t.trim()&&!x.done):[];
+ const danger=g.hp===1?`<p class="gdanger">只剩 <b>1 点生命</b>。今晚再挂在岩壁上过夜，就会掉下去，${g.mtn?esc(g.mtn.name)+'要':'这座山'}从零开始。今天把必做全做完，或者用保护点 / 请病假。</p>`:g.hp<GAME_CFG.hpMax?`<p>还剩 <b>${g.hp} 点生命</b>（满值 ${GAME_CFG.hpMax}）。哪天必做、可做全做完、学习也达标，就是完美天，能回 1 点。</p>`:`<p>生命是满的。</p>`;
+ const redo=left.length?`<p>${hk.k===addDays(t,-1)?'昨天':md(hk.k)}没做完的（可选补做，补完以后有额外奖励）：</p><ul class="glist">${left.map(x=>`<li>${esc(x.t)}</li>`).join('')}</ul><button class="btn" data-act="g-redo" data-k="${hk.k}">放进今天的"可做"</button>`:'';
+ const mt=g.mtn?(()=>{const m=g.mtn,dl=gDaysLeft(),need=Math.max(0,m.height-alt),pace=dl>0?Math.ceil(need/dl):need;return`<p><b>${esc(m.name)}</b>：${Math.floor(alt)} / ${m.height} m（${Math.min(100,Math.floor(alt/m.height*100))}%）· 还有 ${dl} 天${need>0?`，平均每天要爬 ${pace} m`:''}</p>`})():`<p>还没有山。给你的长期目标起个名字、定个期限，海拔就有了终点。</p><button class="btn" data-act="g-camp">去营地起名</button>`;
+ const html=`<div class="gmorn">${dead?`<section class="gdeath"><canvas class="gmini" data-mini="dead"></canvas><h2>你从岩壁上掉了下去</h2><p>${dead.mtn?esc(dead.mtn)+'从零开始。':'这座山从零开始。'}生命回满了，重新出发。</p><p class="mut">保留下来的：历史最高海拔 <b>${g.relic.maxAlt} m</b> · 掉下去 <b>${g.relic.deaths}</b> 次 · 登顶 <b>${g.relic.summits||0}</b> 次</p></section>`:''}
+ ${news.filter(x=>x.mtnEnd).map(x=>{const e=x.mtnEnd;return`<section class="gdeath"><h2>${esc(e.name)} 到期了：${e.grade==='登顶'?'登顶！':e.grade+'牌'}</h2><p>爬到 ${e.reached} / ${e.height} m（${e.pct}%）。${e.grade==='登顶'?'':'≥100% 登顶，≥80% 金，≥60% 银，其余铜。'}</p><p class="mut">这座山存进了营地的"爬过的山"。去营地开一座新山吧。</p><button class="btn" data-act="g-camp">去营地</button></section>`}).join('')}
+ <h2>早上好 · ${dt.getMonth()+1}月${dt.getDate()}日 ${WD[dt.getDay()]}</h2>
+ <section><h3>昨晚</h3><div class="grow2"><canvas class="gmini" data-mini="${last?last.r:'rest'}"></canvas><div><p><b>${esc(head)}</b></p><p>海拔 <b>${Math.floor(alt)} m</b> · 生命 <span class="ghpbig${g.hp===1?' low':''}">${gHearts(g.hp)}</span></p>${news.length>1?`<ul class="glist">${news.map(ln).join('')}</ul>`:''}</div></div></section>
+ <section><h3>危险提醒</h3>${danger}${redo}</section>
+ <section><h3>近 7 天</h3>${gWeekBars()}</section>
+ <section><h3>今天的路线</h3><p>${ms.length?`${ms.length} 个锚点${est?`，预计 ${fmtMin(est)}`:''}。学习目标 ${tgt(t)?tgt(t)+' 小时，大约 +'+tgt(t)*60*GAME_CFG.mPerMin+' m':'：今天是休息日'}。`:'还没选今天的路线：在"今天必做"写上要挂的锚点。'}</p>${mt}</section>
+ <button class="btn pri gbig" data-act="gov-x">开始今天的攀登</button></div>`;
+ const o=gOverlay(html,'morning');o.querySelectorAll('canvas[data-mini]').forEach(c=>gMini(c,c.dataset.mini,c.dataset.mini==='dead'));
+ if(dead){GS.fall();g.dead.seen=true}else if(g.hp===1)GS.heart();G.news=[];saveGame(0)}
+/* 营地：生命、保护点、病假、山、遗物 */
+function gCamp(){const g=G.st,t=today(),y=addDays(t,-1),uy=gUnsettledY(),{alt}=gAlt(),dt=g.days[t]||{},dy=g.days[y]||{};
+ const shieldBtn=(k,lab)=>{const d=g.days[k]||{};if(d.plan==='shield')return`<button class="btn" data-act="g-shield-x" data-k="${k}">取消${lab}的保护点</button>`;if(d.plan==='sick')return'';return gShieldFree(k)?`<button class="btn" data-act="g-shield" data-k="${k}">${lab}用保护点</button>`:`<span class="mut small">${lab}那一周的保护点已经用掉了</span>`};
+ const sickRow=(k,lab)=>{const d=g.days[k]||{};return d.plan==='sick'?`<p>${lab}请了病假：${esc(d.why||'')} <button class="link" data-act="g-sick-x" data-k="${k}">取消</button></p>`:d.plan==='shield'?`<p class="mut small">${lab}用了保护点，不用再请病假。</p>`:`<div class="row"><input type="text" id="gsick-${k}" placeholder="一句话写原因，比如：发烧 38 度" maxlength="60" aria-label="${lab}请病假的原因"><button class="btn" data-act="g-sick" data-k="${k}">${lab}请病假</button></div>`};
+ const m=g.mtn,ed=S.ui.gMtnEdit||!m;
+ const mtn=ed?`<div class="gform"><label>山的名字<input type="text" id="gm-name" value="${esc(m?m.name:'')}" placeholder="比如：考研峰" maxlength="20"></label><label>期限（登顶的日子）<input type="date" id="gm-dl" value="${esc(m?m.deadline:addDays(t,90))}" min="${addDays(t,1)}"></label><label>我为什么攀登（可选，会刻在山顶的旗子上）<input type="text" id="gm-why" value="${esc(m?m.why||'':'')}" maxlength="60" placeholder="比如：为了去想去的学校"></label>
+  <p class="mut small">山的高度 = 从${m?'这座山开始的那天':'今天'}到期限，每天的学习目标加起来（1 分钟 = 1 米）。每天达标，正好在期限那天登顶。${m?'':'开新山以后，海拔从今天开始算。'}</p><div class="row"><button class="btn pri" data-act="g-mtn-save">${m?'保存':'开始攀登这座山'}</button>${m?'<button class="btn ghost" data-act="g-mtn-cancel">算了</button>':''}</div></div>`
+  :`<p><b class="gmname">${esc(m.name)}</b>${m.why?`<br><span class="mut">"${esc(m.why)}"</span>`:''}</p><p>${Math.floor(alt)} / ${m.height} m（${Math.min(100,Math.floor(alt/m.height*100))}%）· 期限 ${mdy(m.deadline)}，还有 ${gDaysLeft()} 天</p><div class="gprog"><i style="width:${Math.min(100,alt/m.height*100).toFixed(1)}%"></i></div><div class="row"><button class="btn" data-act="g-mtn-edit">改名字或期限</button><button class="btn ghost" data-act="g-mtn-quit">${S.ui.gQuit?'再点一次：放弃这座山':'换一座山'}</button></div>`;
+ const hist=Object.keys(g.res).sort().reverse().slice(0,14).map(k=>{const r=g.res[k];return`<li><b>${md(k)}</b> ${r.dead?'掉下去了':RES_N[r.r]}${r.perfect?' · 完美天':''} · ${gHearts(r.hp)}${r.why?` · ${esc(r.why)}`:''}</li>`}).join('');
+ const arch=g.mtns.slice().reverse().map(x=>`<li><b>${esc(x.name)}</b> · ${x.grade} · ${x.reached}/${x.height} m（${x.pct}%）· ${mdy(x.end)}</li>`).join('');
+ return`<div class="gcamp"><div class="row between"><h2>营地</h2><button class="gx" data-act="gov-x" aria-label="关上">×</button></div>
+ <section><h3>生命 <span class="ghpbig${g.hp===1?' low':''}">${gHearts(g.hp)}</span></h3><p class="mut small">必做全做完才能爬到当天的休息处。没做完、又没用保护点或请病假，就挂在岩壁上过夜，扣 1 点；扣完就掉下去，这座山从零开始。完美天（必做、可做全做完，学习也达标）回 1 点。每天的结果在第二天记录起床时间时结算，没记的话中午 12 点结算。</p></section>
+ <section><h3>保护点</h3><p class="mut small">每周一个，用不完不累积。用了的那天不扣生命，在上一个休息处多待一天。</p><div class="row">${shieldBtn(t,'今天')}${uy?shieldBtn(y,'昨天'):''}</div></section>
+ <section><h3>病假</h3><p class="mut small">生病了就请，不限次数，不扣生命，也不用保护点。原因会写进周报。</p>${sickRow(t,'今天')}${uy?sickRow(y,'昨天'):''}</section>
+ <section><h3>山</h3>${mtn}</section>
+ <section><h3>遗物</h3><p>历史最高海拔 <b>${g.relic.maxAlt} m</b> · 掉下去 <b>${g.relic.deaths}</b> 次 · 登顶 <b>${g.relic.summits||0}</b> 次</p>${arch?`<p class="lab">爬过的山</p><ul class="glist">${arch}</ul>`:''}</section>
+ ${hist?`<section><h3>最近的结算</h3><ul class="glist">${hist}</ul><button class="link" data-act="g-morning">再看一遍今天的晨间总览</button></section>`:''}</div>`}
+function gCampOpen(){S.ui.gQuit=false;gOverlay(gCamp(),'camp')}
+function gCampRe(){const b=document.querySelector('#gov .govbox');if(b&&G.ovKind==='camp')b.innerHTML=gCamp();gHud(true);gYday()}
+/* 登顶 / 到期 */
+function gSummit(rec){if(!rec)return;GS.ace();setTimeout(()=>GS.ace(),900);if(!G.rm){const fl=document.createElement('div');fl.className='gflash';document.body.appendChild(fl);setTimeout(()=>fl.remove(),900)}
+ gOverlay(`<div class="gmorn gsum"><svg class="gflag" viewBox="0 0 120 90" aria-hidden="true"><path d="M10 86L60 20l50 66z" fill="#3d3464"/><path d="M60 20l12 16-8-2-4 8-4-8-8 2z" fill="#e8ecf5"/><path d="M60 20V2" stroke="#e8ecf5" stroke-width="2"/><path d="M61 3h26l-6 6 6 6H61z" fill="#ffd23f"/></svg><h2>登顶 ${esc(rec.name)}！</h2>${rec.why?`<p class="gwhy">"${esc(rec.why)}"</p>`:''}<p>${rec.height} m，比期限早 ${Math.max(0,Math.round((parseD(rec.deadline)-parseD(rec.end))/864e5))} 天。</p><p class="mut">这座山存进了营地的"爬过的山"。接下来去营地给下一座山起个名字。</p><div class="row center"><button class="btn pri gbig" data-act="g-camp">去营地</button><button class="btn" data-act="gov-x">先看看</button></div></div>`,'summit')}
+/* 演示死亡动画（设置里），不改记录 */
+function gDemoDeath(){const g=G.st;gOverlay(`<div class="gmorn"><section class="gdeath"><canvas class="gmini" data-mini="dead"></canvas><h2>演示：你从岩壁上掉了下去</h2><p>真的掉下去时：这座山从零开始，生命回满。保留历史最高海拔（现在 ${g.relic.maxAlt} m）、掉下去的次数、登顶次数。</p></section><button class="btn pri gbig" data-act="gov-x">知道了</button></div>`,'demo');document.querySelectorAll('#gov canvas[data-mini]').forEach(c=>gMini(c,'dead',true));GS.fall()}
+/* 周报里的一行：这一周每天的结果（病假写原因） */
+function gWeekCard(days){if(!gOn())return'';const g=G.st,rows=days.map(k=>{const r=g.res[k],p=(g.days[k]||{}).plan;return[k,r?(r.dead?'掉下去了':RES_N[r.r]+(r.perfect?' · 完美天':'')):k===today()?'今天':k>today()?'':(p?RES_N[p]+'（还没结算）':'还没结算'),r&&r.r==='sick'?r.why:'',r?gHearts(r.hp):'']});
+ if(!rows.some(r=>g.res[r[0]]))return'';const cnt=c=>days.filter(k=>g.res[k]&&g.res[k].r===c).length;
+ return`<section class="card" style="margin-bottom:20px"><h2>夜攀这一周</h2><p class="mut small">休息处 ${cnt('rest')} 天 · 挂壁 ${cnt('hang')} 天 · 保护点 ${cnt('shield')} · 病假 ${cnt('sick')} 天</p><div class="scroll"><table class="tbl"><thead><tr><th>日期</th><th>结果</th><th>生命</th><th>病假原因</th></tr></thead><tbody>${rows.map(([k,a,b,c])=>`<tr><td>${md(k)} ${WD[parseD(k).getDay()]}</td><td>${esc(a)}</td><td>${c}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table></div></section>`}
 function vGameSet(){const g=G.st;return`<section class="card"><h2>夜攀</h2><p class="mut small" style="margin-top:0">把学习变成夜里攀岩："今天必做"的每一件是一段绳距。学习计时的时候小人往上爬，越接近锚点越慢，永远差一点；完成这件事，它就冲上去扣上锚点。全部完成就到达今天的休息处。海拔是你学了多少分钟（1 分钟 = 1 米）。游戏只读你的记录，关掉也不影响任何数据。</p>
 <label class="tog"><span><b>开启夜攀</b><br><span class="mut small">在"今天"和"番茄钟"页显示岩壁小窗，小窗右上角可以随时收起</span></span><input type="checkbox" data-ch="g-on" ${g.on?'checked':''}></label>
 ${g.on?`<label class="tog"><span><b>音效</b><br><span class="mut small">听不到的话，看看 iPad 是不是开了静音</span></span><input type="checkbox" data-ch="g-snd" ${g.snd?'checked':''}></label>
 <label class="lrow"><span>音量</span><input type="range" min="0" max="1" step="0.05" value="${g.vol}" data-ch="g-vol" aria-label="音量"></label>
 <p class="lab">扣上锚点的声音</p><div class="row">${TIMBRES.map(([v,n])=>`<button class="chip ${g.timbre===v?'on':''}" data-act="g-tim" data-v="${v}" aria-pressed="${g.timbre===v}">${n}</button>`).join('')}</div><p class="mut small">${esc((TIMBRES.find(t=>t[0]===g.timbre)||TIMBRES[0])[2])}</p>
 <p class="lab">试听（点下去 → 冲上去 → 扣上）</p><div class="row"><button class="btn" data-act="g-test" data-v="1">第 1 个锚点</button><button class="btn" data-act="g-test" data-v="2">第 2 个</button><button class="btn" data-act="g-test" data-v="3">第 3 个</button><button class="btn" data-act="g-test" data-v="ace">全清</button></div>
-<div class="row" style="margin-top:14px"><button class="btn pri" data-act="g-demo">去"今天"页看一遍演示</button></div><p class="mut small">演示只播动画和声音，不会改你的记录。</p>`:''}
-<p class="mut small">海拔从 ${esc(mdy(g.start))} 开始算。</p></section>`}
+<div class="row" style="margin-top:14px"><button class="btn pri" data-act="g-demo">去"今天"页看一遍演示</button><button class="btn" data-act="g-demo-death">看掉下去的动画</button><button class="btn" data-act="g-camp">打开营地</button></div><p class="mut small">演示只播动画和声音，不会改你的记录。</p>`:''}
+<p class="mut small">游戏从 ${esc(mdy(g.start))} 开始；现在这座山的海拔从 ${esc(mdy(g.from))} 开始算。</p></section>`}
 
 /* ============ views ============ */
 /* ============ 旅行 ============
@@ -1467,7 +1662,7 @@ function vWeek(){const mon=S.ui.weekOf||monday(today()),w=S.weeks[mon]||{ai:'',r
  <div class="grid g2"><section class="card"><h2>每天的有效学习</h2><p class="mut small" style="margin:0">虚线是当天目标，实心色块是达标的天。</p><div class="bars">${days.map((k,i)=>`<div class="bcol"><div class="btrack"><i class="bfill ${tg[i]>0&&vals[i]>=tg[i]?'met':''}" style="height:${vals[i]/top*100}%"></i>${tg[i]?`<i class="btgt" style="bottom:${tg[i]/top*100}%"></i>`:''}</div><b>${fmtH(vals[i])}</b><span class="mut">${WD[parseD(k).getDay()]}</span></div>`).join('')}</div></section>
  <section class="card"><h2>分心出现在哪个钟点</h2>${dn?`<p class="small" style="margin-top:0">这周共 ${dn} 次：真的分心 ${ds} 段、一共 ${durTxt(dm)}，想分心的冲动 ${du} 次。最集中在 <b>${5+peak}:00–${6+peak}:00</b>（${hours[peak]} 次）。</p>`:'<p class="mut small" style="margin-top:0">这周没有记录分心。</p>'}<div class="heat">${hours.map(v=>`<i style="background:color-mix(in srgb,var(--warn) ${Math.round(v/hmax*85)}%,var(--acc2))" title="${v} 次"></i>`).join('')}${hours.map((_,i)=>`<span>${i%2?'':5+i}</span>`).join('')}</div>
  <h2 style="margin-top:22px">按学科</h2>${Object.keys(subs).length?Object.entries(subs).sort((a,b)=>b[1]-a[1]).map(([s,m])=>`<div class="row between small"><span>${esc(s)}</span><span>${fmtH(m/60)} 小时</span></div><div class="meter" style="margin-bottom:10px"><i style="width:${m/stot*100}%"></i></div>`).join(''):'<p class="mut small">还没有计时记录。</p>'}</section></div>
- ${vWeekPva(mon)}<section class="card" style="margin-bottom:20px"><h2>时间分配和状态</h2><div class="scroll"><table class="tbl"><thead><tr><th>日期</th>${acats().map(([c,n],i)=>`<th class="n">${esc(n)}${i?'':'（小时）'}</th>`).join('')}<th class="n">分心（分）</th><th class="n">精力</th><th class="n">心情</th><th class="n">专注</th></tr></thead><tbody>${days.map(k=>{const d=S.days[k];if(!d)return'';const t=kindTotals(d.segs||[]),r=d.rev.rate||{},v=x=>x?x:'–';return`<tr><td>${WD[parseD(k).getDay()]} ${md(k)}</td>${acats().map(([c])=>`<td class="n">${fmtH((t[c]||0)/36e5)}</td>`).join('')}<td class="n">${Math.round(distrMs(d.segs)/6e4)||'–'}</td><td class="n">${v(r.energy)}</td><td class="n">${v(r.mood)}</td><td class="n">${v(r.focus)}</td></tr>`}).join('')}</tbody></table></div><p class="mut small">时间按番茄钟的记录算；状态是每晚回顾时打的分（1 到 5）。</p></section>
+ ${gWeekCard(days)}${vWeekPva(mon)}<section class="card" style="margin-bottom:20px"><h2>时间分配和状态</h2><div class="scroll"><table class="tbl"><thead><tr><th>日期</th>${acats().map(([c,n],i)=>`<th class="n">${esc(n)}${i?'':'（小时）'}</th>`).join('')}<th class="n">分心（分）</th><th class="n">精力</th><th class="n">心情</th><th class="n">专注</th></tr></thead><tbody>${days.map(k=>{const d=S.days[k];if(!d)return'';const t=kindTotals(d.segs||[]),r=d.rev.rate||{},v=x=>x?x:'–';return`<tr><td>${WD[parseD(k).getDay()]} ${md(k)}</td>${acats().map(([c])=>`<td class="n">${fmtH((t[c]||0)/36e5)}</td>`).join('')}<td class="n">${Math.round(distrMs(d.segs)/6e4)||'–'}</td><td class="n">${v(r.energy)}</td><td class="n">${v(r.mood)}</td><td class="n">${v(r.focus)}</td></tr>`}).join('')}</tbody></table></div><p class="mut small">时间按番茄钟的记录算；状态是每晚回顾时打的分（1 到 5）。</p></section>
  <div class="grid g2"><section class="card"><h2>每晚写下的"明天改一件事"</h2>${changes.length?`<ul class="log">${changes.map(([k,c])=>`<li style="grid-template-columns:56px minmax(0,1fr)"><time>${md(k)}</time><div>${esc(c)}</div></li>`).join('')}</ul>`:'<p class="mut">这周还没写。</p>'}<label class="lab" for="wr">下周只改一处</label><textarea id="wr" data-in="reflect">${esc(w.reflect)}</textarea></section>
  <section class="card"><h2>请 Claude 帮你看看</h2><p class="mut small" style="margin-top:0">把这一周的记录整理成一段文字，复制后粘贴到 Claude 聊天里，请它找找规律。这个应用自己不连 AI。</p><button class="btn pri" data-act="w-copy">复制本周数据</button><p class="small" id="wcopymsg" aria-live="polite" style="min-height:1.5em"></p><details id="wcopybox"><summary>看看内容</summary><textarea readonly style="min-height:220px;font-size:13px" aria-label="本周数据">${esc(weekText(mon))}</textarea></details></section></div>`}
 
@@ -2100,7 +2295,8 @@ Object.assign(CH,{
  trf:el=>{const d=trDraft();d[el.dataset.f]=el.value;d.err='';const c=$id('trcalc');if(c)c.innerHTML=trCalcHTML()},
  'cat-skin':el=>{if(!LOOKS.some(x=>x[0]===el.value))return;if(!PS().skins)PS().skins={};PS().skins[el.dataset.id]=el.value;saveSet();ptick(true)},
  'cat-col':el=>{const x=catOf(el.dataset.id);if(x&&/^#[0-9a-f]{6}$/i.test(el.value)){x.col=el.value;saveSet();render()}},
- 'g-on':el=>{G.st.on=el.checked;G.ready=false;saveGame(0);render()},
+ 'g-yday':el=>{if(el.checked)gYdayCheck(+el.dataset.i)},
+ 'g-on':el=>{G.st.on=el.checked;G.ready=false;/* 关着的那些天不结算 */if(G.st.on&&G.st.settled<addDays(today(),-1))G.st.settled=addDays(today(),-1);saveGame(0);render()},
  'g-snd':el=>{G.st.snd=el.checked;saveGame(0);if(G.st.snd)GS.anchor(1);render()},
  'g-vol':el=>{G.st.vol=Math.max(0,Math.min(1,+el.value));saveGame(0);GS.anchor(2)},
  'act-skin':el=>{const x=S.settings.acts[+el.dataset.i];if(x&&LOOKS.some(l=>l[0]===el.value)){x.sk=el.value;saveSet();ptick(true)}},
@@ -2194,6 +2390,23 @@ Object.assign(ACT,{
 'g-mute':()=>{G.st.snd=!G.st.snd;saveGame(0);gHud(true);if(G.st.snd)GS.anchor(1)},
 'g-tim':b=>{if(!TIMBRES.some(t=>t[0]===b.dataset.v))return;G.st.timbre=b.dataset.v;saveGame(0);GS.anchor(3);render()},
 'g-test':b=>{const v=b.dataset.v;if(v==='ace')GS.ace();else{GS.start();GS.riser(GAME_CFG.sprintMs/1000,+v);GS.anchor(+v,GAME_CFG.sprintMs/1000)}},
+'g-camp':()=>{gCampOpen()},
+'gov-x':()=>{gCloseOv()},
+'g-morning':()=>{const y=addDays(today(),-1),r=G.st.res[y];gMorning(r?[Object.assign({k:y},r)]:[])},
+'g-demo-death':()=>{gDemoDeath()},
+'g-redo':b=>{const y=b.dataset.k||addDays(today(),-1),yd=S.days[y],d=curDay();if(!yd)return;let n=0;yd.three.filter(x=>x.t.trim()&&!x.done).forEach(x=>{if(d.want.some(w=>w.redo===y&&w.t===x.t))return;d.want.push({id:uid(),t:x.t,est:+x.est||0,sub:x.sub||'',done:false,tid:x.tid,redo:y});n++});saveDay(today());b.textContent=n?`放进去了 ${n} 件`:'已经在"可做"里了';b.disabled=true;render()},
+'g-shield':b=>{const k=b.dataset.k;if(!gShieldFree(k))return;const d=gDay(k);d.plan='shield';G.st.shield[monday(k)]=k;saveGame(0);gCampRe()},
+'g-shield-x':b=>{const k=b.dataset.k,d=gDay(k);if(d.plan==='shield')delete d.plan;if(G.st.shield[monday(k)]===k)delete G.st.shield[monday(k)];saveGame(0);gCampRe()},
+'g-sick':b=>{const k=b.dataset.k,el=$id('gsick-'+k),why=el?el.value.trim():'';if(!why){if(el){el.focus();el.setAttribute('aria-invalid','true')}return}const d=gDay(k);d.plan='sick';d.why=why;saveGame(0);gCampRe()},
+'g-sick-x':b=>{const d=gDay(b.dataset.k);if(d.plan==='sick'){delete d.plan;delete d.why}saveGame(0);gCampRe()},
+'g-mtn-edit':()=>{S.ui.gMtnEdit=true;gCampRe()},
+'g-mtn-cancel':()=>{S.ui.gMtnEdit=false;gCampRe()},
+'g-mtn-quit':()=>{if(!S.ui.gQuit){S.ui.gQuit=true;gCampRe();return}S.ui.gQuit=false;gMtnEnd('quit',today());gCampRe()},
+'g-mtn-save':()=>{const nm=($id('gm-name')||{}).value||'',dl=($id('gm-dl')||{}).value||'',why=(($id('gm-why')||{}).value||'').trim(),t=today(),m=G.st.mtn;
+ if(!nm.trim()){$id('gm-name').setAttribute('aria-invalid','true');$id('gm-name').focus();return}if(!/^\d{4}-\d{2}-\d{2}$/.test(dl)||dl<=t){$id('gm-dl').setAttribute('aria-invalid','true');flash('期限要选今天以后的日子');return}
+ const from=m?m.from:t,h=gMtnHeight(from,dl);if(!h){flash('期限之前每天的学习目标都是 0，山没有高度。先去"设置 → 学习目标"定个目标');return}
+ if(m)Object.assign(m,{name:nm.trim(),deadline:dl,why,height:h});else{G.st.mtn={name:nm.trim(),deadline:dl,why,from:t,height:h,created:Date.now()};G.st.from=t;G.drawP=null;G.camP=null}
+ S.ui.gMtnEdit=false;saveGame(0);gCampRe();render()},
 'g-ov':()=>{if(!G.el||G.st.hide)return;if(G.ov&&G.ov.end==null)G.ov.end=performance.now();else if(!G.ov)G.ov={hold:Infinity};gHud(true);gKick()},
 'g-demo':()=>{location.hash='#today';setTimeout(gDemo,400)},
 'act-skin-x':b=>{const x=S.settings.acts[+b.dataset.i];if(x){delete x.sk;saveSet();render()}},
