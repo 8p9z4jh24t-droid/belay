@@ -40,6 +40,19 @@
 - 周日结账：打工项目 `wk:true`（`wkFrom` 是打开那周的周一）。平时打勾价格是 0、只记次数；`S.job.wk[周一][项目id] = {ok, amt, n, at}`，周日起能结，前两周没结的也能补。`wkPay()` 已经算进 `earnIn` / `jobAgg` / 周报。
 - 补记：打工"今天"页用 `jDay()`（`S.ui.jobDay`，最多往回 14 天），打勾、加、删都作用在那天。
 
+## 做饭
+
+- 独立一栏，页面 id 是 `cook`（在 `OPT_TABS` 里）。以前在打工页的"做饭"小页已经删掉，打工的"做晚饭"链接用 `go-cook` 跳过来。
+- 文档 `kitchen`：`dishes = [{id,name,flav:[{id,n,ing:[],how,note}],log:[{d,f}],made0,t}]`、`shop`。旧格式（`ing`、`made`）在 `normKitchen()` 里升级成一个默认口味。做过几次 = `made0 + log.length`。
+- 每天想做的菜在 `d-日期.dishes = [{id,name,f,done}]`，打勾"做好了"往 `log` 里加一条。
+- "对一下冰箱"只是这一次的确认（`S.ui.fc`），不记库存；缺的进购物清单，现场加的食材会记进菜谱。不存照片（备份不方便）。
+
+## iPad 上的输入框（重要）
+
+- 金额这类输入用 `type="text" inputmode="decimal"`，不用 `type="number"`。
+- 会保存的文字框用 `data-ch`（离开时才存），不要每敲一个字就存：iPad 开着键盘时页面上一有变动（比如右上角"保存中…"），Safari 会把页面滚到最底。
+- `change` 处理里不要 `render()`：点按钮时先触发 change，重画会把按钮换掉，那一下点击就丢了。
+
 ## 时区（重要）
 
 - 时间一律存绝对毫秒。**显示钟点、判断属于哪一天，只能用 `hhmm` / `hm` / `LD(t)` / `dayOf(t)` / `today()`；把"某天几点"变成毫秒用 `atDay` / `wallAt`；一天的开始用 `dayStart(k)`。** 不要直接 `new Date(t).getHours()` 或 `parseD(k).getTime()`，否则旅行后时间会错位。
