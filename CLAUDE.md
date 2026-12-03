@@ -29,6 +29,15 @@
 - 阶段 3（补给箱、奖励）：数值在 `game.rw`（`RW_DEF()`：每件东西的面额 `v`、普通箱 / 完美天箱概率 `pN` / `pP`、月上限 `cap`、`starPer`、`quoteP`、`redoStar`）。没开的箱子在 `boxes`，开过的在 `opened`（月上限按 `opened` 里这个月的面额算），奖励券在 `inv`（`used` 记用掉的时间和备注），星尘 `star` / `starLog`，商店 `shop`，兑换记录 `redeem`，名言卡 `cards`（内置的在 `QUOTES`，自己加的在 `myQ`）。普通箱一天最多一个（`days[k].boxed`）；补做的"可做"带 `redo`，做完给星尘后记 `redoPaid`。开箱随机数用 `crypto.getRandomValues`。
 - 阶段 4：称号按总海拔 `gLife()`（从 `start` 起，不受换山 / 掉下去影响），档位在 `GAME_CFG.titles`，升级时记 `titleI`。徽章定义在 `BADGES`，拿到的存 `badges[id]=时间`，`gBadgeCheck()` 在对必做、结算、开箱后跑。装备在 `look`（颜色和吊帐装饰，`GEAR` 里第三项是解锁要的徽章），`gApplyLook()` 把颜色写进画小人的 `CL`。天气 `gWx(日期)` 按日期算，同一天不变；流星雨点流星许愿记在 `wish[日期]`。今日攀登卡 `gCardMake()` 画成 1080×1350 的图，用 `saveFile` 分享（要先画好再点分享，Safari 才让弹分享菜单）。
 
+## 记账（从"四季钱树"并进来）
+
+- 代码在 index.html 的"记账"一段。页面 id 是 `money`，在 `OPT_TABS` 里，可以隐藏。
+- 文档 `ledger`：`cats.out` / `cats.in`（`{id,n,c}`）、`accts`（`{id,n,init}`，init 是初始资金）、`budget`、`goals` + `deps`（存钱果，存取记录 amt 正负）、`fixed`（固定账）、`setup`（第一次填完初始资金）。
+- 流水按年存：`lt-YYYY` = `{tx:[{id,dir,amt,cat,acct,date,note,ts,fx?}]}`。`tx.cat` / `tx.acct` 存 id；类别和账户删掉只打 `del`，旧记录还能显示。`allTx()` 是所有年份合在一起。
+- 固定账 `{id,n,dir,amt,cat,acct,every:'m'|'y',day,mon,start,upto,off}`：`lRunFixed()` 在打开时和换天时跑，把 `upto` 之后到今天该记的补上（`fx` 指回固定账）。暂停期间 `upto` 也往前走，恢复后不补。
+- 树：`lTree(月份)` 画 SVG，叶子 = 预算还剩多少（没预算按收入），落叶按类别颜色。小森林是一年 12 棵 `lTree`。
+- 打工收入的类别 id 固定是 `job`（不能删），第二步联动要用。
+
 ## 时区（重要）
 
 - 时间一律存绝对毫秒。**显示钟点、判断属于哪一天，只能用 `hhmm` / `hm` / `LD(t)` / `dayOf(t)` / `today()`；把"某天几点"变成毫秒用 `atDay` / `wallAt`；一天的开始用 `dayStart(k)`。** 不要直接 `new Date(t).getHours()` 或 `parseD(k).getTime()`，否则旅行后时间会错位。
