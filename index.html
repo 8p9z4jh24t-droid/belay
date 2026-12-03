@@ -33,8 +33,8 @@
 [data-style=min]{--bg:light-dark(#ffffff,#0f1115);--card:light-dark(#ffffff,#171a20);--ink:light-dark(#121418,#eceef1);--mut:light-dark(#5b6270,#9ba2ae);--line:light-dark(#e2e5ea,#2a2f38);--acc:light-dark(#1240e0,#86a2ff);--on:light-dark(#ffffff,#0b1020);--acc2:light-dark(#eef2ff,#1a2241);--sup:light-dark(#0f7f63,#4fd1a8);--warn:light-dark(#b42318,#ff8a80);--hl:light-dark(#eef2ff,#1a2241);--ff:Inter,"PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,sans-serif;--fh:var(--ff);--fn:Inter,system-ui,sans-serif;--r:10px;--paper:none}
 [data-style=note]{--bg:light-dark(#fbfaf5,#131726);--card:light-dark(#fffefa,#1a1f32);--ink:light-dark(#1d2944,#e1e6f4);--mut:light-dark(#646e88,#9ba4bf);--line:light-dark(#dcd8cc,#30374f);--acc:light-dark(#2347b5,#a8baff);--on:light-dark(#ffffff,#10152a);--acc2:light-dark(#e9eefb,#222a48);--sup:light-dark(#2d7a58,#82d4ae);--warn:light-dark(#c0392b,#ff8f84);--hl:light-dark(#fff2a3,#4a4320);--ff:"Noto Serif SC","Songti SC",serif;--fh:"Ma Shan Zheng","Noto Serif SC",serif;--fn:"Noto Serif SC","Songti SC",serif;--r:4px;--dot:light-dark(#cfc8b6,#353d5c);--paper:radial-gradient(circle,var(--dot) 1.3px,transparent 1.7px) 0 0/22px 22px}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--paper) var(--bg);color:var(--ink);font:16px/1.55 var(--ff);overflow-x:clip;-webkit-text-size-adjust:100%;transition:background-color .4s}
-.wrap{max-width:1140px;margin:0 auto;padding:0 max(4vw,16px) 72px}
+body{margin:0;background:var(--paper) var(--bg);color:var(--ink);font:16px/1.55 var(--ff);-webkit-text-size-adjust:100%;transition:background-color .4s}
+.wrap{max-width:1140px;margin:0 auto;padding:0 max(4vw,16px) 72px;overflow-x:clip}
 .top{display:flex;align-items:center;gap:12px;padding:20px 0 8px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:8px;font-family:var(--fh);font-size:30px;font-weight:600;line-height:1}
 .mini{width:30px;height:30px;display:none}.m-ripe{fill:var(--ripe)}.m-leaf{fill:none;stroke:var(--leaf);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -728,6 +728,7 @@ body[data-fly="2"]::before{animation-name:skyflow2}@keyframes skyflow2{to{backgr
 .ltreec.fut{opacity:.5}.ltreec b{font-family:var(--fh);font-size:17px;margin-top:4px}
 .ltreec.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 .jdnav{margin-bottom:14px;flex-wrap:nowrap}.jdlab{text-align:center;font-family:var(--fh);font-size:18px}.jdnav .btn[disabled]{opacity:.4;cursor:default}
+.gcap{position:absolute;left:50%;top:26%;transform:translateX(-50%);z-index:3;max-width:92%;padding:6px 14px;border-radius:999px;background:rgba(10,7,34,.82);color:#ffd23f;font-size:15px;text-align:center;pointer-events:none;box-shadow:0 0 0 1px rgba(255,210,63,.4)}.gcap.red{color:#ff8fb0;box-shadow:0 0 0 1px rgba(255,93,143,.6)}.gcap b{font-weight:800;margin-right:4px}
 .pjgrid{display:grid;gap:20px;align-items:start}@media(min-width:900px){.pjgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pjcard.pjdanger{border:2px solid var(--warn)}.pjhead{display:flex;gap:14px;align-items:center}.pjhead h2{margin:0 0 2px}
 .pjmon{width:60px;height:auto;aspect-ratio:12/10;image-rendering:pixelated;flex:none;background:#160f3a;border-radius:10px;padding:6px;box-sizing:content-box}.pjmon.sm{width:24px;padding:3px;border-radius:6px}
@@ -1076,8 +1077,9 @@ function prender(now,force){const c=P.cur,e=c?now-c.s:0,ri=ringInfo(c,now),ringi
  if(P.anim){const a=P.anim,q=(now-a.t0)/a.dur;if(q>=1||!c||c.kind!=='act')P.anim=null;else p=a.from+(p-a.from)*(1-Math.pow(1-q,3))}
  let en=1;if(preview)en=Math.max(0,1-(now-pv0)/6000);else if(c&&c.kind==='act'&&T)en=Math.max(0,1-p);
  const drain=preview?(en<=0?'dead':en<.2?'low':''):isFun(c)&&T?(over?'dead':en<.2?'low':''):'';
- BD.dataset.st=st;BD.dataset.phase=c&&c.kind==='break'?'break':c?'focus':'idle';BD.dataset.face=ringing?'ring':!c?'idle':c.kind==='break'?'break':'focus';BD.dataset.cool=cool?skin:'';BD.dataset.drain=drain;
- document.title=!c?'Belay 每日计划':`${c.kind==='break'?'休息':c.act} ${T&&!over?fmt(T-e):fmtUp(e)} · Belay`;
+ /* 只在值变了的时候才写：iPad 开着键盘时，页面每被改一次，Safari 就会重新滚动，打字时页面会乱跳 */
+ const sd=(k,v)=>{if(BD.dataset[k]!==v)BD.dataset[k]=v};sd('st',st);sd('phase',c&&c.kind==='break'?'break':c?'focus':'idle');sd('face',ringing?'ring':!c?'idle':c.kind==='break'?'break':'focus');sd('cool',cool?skin:'');sd('drain',drain);
+ {const ttl=!c?'Belay 每日计划':`${c.kind==='break'?'休息':c.act} ${T&&!over?fmt(T-e):fmtUp(e)} · Belay`;if(document.title!==ttl)document.title=ttl}
  if(!$id('clock'))return;
 
  const club=skin==='club';
@@ -1423,7 +1425,7 @@ function gKick(){if(G.tmo){clearTimeout(G.tmo);G.tmo=0}if(!G.raf)G.raf=requestAn
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)gKick()});
 function gFrame(ts){G.raf=0;if(!G.el||!G.el.isConnected||!gOn()||G.st.hide||!G.inView||document.hidden||!G.W)return;
  gStep(ts);gDraw(ts);gHud();const f=G.fx;
- const busy=Math.abs((G.camP||0)-(G.drawP||0))>.002||f.parts.length||f.rings.length||f.flash>.01||f.shake>.2||ts<f.poseT||f.ledge<1||f.glow>.05||gLive()>0||G.demo||G.spr||G.queue.length||G.ov||G.kill||Math.abs(G.drawP-G.tgtP)>.002;
+ const busy=Math.abs((G.camP||0)-(G.drawP||0))>.002||f.parts.length||f.rings.length||f.flash>.01||f.shake>.2||ts<f.poseT||f.ledge<1||f.glow>.05||gLive()>0||G.demo||G.spr||G.queue.length||G.ov||G.kill||G.pjDemo||Math.abs(G.drawP-G.tgtP)>.002;
  if(busy)G.raf=requestAnimationFrame(gFrame);else G.tmo=setTimeout(()=>{G.tmo=0;gKick()},150)}
 const gEase=e=>e<.5?4*e*e*e:1-Math.pow(-2*e+2,3)/2;
 function gStep(ts){const f=G.fx,dt=Math.min(.1,Math.max(0,(ts-(G.lt||ts))/1000));G.lt=ts;const nw=gNow();G.now=nw;G.tgtP=nw.P;G.perfect=gPerfectNow();
@@ -3211,9 +3213,25 @@ const PJ_IMG={};
 function pjImg(p){if(!p.img)return null;let im=PJ_IMG[p.img];if(!im){im=new Image();im.onload=()=>gKick();im.src=p.img;PJ_IMG[p.img]=im}return im.complete&&im.naturalWidth?im:null}
 function gMon(g,p,x,y){const im=p.mon==='img'?pjImg(p):null;if(im){g.drawImage(im,x,y-1,12,12);return}gPixMap(g,MON_PIX[p.mon]||MON_PIX.slime,x,y)}
 /* 怪物在小人下面追：没推进 → 更近；今天推进了 → 远；快截止 → 也会近 */
-function gMonsters(g,W,H,cx,cy,ts){G.monPos={};if(G.demo||!pjUse())return;const t=today();
- pjOn().forEach((p,i)=>{const wk=pjWorked(p,t),dl=pjLeft(p);let d=p.miss>=2&&!wk?.1:p.miss>=1?(wk?.7:.25):(wk?1:.6);if(dl<=1)d=Math.min(d,.35);
-  const x=Math.max(1,Math.min(W-13,cx+[-17,7,-30][i%3])),y=Math.round(cy+7+d*Math.max(6,H-cy-15)+Math.sin(ts/320+i*2));G.monPos[p.id]={x,y};
+/* 演示：不动真实数据，用一只假怪物把规则演一遍（逼近 → 咬一口 → 退回去 → 打倒） */
+const PJ_DEMO=[[0,'追你的怪物','每个项目一只，在岩壁下面'],[2000,'一天没推进','它逼近一步，不伤你'],[4300,'第二天还没推进','咬你一口！−1 生命'],[6800,'今天推进了','它退回去'],[8800,'完成项目','回头把它打倒！']];
+function pjDemo(){if(!gOn())return;if(G.st.hide){G.st.hide=false;saveGame(0);render()}const el=G.el;if(!el||!el.isConnected)return;el.scrollIntoView({block:'center',behavior:'smooth'});
+ const p0=pjOn()[0];G.kill=null;G.pjDemo={t0:null,step:-1,bit:false,p:{mon:p0?p0.mon:'slime',img:p0?p0.img:''},w:p0?p0.wpn:WPNS[Math.floor(gRand()*WPNS.length)][0]};gKick()}
+function gPjDemo(g,W,H,cx,cy,ts){const D=G.pjDemo,f=G.fx;if(D.t0==null)D.t0=ts;const e=ts-D.t0;
+ let i=-1;PJ_DEMO.forEach(([t],j)=>{if(e>=t)i=j});if(i>D.step){D.step=i;const[,a,b]=PJ_DEMO[i];pjCap(`<b>${a}</b> ${b}`,i===2)}
+ const L=(a,b,t0,t1)=>a+(b-a)*Math.max(0,Math.min(1,(e-t0)/(t1-t0)));
+ const d=e<2000?1:e<3000?L(1,.25,2000,3000):e<4300?.25:e<4700?L(.25,-.4,4300,4700):e<5400?L(-.4,.25,4700,5400):e<6800?.25:e<7800?L(.25,.85,6800,7800):.85;
+ if(e>=4700&&!D.bit){D.bit=true;f.flash=.6;f.fcol='#ff2d55';f.shake=4;GS.heart()}
+ const x=Math.max(1,Math.min(W-13,cx-17)),y=Math.round(pjY(cy,H,d)+(e<4300?Math.sin(ts/320):0));
+ if(e<9300)gMon(g,D.p,x,y);else if(!D.kill){D.kill=true;G.kill={p:D.p,x,y,w:D.w,t0:null}}
+ if(G.kill)gKillFx(g,cx,cy,ts);
+ if(e>12000){G.pjDemo=null;G.kill=null;pjCap('<b>演示结束</b> 你的数据没有变');setTimeout(()=>{if(!G.pjDemo)pjCap('')},2500)}}
+function pjCap(html,red){const w=G.el;if(!w)return;let c=w.querySelector('.gcap');if(!html){if(c)c.remove();return}if(!c){c=document.createElement('div');c.className='gcap';c.setAttribute('role','status');w.appendChild(c)}c.classList.toggle('red',!!red);c.innerHTML=html}
+/* d=0 贴在小人脚下，d=1 在窗口最底下只露出一点；负数 = 扑到小人身上 */
+const pjY=(cy,H,d)=>cy+2+d*Math.max(10,H-8-cy);
+function gMonsters(g,W,H,cx,cy,ts){G.monPos={};if(G.pjDemo){gPjDemo(g,W,H,cx,cy,ts);return}if(G.demo||!pjUse())return;const t=today();
+ pjOn().forEach((p,i)=>{const wk=pjWorked(p,t),dl=pjLeft(p);let d=p.miss>=2&&!wk?.05:p.miss>=1?(wk?.7:.25):(wk?1:.6);if(dl<=1)d=Math.min(d,.35);
+  const x=Math.max(1,Math.min(W-13,cx+[-17,7,-30][i%3])),y=Math.round(pjY(cy,H,d)+Math.sin(ts/320+i*2));G.monPos[p.id]={x,y};
   gMon(g,p,x,y,ts);if(p.miss>=1&&!wk&&Math.floor(ts/400)%2){g.fillStyle='#ff2d55';g.fillRect(x+5,y-5,2,3);g.fillRect(x+5,y-1,2,1)}});
  if(G.kill)gKillFx(g,cx,cy,ts)}
 /* 武器和射出去的东西 */
@@ -3241,7 +3259,7 @@ function pjMonURL(p){if(p.mon==='img'&&p.img)return p.img;const k=p.mon||'slime'
 function vProj(){const on=pjOn(),arch=S.proj.items.filter(p=>p.st!=='on').sort((a,b)=>(b.end||'').localeCompare(a.end||''));
  const slot=gOn()?'<div id="gslot" data-k="wide"></div>':'<p class="mut small">夜攀关着：怪物不会出现在画面里，被咬也只记下来、不扣生命。想看怪物追你，在"设置 → 夜攀"里打开。</p>';
  const res={done:'完成',fail:'失败',quit:'失败（放弃）'};
- return`${slot}<p class="mut small" style="margin:12px 0 16px">每个有截止日的项目，都有一只怪物在岩壁下面追你。今天推进了，它就离你远一点；一天没推进，它逼近一步；连着第二天还没推进，明早它会咬你一口（−1 生命），之后每多一天没推进就再咬一口。截止前一天进度没到 90%、或者过了截止日还没完成，也会被咬。完成时回头把它打倒，提前完成还有宝藏箱。</p>
+ return`${slot}<p class="mut small" style="margin:12px 0 16px">每个有截止日的项目，都有一只怪物在岩壁下面追你。今天推进了，它就离你远一点；一天没推进，它逼近一步；连着第二天还没推进，明早它会咬你一口（−1 生命），之后每多一天没推进就再咬一口。截止前一天进度没到 90%、或者过了截止日还没完成，也会被咬。完成时回头把它打倒，提前完成还有宝藏箱。${gOn()?' <button class="link small" data-act="pj-demo">看演示</button>':''}</p>
  <div class="pjgrid">${on.map(pjCard).join('')}${on.length<PJ_MAX?pjForm():`<section class="card"><p class="mut">同时最多 ${PJ_MAX} 个项目。先完成一个，再加新的。</p></section>`}</div>
  ${arch.length?`<section class="card" style="margin-top:20px"><h2>做过的项目</h2><ul class="jlist pjarch">${arch.map(p=>{const cf=S.ui.delKey==='pj'+p.id,early=p.st==='done'?Math.round((parseD(p.deadline)-parseD(p.end))/864e5):0;return`<li><img class="pjmon sm" src="${pjMonURL(p)}" alt=""><div><b>${esc(p.name)}</b><span class="mut small">${res[p.st]||''} · ${p.end?mdy(p.end):''}${p.st==='done'?(early>0?` · 提前 ${early} 天`:' · 截止当天'):` · 截止 ${mdy(p.deadline)}`}</span></div><span class="small ${p.st==='done'?'lin':'mut'}">${p.st==='done'?'⚔ '+(WPNS.find(w=>w[0]===p.wpn)||['',''])[1]:''}</span><button class="x ${cf?'confirm':''}" data-act="pj-del" data-id="${esc(p.id)}" aria-label="${cf?'确认删除':'删掉这条记录'}">${cf?'删除?':'×'}</button></li>`}).join('')}</ul></section>`:''}`}
 function pjMonPick(cur,img,id){return`<div class="lchips pjmons">${MONS.map(([v,n])=>v==='img'?`<label class="chip lchip ${cur==='img'?'on':''}"><input type="file" accept="image/*" data-ch="pj-img" data-id="${id}" hidden>${img?`<img class="pjmon sm" src="${esc(img)}" alt="">`:''}${img?'换一张贴图':'上传贴图'}</label>`:`<button class="chip lchip ${cur===v?'on':''}" data-act="pj-mon" data-id="${id}" data-v="${v}" aria-pressed="${cur===v}"><img class="pjmon sm" src="${pjMonURL({mon:v})}" alt="">${n}</button>`).join('')}</div>`}
@@ -3266,6 +3284,7 @@ function pjBanner(){if(!pjUse())return'';const t=today(),L=pjOn().map(p=>{const 
  return L.length?`<section class="card pjban" role="status"><p style="margin:0">${L.join('<br>')}</p><button class="btn" data-act="go-proj">去项目追踪</button></section>`:''}
 function pjReadImg(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),N=48;c.width=N;c.height=N;const x=c.getContext('2d'),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,N,N);res(c.toDataURL('image/png'))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
 Object.assign(ACT,{
+ 'pj-demo':()=>pjDemo(),
  'go-proj':()=>{gCloseOv&&$id('gov')&&gCloseOv();location.hash='proj'},
  'pj-mon':b=>{const v=b.dataset.v,id=b.dataset.id;if(id==='new'){pjDraft().mon=v}else{const p=pjById(id);if(!p)return;p.mon=v;S.ui.pjOpen=id;saveProj()}render()},
  'pj-add':()=>{const F=pjDraft(),e=$id('pjerr'),t=today();if(pjOn().length>=PJ_MAX)return;if(!F.name.trim()){e.textContent='写一下项目名';return}if(!/^\d{4}-\d{2}-\d{2}$/.test(F.deadline)||F.deadline<=t){e.textContent='截止日要在今天之后';return}
