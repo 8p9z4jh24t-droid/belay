@@ -727,6 +727,8 @@ body[data-fly="2"]::before{animation-name:skyflow2}@keyframes skyflow2{to{backgr
 .ltreec{display:grid;gap:2px;text-align:center;padding:8px 8px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
 .ltreec.fut{opacity:.5}.ltreec b{font-family:var(--fh);font-size:17px;margin-top:4px}
 .ltreec.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.jdnav{margin-bottom:14px;flex-wrap:nowrap}.jdlab{text-align:center;font-family:var(--fh);font-size:18px}.jdnav .btn[disabled]{opacity:.4;cursor:default}
+.jwl li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}.jwl li>div{display:flex;flex-direction:column;min-width:0}
 </style>
 </head>
 <body data-st="idle" data-phase="idle" data-face="idle">
@@ -841,7 +843,7 @@ async function getDoc(k){try{const v=localStorage.getItem('belay:'+k);return v?J
 async function write(k,body){try{localStorage.setItem('belay:'+k,JSON.stringify(body))}catch(e){throw{code:e&&(e.name==='QuotaExceededError'||e.code===22)?'quota_exceeded':'write_failed'}}}
 function storeUsed(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('belay:'))n+=k.length+(localStorage.getItem(k)||'').length}}catch(e){}return n}
 const chains={},deb={},pend={};
-function save(k,obj,delay){if(S.importing)return;clearTimeout(deb[k]);delete pend[k];const run=()=>{delete pend[k];const body=clone(obj);body._u=Date.now();S.pending++;syncUI();chains[k]=(chains[k]||Promise.resolve()).then(()=>write(k,body)).then(()=>{S.pending--;syncUI()},e=>{S.pending--;S.err=errMsg(e);syncUI()})};if(delay){pend[k]=run;deb[k]=setTimeout(run,delay)}else run()}
+function save(k,obj,delay){if(/^(stats|job|settings|ledger)$/.test(k))S._jtx=null;if(S.importing)return;clearTimeout(deb[k]);delete pend[k];const run=()=>{delete pend[k];const body=clone(obj);body._u=Date.now();S.pending++;syncUI();chains[k]=(chains[k]||Promise.resolve()).then(()=>write(k,body)).then(()=>{S.pending--;syncUI()},e=>{S.pending--;S.err=errMsg(e);syncUI()})};if(delay){pend[k]=run;deb[k]=setTimeout(run,delay)}else run()}
 async function flushSaves(){Object.keys(pend).forEach(k=>{clearTimeout(deb[k]);const r=pend[k];if(r)r()});await Promise.all(Object.values(chains).map(p=>p.catch(()=>{})))}
 function errMsg(e){const c=e&&e.code;return c==='quota_exceeded'?'存储空间满了，这次没保存上，先去设置里备份':c==='timeout'?'读取超时了，刷新一下再试':'保存失败（'+(c||(e&&e.message)||'未知')+'）'}
 function syncText(){return S.err?S.err:S.pending?'保存中…':'已保存'}
@@ -872,7 +874,7 @@ async function loadCore(){
  if(!Array.isArray(S.settings.subjects)||!S.settings.subjects.length)S.settings.subjects=d.subjects;
  S.stats=sa&&sa.days&&typeof sa.days==='object'?sa:{days:{}};
  S.curio=cu&&Array.isArray(cu.items)?cu:{items:[]};S.tasks=tk&&Array.isArray(tk.items)?tk:{items:[]};
- S.job=Object.assign(defJob(),jb&&typeof jb==='object'?jb:{});if(!Array.isArray(S.job.items)||!S.job.items.length)S.job.items=clone(DEF_ITEMS);S.job.items.forEach(it=>{if(!it.freq||typeof it.freq!=='object')it.freq={t:'none'}});if(!Array.isArray(S.job.open))S.job.open=[];if(!S.job.paid||typeof S.job.paid!=='object')S.job.paid={};if(!S.job.ai||typeof S.job.ai!=='object')S.job.ai={};
+ S.job=Object.assign(defJob(),jb&&typeof jb==='object'?jb:{});if(!Array.isArray(S.job.items)||!S.job.items.length)S.job.items=clone(DEF_ITEMS);S.job.items.forEach(it=>{if(!it.freq||typeof it.freq!=='object')it.freq={t:'none'}});if(!Array.isArray(S.job.open))S.job.open=[];if(!S.job.paid||typeof S.job.paid!=='object')S.job.paid={};if(!S.job.ai||typeof S.job.ai!=='object')S.job.ai={};if(!S.job.wk||typeof S.job.wk!=='object')S.job.wk={};
  S.kitchen=Object.assign(defKitchen(),kc&&typeof kc==='object'?kc:{});if(!Array.isArray(S.kitchen.dishes))S.kitchen.dishes=[];if(!Array.isArray(S.kitchen.shop))S.kitchen.shop=[];S.kitchen.dishes.forEach(x=>{if(!Array.isArray(x.ing))x.ing=[]});
  const st2=S.settings;if(!Array.isArray(st2.acts)||!st2.acts.length)st2.acts=[...(st2.subjects||[]).filter(x=>x!=='其他').map(n=>({n,c:'study'})),{n:'其他学习',c:'study'},...clone(DEF_ACTS)];
  if(!Array.isArray(st2.routine)||!st2.routine.length)st2.routine=clone(DEF_ROUTINE);
@@ -1958,7 +1960,7 @@ function vIdeas(){const wk=monday(today()),items=S.curio.items;const mine=items.
  <section class="card"><div class="row between"><h2>全部</h2><label class="row small mut"><input type="checkbox" data-ch="c-showdone" ${S.ui.cdone?'checked':''}>显示处理完的</label></div><div class="row" style="margin-bottom:8px">${[['all','全部'],...CK].map(([v,n])=>`<button class="chip ${S.ui.cf===v?'on':''}" data-act="c-filter" data-v="${v}">${n}</button>`).join('')}</div>${list.length?`<ul class="clist">${list.map(li).join('')}</ul>`:'<p class="mut">这里是空的。下次想去做别的事时，先写在上面。</p>'}</section></div>`}
 
 /* 周报"复制本周数据"：整理成纯文本，粘贴到 Claude 聊天里分析 */
-function weekText(mon){const days=[0,1,2,3,4,5,6].map(i=>addDays(mon,i)),L=[];let tot=0,ttot=0,toms=0,met=0,need=0,earn=0;
+function weekText(mon){const days=[0,1,2,3,4,5,6].map(i=>addDays(mon,i)),L=[];let tot=0,ttot=0,toms=0,met=0,need=0,earn=wkPay(mon,addDays(mon,6));
  const body=[];days.forEach(k=>{const d=S.days[k]||newDay(),st=S.stats.days[k]||{},t=tgt(k),h=(st.min||0)/60,tm=dayToms(d);tot+=h;ttot+=t;toms+=tm;earn+=st.earn||0;if(t>0){need++;if(h>=t)met++}
   const segs=d.segs||[],three=d.three.filter(x=>x.t&&x.t.trim()),r=d.rev||{},rate=r.rate||{};
   if(!segs.length&&!three.length&&!d.distr.length&&!d.notes.length&&!r.done&&!(r.learned||r.change||r.moment||r.grateful)){body.push(`【${WD[parseD(k).getDay()]} ${md(k)}】没有记录`,'');return}
@@ -1984,7 +1986,7 @@ function vWeek(){const mon=S.ui.weekOf||monday(today()),w=S.weeks[mon]||{ai:'',r
  const hr=t=>Math.min(18,Math.max(0,LD(t).getHours()-5));days.forEach(k=>{const d=S.days[k];if(!d)return;d.distr.forEach(x=>{dn++;du++;hours[hr(x.t)]++});(d.segs||[]).filter(x=>x.distr).forEach(x=>{dn++;ds++;dm+=x.e-x.s;hours[hr(x.s)]++});d.sessions.forEach(s=>{subs[s.sub]=(subs[s.sub]||0)+(+s.min||0)});toms+=dayToms(d);if(d.rev.change.trim())changes.push([k,d.rev.change])});
  const hmax=Math.max(1,...hours),peak=hours.indexOf(Math.max(...hours)),stot=Object.values(subs).reduce((a,b)=>a+b,0)||1;
  return`<div class="row between" style="margin-bottom:14px"><button class="btn ghost" data-act="w-prev">← 上一周</button><b>${mdy(mon)} – ${md(addDays(mon,6))}</b><button class="btn ghost" data-act="w-next">下一周 →</button></div>
- <div class="stats" style="margin-bottom:20px"><div class="stat"><span class="mut small">有效学习</span><b>${fmtH(tot)} 小时</b><span class="mut small">目标 ${fmtH(ttot)}</span></div><div class="stat"><span class="mut small">达标天数</span><b>${met} / ${need}</b></div><div class="stat"><span class="mut small">三件事完成率</span><b>${n3?Math.round(d3/n3*100):0}%</b><span class="mut small">${d3} / ${n3}</span></div>${showTab('job')?`<div class="stat"><span class="mut small">打工收入</span><b>${money(days.reduce((a,k)=>a+(S.stats.days[k]?.earn||0),0))}</b></div>`:''}</div>
+ <div class="stats" style="margin-bottom:20px"><div class="stat"><span class="mut small">有效学习</span><b>${fmtH(tot)} 小时</b><span class="mut small">目标 ${fmtH(ttot)}</span></div><div class="stat"><span class="mut small">达标天数</span><b>${met} / ${need}</b></div><div class="stat"><span class="mut small">三件事完成率</span><b>${n3?Math.round(d3/n3*100):0}%</b><span class="mut small">${d3} / ${n3}</span></div>${showTab('job')?`<div class="stat"><span class="mut small">打工收入</span><b>${money(days.reduce((a,k)=>a+(S.stats.days[k]?.earn||0),0)+wkPay(days[0],days[6]))}</b></div>`:''}</div>
  <div class="grid g2"><section class="card"><h2>每天的有效学习</h2><p class="mut small" style="margin:0">虚线是当天目标，实心色块是达标的天。</p><div class="bars">${days.map((k,i)=>`<div class="bcol"><div class="btrack"><i class="bfill ${tg[i]>0&&vals[i]>=tg[i]?'met':''}" style="height:${vals[i]/top*100}%"></i>${tg[i]?`<i class="btgt" style="bottom:${tg[i]/top*100}%"></i>`:''}</div><b>${fmtH(vals[i])}</b><span class="mut">${WD[parseD(k).getDay()]}</span></div>`).join('')}</div></section>
  <section class="card"><h2>分心出现在哪个钟点</h2>${dn?`<p class="small" style="margin-top:0">这周共 ${dn} 次：真的分心 ${ds} 段、一共 ${durTxt(dm)}，想分心的冲动 ${du} 次。最集中在 <b>${5+peak}:00–${6+peak}:00</b>（${hours[peak]} 次）。</p>`:'<p class="mut small" style="margin-top:0">这周没有记录分心。</p>'}<div class="heat">${hours.map(v=>`<i style="background:color-mix(in srgb,var(--warn) ${Math.round(v/hmax*85)}%,var(--acc2))" title="${v} 次"></i>`).join('')}${hours.map((_,i)=>`<span>${i%2?'':5+i}</span>`).join('')}</div>
  <h2 style="margin-top:22px">按学科</h2>${Object.keys(subs).length?Object.entries(subs).sort((a,b)=>b[1]-a[1]).map(([s,m])=>`<div class="row between small"><span>${esc(s)}</span><span>${fmtH(m/60)} 小时</span></div><div class="meter" style="margin-bottom:10px"><i style="width:${m/stot*100}%"></i></div>`).join(''):'<p class="mut small">还没有计时记录。</p>'}</section></div>
@@ -2406,20 +2408,31 @@ function lastDone(iid,upto){upto=upto||today();for(let k=upto,n=0;n<120;k=addDay
 function nextOK(it,k){k=k||today();const g=+it.gap||0;if(!g)return k;const l=lastDone(it.id,k);if(!l)return k;const n=addDays(l,g);return n>k?n:k}
 const gapText=g=>!g?'':g===7?'每次隔一周':g===14?'每次隔两周':g%7===0?`每次隔 ${g/7} 周`:`每次隔 ${g} 天`;
 const isMulti=it=>!!(it&&Array.isArray(it.steps)&&it.steps.length>1);
-function mkEntry(it){return{iid:it.id,name:it.name,base:+it.price||0,price:+it.price||0,at:(it.freq&&it.freq.t==='days'&&it.freq.at)||'',done:false,doneAt:0,oid:null}}
+function mkEntry(it){const pr=it.wk?0:+it.price||0;return{iid:it.id,name:it.name,base:pr,price:pr,at:(it.freq&&it.freq.t==='days'&&it.freq.at)||'',done:false,doneAt:0,oid:null}}
 const jk=e=>e.at||'99:99';
 function genJobs(k){const wd=parseD(k).getDay();return S.job.items.filter(it=>it.freq&&it.freq.t==='days'&&(it.freq.days||[]).includes(wd)).map(mkEntry).sort((a,b)=>jk(a)<jk(b)?-1:jk(a)>jk(b)?1:0)}
 function dayJobs(k){const d=S.days[k];return d&&d.jobs?d.jobs:genJobs(k)}
 function matJobs(k){const d=S.days[k];if(!d.jobs)d.jobs=genJobs(k);return d.jobs}
 const monthEnd=k=>{const d=parseD(k.slice(0,7)+'-01');d.setMonth(d.getMonth()+1);d.setDate(0);return dkey(d)};
 function periodOf(t,k){if(t==='week'){const m=monday(k);return[m,addDays(m,6)]}if(t==='biweek'){const m=monday(k),w=Math.round((parseD(m)-parseD('2026-11-23'))/6048e5),s=(w%2+2)%2===0?m:addDays(m,-7);return[s,addDays(s,13)]}const f=k.slice(0,7)+'-01';return[f,monthEnd(f)]}
-function jobAgg(iid,from,to){let c=0,e=0,p=0;for(let k=from,n=0;k<=to&&n<62;k=addDays(k,1),n++){const a=S.stats.days[k]?.jobs?.[iid];if(a){c+=a[0]||0;e+=a[1]||0;p+=a[2]||0}}return{c,e,p}}
-function earnIn(from,to){let e=0;for(let k=from,n=0;k<=to&&n<62;k=addDays(k,1),n++)e+=S.stats.days[k]?.earn||0;return e}
-function applyCap(e,k){const it=itemById(e.iid),cap=it&&+it.cap;e.price=e.base;e.capped=false;if(cap>0){const[a,b]=periodOf('week',k);if(jobAgg(e.iid,a,b).p>=cap){e.price=0;e.capped=true}}}
+function jobAgg(iid,from,to){let c=0,e=wkPay(from,to,iid),p=0;for(let k=from,n=0;k<=to&&n<62;k=addDays(k,1),n++){const a=S.stats.days[k]?.jobs?.[iid];if(a){c+=a[0]||0;e+=a[1]||0;p+=a[2]||0}}return{c,e,p}}
+function earnIn(from,to){let e=wkPay(from,to);for(let k=from,n=0;k<=to&&n<62;k=addDays(k,1),n++)e+=S.stats.days[k]?.earn||0;return e}
+/* 周日结账：S.job.wk[那周的周一][项目 id] = {ok:做到了吗, amt:一周的钱, n:名字, at}。钱算在那周的周日 */
+function wkPay(from,to,iid){let e=0;const W=(S.job&&S.job.wk)||{};for(const m in W){const sun=addDays(m,6);if(sun<from||sun>to)continue;for(const id in W[m]){if(iid&&id!==iid)continue;const x=W[m][id];if(x&&x.ok)e+=+x.amt||0}}return e}
+/* 补记：打工页可以往回翻 14 天 */
+const jDay=()=>{const k=S.ui.jobDay,t=today();return k&&k<t&&k>=addDays(t,-14)&&S.days[k]?k:t};
+function jDnav(k){const t0=today(),min=addDays(t0,-14),dl=k===t0?'今天':`${md(k)} ${WD[parseD(k).getDay()]}`;
+ return`<div class="row between jdnav"><button class="btn ghost" data-act="jd" data-d="-1" ${k<=min?'disabled':''}>‹ 前一天</button><span class="jdlab"><b>${dl}</b>${k!==t0?' <span class="ltag">补记</span> <button class="link small" data-act="jd" data-d="0">回到今天</button>':''}</span><button class="btn ghost" data-act="jd" data-d="1" ${k>=t0?'disabled':''}>后一天 ›</button></div>${k!==t0?`<p class="mut small" style="margin:-4px 0 14px">在补记 ${md(k)} 的打工：打勾的钱算在那一天。最多能往回补 14 天。</p>`:''}`}
+function vJobWeekly(){const t=today(),its=S.job.items.filter(it=>it.wk&&it.status==='agreed');if(!its.length)return'';const m0=monday(t),rows=[];
+ [addDays(m0,-14),addDays(m0,-7),m0].forEach(m=>{const sun=addDays(m,6),cur=m===m0;its.forEach(it=>{if(it.wkFrom&&m<it.wkFrom)return;const r=(S.job.wk[m]||{})[it.id];if(!cur&&r)return;const n=jobAgg(it.id,m,sun).c,id=esc(it.id);
+  const act=r?`<span class="small ${r.ok?'lin':'mut'}">${r.ok?'✓ 已结 +'+money(r.amt):'这周没做到'}</span><button class="link small" data-act="jw-undo" data-m="${m}" data-id="${id}">撤销</button>`:t>=sun?`<button class="btn pri" data-act="jw-ok" data-m="${m}" data-id="${id}" data-v="1">做到了 +${money(it.price)}</button><button class="btn ghost" data-act="jw-ok" data-m="${m}" data-id="${id}" data-v="0">没做到</button>`:'<span class="mut small">周日来结账</span>';
+  rows.push(`<li><div><b>${esc(it.name)}</b><span class="mut small">${cur?'这周':`${md(m)}–${md(sun)} 还没结账`} · 打勾 ${n} 次 · 一周 ${money(it.price)}</span></div><span class="row" style="gap:6px">${act}</span></li>`)})});
+ return`<section class="card"><h2>周日结账</h2><p class="mut small" style="margin-top:0">这些活一周要做很多次，平时打勾只记次数、不算钱。周日（或之后）确认"这周做到了"，一周的报酬一起入账；没做到就没有。忘了结的，前两周的也还能在这里补。</p><ul class="jlist jwl">${rows.join('')}</ul></section>`}
+function applyCap(e,k){const it=itemById(e.iid),cap=it&&+it.cap;if(it&&it.wk){e.base=0;e.price=0;e.capped=false;return}e.price=e.base;e.capped=false;if(cap>0){const[a,b]=periodOf('week',k);if(jobAgg(e.iid,a,b).p>=cap){e.price=0;e.capped=true}}}
 function completeTask(t,k){S.job.open=S.job.open.filter(x=>x.oid!==t.oid);const list=matJobs(k);let e=list.find(x=>x.oid===t.oid);if(!e){e={iid:t.iid,name:t.name,base:t.base,price:t.base,at:'',done:false,doneAt:0,oid:t.oid};list.push(e)}applyCap(e,k);e.done=true;e.doneAt=Date.now();S.ui.flash={msg:`${t.name}做完了${e.price?'，+'+money(e.price):'（这周已经算过钱）'}。`,until:Date.now()+7000}}
 function monthRows(mk){const first=mk+'-01',last=monthEnd(first),t0=today(),dim=+last.slice(8);
  return S.job.items.map(it=>{const a=jobAgg(it.id,first,last<t0?last:t0);let rem=0;
-  if(last>=t0&&it.status==='agreed'&&+it.price>0){const f=it.freq||{t:'none'};
+  if(last>=t0&&it.status==='agreed'&&+it.price>0){const f=it.wk?{t:'none'}:(it.freq||{t:'none'});if(it.wk)for(let k=first>t0?first:t0;k<=last;k=addDays(k,1))if(parseD(k).getDay()===0&&!(S.job.wk[monday(k)]||{})[it.id]&&!(it.wkFrom&&monday(k)<it.wkFrom))rem++;
    if(f.t==='days'){const start=first>t0?first:addDays(t0,1);for(let k=start;k<=last;k=addDays(k,1))if((f.days||[]).includes(parseD(k).getDay()))rem++;if(first<=t0)rem+=dayJobs(t0).filter(e=>e.iid===it.id&&!e.done).length}
    else if(f.t!=='none'){const exp=f.t==='week'?Math.round((+f.n||1)*dim/7):f.t==='biweek'?Math.round((+f.n||1)*dim/14):(+f.n||1);rem=Math.max(0,exp-a.c);const g=+it.gap||0;if(g&&rem){const st=nextOK(it,first>t0?first:t0);rem=st>last?0:Math.min(rem,Math.floor((parseD(last)-parseD(st))/864e5/g)+1)}}}
   return{it,done:a.c,earn:a.e,rem,proj:a.e+rem*(+it.price||0)}}).filter(r=>r.done>0||r.rem>0)}
@@ -2431,18 +2444,18 @@ function vJob(){const v=S.ui.jobView||'today';
 function jobExtra(e,it){const k=today();if(e.iid==='dinner'){const ds=(S.days[k].dishes||[]);return`<span class="mut small">${ds.length?'今晚想做：'+ds.map(x=>esc(x.name)).join('、')+' · ':''}<button class="link small" data-act="jv" data-v="kitchen">${ds.length?'看菜单':'定今晚做什么'}</button></span>`}
  if(e.iid==='fridge-look'){const n=S.kitchen.shop.filter(x=>!x.done).length;return`<span class="mut small">${n?`购物清单里有 ${n} 样 · `:''}<button class="link small" data-act="jv" data-v="kitchen">去购物清单</button></span>`}
  return it&&it.note?`<span class="mut small">${esc(it.note)}</span>`:''}
-function vJobToday(){const k=today(),list=dayJobs(k),mk=k.slice(0,7);
+function vJobToday(){const k=jDay(),t0=today(),list=dayJobs(k),mk=k.slice(0,7);
  const earnedT=list.filter(e=>e.done).reduce((a,e)=>a+(+e.price||0),0),planT=list.filter(e=>!e.done).reduce((a,e)=>a+(+e.base||0),0);
  const earnedM=earnIn(mk+'-01',k),goal=+S.job.goal||0;
  const rows=list.map((e,i)=>{const it=itemById(e.iid),multi=isMulti(it);if(e.oid&&!e.done&&S.job.open.some(t=>t.oid===e.oid))return'';const del=S.ui.delKey==='j'+i;
   const steps=multi&&!e.done?`<div class="steps">${it.steps.map((s,si)=>`<button class="stepb" data-act="js-step" data-ei="${i}" data-s="${si}" aria-pressed="false">${esc(s)}</button>`).join('')}</div>`:'';
-  return`<li class="${e.done?'done':''}">${multi&&!e.done?'<span class="jdot" aria-hidden="true"></span>':`<label class="ck"><input type="checkbox" data-ch="j-tog" data-i="${i}" ${e.done?'checked':''} aria-label="${esc(e.name)}做完了"><span></span></label>`}<div><b>${e.at?`<time>${esc(e.at)}</time>`:''}${esc(e.name)}</b>${jobExtra(e,it)}${steps}</div><span class="jp">${e.done&&e.capped?'本周已算':money(e.done?e.price:e.base)}</span><button class="x ${del?'confirm':''}" data-act="j-del" data-i="${i}" aria-label="${del?'确认删除':'从今天删掉'}">${del?'删除?':'×'}</button></li>`}).join('');
- const open=S.job.open.map(t=>{const del=S.ui.delKey==='t'+t.oid;return`<li><span class="jdot on" aria-hidden="true"></span><div><b>${esc(t.name)}</b><span class="mut small">${t.start===k?'今天开始':md(t.start)+' 开始'} · 最后一步做完才入账</span><div class="steps">${t.steps.map((s,si)=>`<button class="stepb ${t.st[si]?'on':''}" data-act="js-step" data-oid="${esc(t.oid)}" data-s="${si}" aria-pressed="${!!t.st[si]}">${esc(s)}</button>`).join('')}</div></div><span class="jp">${money(t.base)}</span><button class="x ${del?'confirm':''}" data-act="jt-del" data-oid="${esc(t.oid)}" aria-label="${del?'确认删除':'删掉'}">${del?'删除?':'×'}</button></li>`}).join('');
- const quota=S.job.items.filter(it=>it.freq&&['week','biweek','month'].includes(it.freq.t)&&it.status==='agreed').map(it=>{const[a,b]=periodOf(it.freq.t,k),done=jobAgg(it.id,a,b).c,left=(+it.freq.n||1)-done;if(left<=0)return'';const inToday=list.some(e=>e.iid===it.id&&!e.done)||S.job.open.some(t=>t.iid===it.id);const lbl=it.freq.t==='week'?'这周':it.freq.t==='biweek'?'这两周':'这个月';const nx=nextOK(it,k),wait=nx>k;return`<li class="${wait?'wait':''}"><div><b>${esc(it.name)}</b><span class="mut small">${lbl}还差 ${left} 次 · ${money(it.price)}${+it.gap?' · '+gapText(+it.gap):''}</span>${wait?`<span class="small wtxt">上次 ${md(lastDone(it.id,k))} 做的，${md(nx)} 起再做</span>`:''}</div>${inToday?'<span class="mut small">已在今天</span>':wait?`<button class="link small" data-act="j-add" data-id="${esc(it.id)}">还是加到今天</button>`:`<button class="btn ghost" data-act="j-add" data-id="${esc(it.id)}">加到今天</button>`}</li>`}).join('');
- return`<div class="stats" style="margin-bottom:20px"><div class="stat"><span class="mut small">今天已赚</span><b>${money(earnedT)}</b><span class="mut small">还有 ${money(planT)} 没做</span></div><div class="stat"><span class="mut small">本月已赚</span><b>${money(earnedM)}</b><span class="mut small">目标 ${money(goal)}</span></div></div>
- <div class="grid g2"><section class="card"><h2>今天的打工</h2>${S.days[k].jobs?'':'<p class="mut small" style="margin-top:0">按模板排好的，可以删、可以加。</p>'}${open?`<p class="sgroup">还没做完的</p><ul class="jlist">${open}</ul>`:''}${rows.replace(/\s/g,'')?`<ul class="jlist">${rows}</ul>`:'<p class="mut">今天还没有安排打工。</p>'}
+  return`<li class="${e.done?'done':''}">${multi&&!e.done?'<span class="jdot" aria-hidden="true"></span>':`<label class="ck"><input type="checkbox" data-ch="j-tog" data-i="${i}" ${e.done?'checked':''} aria-label="${esc(e.name)}做完了"><span></span></label>`}<div><b>${e.at?`<time>${esc(e.at)}</time>`:''}${esc(e.name)}</b>${jobExtra(e,it)}${steps}</div><span class="jp">${it&&it.wk?'<span class="mut small">周结</span>':e.done&&e.capped?'本周已算':money(e.done?e.price:e.base)}</span><button class="x ${del?'confirm':''}" data-act="j-del" data-i="${i}" aria-label="${del?'确认删除':'从今天删掉'}">${del?'删除?':'×'}</button></li>`}).join('');
+ const open=k!==t0?'':S.job.open.map(t=>{const del=S.ui.delKey==='t'+t.oid;return`<li><span class="jdot on" aria-hidden="true"></span><div><b>${esc(t.name)}</b><span class="mut small">${t.start===k?'今天开始':md(t.start)+' 开始'} · 最后一步做完才入账</span><div class="steps">${t.steps.map((s,si)=>`<button class="stepb ${t.st[si]?'on':''}" data-act="js-step" data-oid="${esc(t.oid)}" data-s="${si}" aria-pressed="${!!t.st[si]}">${esc(s)}</button>`).join('')}</div></div><span class="jp">${money(t.base)}</span><button class="x ${del?'confirm':''}" data-act="jt-del" data-oid="${esc(t.oid)}" aria-label="${del?'确认删除':'删掉'}">${del?'删除?':'×'}</button></li>`}).join('');
+ const quota=S.job.items.filter(it=>it.freq&&['week','biweek','month'].includes(it.freq.t)&&it.status==='agreed'&&!it.wk).map(it=>{const[a,b]=periodOf(it.freq.t,k),done=jobAgg(it.id,a,b).c,left=(+it.freq.n||1)-done;if(left<=0)return'';const inToday=list.some(e=>e.iid===it.id&&!e.done)||S.job.open.some(t=>t.iid===it.id);const lbl=it.freq.t==='week'?'这周':it.freq.t==='biweek'?'这两周':'这个月';const nx=nextOK(it,k),wait=nx>k;return`<li class="${wait?'wait':''}"><div><b>${esc(it.name)}</b><span class="mut small">${lbl}还差 ${left} 次 · ${money(it.price)}${+it.gap?' · '+gapText(+it.gap):''}</span>${wait?`<span class="small wtxt">上次 ${md(lastDone(it.id,k))} 做的，${md(nx)} 起再做</span>`:''}</div>${inToday?'<span class="mut small">已在今天</span>':wait?`<button class="link small" data-act="j-add" data-id="${esc(it.id)}">还是加到今天</button>`:`<button class="btn ghost" data-act="j-add" data-id="${esc(it.id)}">加到今天</button>`}</li>`}).join('');
+ return jDnav(k)+`<div class="stats" style="margin-bottom:20px"><div class="stat"><span class="mut small">${k===t0?'今天':'这天'}已赚</span><b>${money(earnedT)}</b><span class="mut small">还有 ${money(planT)} 没做</span></div><div class="stat"><span class="mut small">本月已赚</span><b>${money(earnedM)}</b><span class="mut small">目标 ${money(goal)}</span></div></div>
+ <div class="grid g2"><section class="card"><h2>${k===t0?'今天的打工':md(k)+' 的打工'}</h2>${S.days[k].jobs?'':'<p class="mut small" style="margin-top:0">按模板排好的，可以删、可以加。</p>'}${open?`<p class="sgroup">还没做完的</p><ul class="jlist">${open}</ul>`:''}${rows.replace(/\s/g,'')?`<ul class="jlist">${rows}</ul>`:`<p class="mut">${k===t0?'今天':'这天'}还没有安排打工。</p>`}
  <label class="lab" for="jpick">再加一项</label><div class="add2"><select id="jpick">${S.job.items.map(it=>`<option value="${esc(it.id)}">${esc(it.name)} · ${money(it.price)}${it.status==='propose'?'（想提议）':''}</option>`).join('')}</select><button class="btn" data-act="j-add-pick">加到今天</button></div></section>
- <section class="card"><h2>按次数的，还差几次</h2>${quota?`<ul class="jlist qlist">${quota}</ul>`:'<p class="mut">这个周期该做的都做了。</p>'}<p class="mut small">固定在每周几的项目会自动出现在当天；按次数的在这里挑一天加进去。</p></section></div>`}
+ <div class="lside">${vJobWeekly()}<section class="card"><h2>按次数的，还差几次</h2>${quota?`<ul class="jlist qlist">${quota}</ul>`:'<p class="mut">这个周期该做的都做了。</p>'}<p class="mut small">固定在每周几的项目会自动出现在当天；按次数的在这里挑一天加进去。</p></section></div></div>`}
 
 function vKitchen(){const k=today(),d=S.days[k],K=S.kitchen,shopOn=t=>K.shop.some(x=>!x.done&&x.text===t);
  const todayL=(d.dishes||[]).map((x,i)=>`<li class="${x.done?'done':''}"><label class="ck"><input type="checkbox" data-ch="k-done" data-i="${i}" ${x.done?'checked':''} aria-label="${esc(x.name)}做好了"><span></span></label><div><b>${esc(x.name)}</b></div><span></span><button class="x" data-act="k-rm" data-i="${i}" aria-label="从今天删掉">×</button></li>`).join('');
@@ -2456,7 +2469,7 @@ function vJobMonth(){const mk=S.ui.jobMonth||today().slice(0,7),rows=monthRows(m
  const earned=rows.reduce((a,r)=>a+r.earn,0),proj=rows.reduce((a,r)=>a+r.proj,0),gap=Math.max(0,goal-proj),paid=!!S.job.paid[mk];
  const pe=goal?Math.min(100,earned/goal*100):0,pp=goal?Math.min(100,proj/goal*100):0;
  const t0=today(),lastD=monthEnd(mk+'-01'),daysLeft=lastD<t0?0:Math.round((parseD(lastD)-parseD(mk+'-01'>t0?mk+'-01':t0))/864e5)+1,wk=Math.max(1,daysLeft/7);
- const cand=S.job.items.filter(it=>it.status==='agreed'&&+it.price>0&&+it.min>0&&(it.freq||{}).t==='none').sort((a,b)=>perHour(b)-perHour(a));
+ const cand=S.job.items.filter(it=>it.status==='agreed'&&!it.wk&&+it.price>0&&+it.min>0&&(it.freq||{}).t==='none').sort((a,b)=>perHour(b)-perHour(a));
  let left=gap;const mix=[];for(const it of cand){if(left<=0)break;const max=Math.max(1,Math.floor(2*wk)),n=Math.min(max,Math.ceil(left/(+it.price)));mix.push([it,n]);left-=n*(+it.price)}
  const mixH=mix.reduce((a,[it,n])=>a+n*(+it.min)/60,0);
  const sugg=gap>0&&daysLeft>0?mix.map(([it,n])=>`<li>「${esc(it.name)}」${n} 次 <span class="mut small">（${money(it.price)} 一次，每小时 ${money(perHour(it))}${wk>=1.5?`，约每周 ${fmtH(n/wk)} 次`:''}）</span></li>`).join(''):'';
@@ -2470,11 +2483,12 @@ function vJobMonth(){const mk=S.ui.jobMonth||today().slice(0,7),rows=monthRows(m
  <section class="card" style="margin-bottom:20px"><h2>本月明细</h2><div class="scroll"><table class="tbl"><thead><tr><th>项目</th><th class="n">单价</th><th class="n">已做</th><th class="n">还要做</th><th class="n">已赚</th><th class="n">预计收入</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.it.name)}${+r.it.gap?`<span class="mut small" style="display:block">${gapText(+r.it.gap)}${r.rem&&nextOK(r.it)>today()?` · 最早 ${md(nextOK(r.it))}`:''}</span>`:''}</td><td class="n">${money(r.it.price)}</td><td class="n">${r.done}</td><td class="n">${r.rem}</td><td class="n">${money(r.earn)}</td><td class="n">${money(r.proj)}</td></tr>`).join('')}</tbody><tfoot><tr><td>总计</td><td></td><td></td><td></td><td class="n">${money(earned)}</td><td class="n">${money(proj)}</td></tr></tfoot></table></div><p class="mut small">"还要做"按模板里固定的日子和每项的次数算，设了间隔的会扣掉这个月排不下的次数；想做就做的项目不算进预计，做了才算。</p></section>`}
 
 function vJobSet(){const items=S.job.items;
- const row=it=>{const f=it.freq||{t:'none'},del=S.ui.delKey==='i'+it.id,id=esc(it.id);return`<details class="jitem" data-jid="${id}" ${S.ui.jopen===it.id?'open':''}><summary><span><b>${esc(it.name)}</b> <span class="mut small">${freqText(f)}${+it.gap?' · '+gapText(+it.gap):''}${it.status==='propose'?' · <span class="ptag">想提议</span>':''}</span></span><span class="jp">${money(it.price)}</span></summary>
- <div class="jgrid"><label>名称<input type="text" value="${esc(it.name)}" data-in="jf" data-id="${id}" data-f="name"></label><label>报酬（${curName()}）<input type="number" min="0" step="0.5" value="${+it.price||0}" data-in="jf" data-id="${id}" data-f="price"></label><label>大概要多少分钟<input type="number" min="0" step="5" value="${+it.min||0}" data-in="jf" data-id="${id}" data-f="min"></label><label>类型<select data-ch="jf-cat" data-id="${id}">${Object.entries(CATN).map(([v,n])=>`<option value="${v}" ${it.cat===v?'selected':''}>${n}</option>`).join('')}</select></label><label>状态<select data-ch="jf-status" data-id="${id}"><option value="agreed" ${it.status==='agreed'?'selected':''}>已谈好</option><option value="propose" ${it.status==='propose'?'selected':''}>想提议</option></select></label></div>
+ const row=it=>{const f=it.freq||{t:'none'},del=S.ui.delKey==='i'+it.id,id=esc(it.id);return`<details class="jitem" data-jid="${id}" ${S.ui.jopen===it.id?'open':''}><summary><span><b>${esc(it.name)}</b> <span class="mut small">${freqText(f)}${+it.gap?' · '+gapText(+it.gap):''}${it.status==='propose'?' · <span class="ptag">想提议</span>':''}</span></span><span class="jp">${money(it.price)}${it.wk?'<span class="mut small"> / 周</span>':''}</span></summary>
+ <div class="jgrid"><label>名称<input type="text" value="${esc(it.name)}" data-in="jf" data-id="${id}" data-f="name"></label><label>${it.wk?'每周报酬':'报酬'}（${curName()}）<input type="number" min="0" step="0.5" value="${+it.price||0}" data-in="jf" data-id="${id}" data-f="price"></label><label>大概要多少分钟<input type="number" min="0" step="5" value="${+it.min||0}" data-in="jf" data-id="${id}" data-f="min"></label><label>类型<select data-ch="jf-cat" data-id="${id}">${Object.entries(CATN).map(([v,n])=>`<option value="${v}" ${it.cat===v?'selected':''}>${n}</option>`).join('')}</select></label><label>状态<select data-ch="jf-status" data-id="${id}"><option value="agreed" ${it.status==='agreed'?'selected':''}>已谈好</option><option value="propose" ${it.status==='propose'?'selected':''}>想提议</option></select></label></div>
  <div class="jgrid"><label>频率<select data-ch="jf-t" data-id="${id}">${FREQN.map(([v,n])=>`<option value="${v}" ${f.t===v?'selected':''}>${n}</option>`).join('')}</select></label>${f.t==='days'?`<label>时间（可空）<input type="time" value="${esc(f.at||'')}" data-in="jf" data-id="${id}" data-f="at"></label>`:f.t!=='none'?`<label>次数<input type="number" min="1" max="31" step="1" value="${+f.n||1}" data-in="jf" data-id="${id}" data-f="n"></label>`:''}</div>
  ${f.t==='days'?`<div class="days7" role="group" aria-label="每周几">${[1,2,3,4,5,6,0].map(dw=>`<button class="chip ${(f.days||[]).includes(dw)?'on':''}" data-act="jf-day" data-id="${id}" data-d="${dw}" aria-pressed="${(f.days||[]).includes(dw)}">${WD1[dw]}</button>`).join('')}</div>`:''}
  <div class="jgrid"><label>分几步打勾（用顿号隔开，不填就是一步）<input type="text" value="${esc((it.steps||[]).join('、'))}" data-in="jf" data-id="${id}" data-f="steps" placeholder="放进洗衣机、烘干、叠好"></label><label>两次之间至少隔几天（不填不限）<input type="number" min="0" max="60" step="1" value="${+it.gap||''}" data-in="jf" data-id="${id}" data-f="gap" placeholder="比如 3，或 7 = 一周"></label><label>每周最多算几次钱（不填不限）<input type="number" min="1" step="1" value="${it.cap||''}" data-in="jf" data-id="${id}" data-f="cap"></label><label>备注<input type="text" value="${esc(it.note||'')}" data-in="jf" data-id="${id}" data-f="note"></label></div>
+ <label class="tog"><span><b>周日结账</b><br><span class="mut small">一周做很多次的活（比如整理冰箱、洗衣服）：平时打勾只记次数，周日确认这周做到了，才按上面的报酬给一周的钱。</span></span><input type="checkbox" data-ch="jf-wk" data-id="${id}" ${it.wk?'checked':''}></label>
  <button class="btn ghost ${del?'warn':''}" data-act="jf-del" data-id="${id}">${del?'确定删除这一项？':'删除这一项'}</button></details>`};
  const cats=Object.keys(CATN).filter(c=>items.some(it=>(CATN[it.cat]?it.cat:'other')===c));
  return`<section class="card" style="margin-bottom:16px"><div class="row between"><h2 style="margin:0">价目和模板</h2><button class="btn pri" data-act="jf-add">加一项</button></div><p class="mut small" style="margin:8px 0 0">按类型分在不同的框里，点一项展开改。"固定在每周几"的会自动排进那天；其他的在打工"今天"里按需要加。设了"至少隔几天"的，没到日子会提醒你。改价格不影响已经记下的钱。</p></section>
@@ -2558,7 +2572,8 @@ Object.assign(IN,{
   const sm=document.querySelector(`[data-jid="${it.id}"] summary`);if(sm&&(f==='name'||f==='price')){sm.querySelector('b').textContent=it.name;sm.querySelector('.jp').textContent=money(it.price)}saveJob(700)},
  'k-ing-edit':el=>{const x=S.kitchen.dishes.find(x=>x.id===el.dataset.id);if(x){x.ing=splitList(el.value);saveK(700)}}});
 Object.assign(CH,{
- 'j-tog':el=>{const k=today(),list=matJobs(k),e=list[+el.dataset.i];if(!e)return;if(el.checked){applyCap(e,k);e.done=true;e.doneAt=Date.now();if(e.price)S.ui.flash={msg:`${e.name}，+${money(e.price)}。`,until:Date.now()+5000}}else{e.done=false;e.doneAt=0;e.price=e.base;e.capped=false}saveDay(k);render()},
+ 'j-tog':el=>{const k=jDay(),list=matJobs(k),e=list[+el.dataset.i];if(!e)return;if(el.checked){applyCap(e,k);e.done=true;e.doneAt=Date.now();if(e.price)S.ui.flash={msg:`${e.name}，+${money(e.price)}。`,until:Date.now()+5000}}else{e.done=false;e.doneAt=0;e.price=e.base;e.capped=false}saveDay(k);render()},
+ 'jf-wk':el=>{const it=itemById(el.dataset.id);if(!it)return;it.wk=el.checked;if(it.wk&&!it.wkFrom)it.wkFrom=monday(today());S.ui.jopen=it.id;saveJob();render()},
  'jf-cat':el=>{const it=itemById(el.dataset.id);if(it&&CATN[el.value]){it.cat=el.value;S.ui.jopen=it.id;saveJob();render()}},
  'jf-status':el=>{const it=itemById(el.dataset.id);if(it){it.status=el.value;S.ui.jopen=it.id;saveJob();render()}},
  'jf-t':el=>{const it=itemById(el.dataset.id);if(!it)return;const o=it.freq||{};it.freq={t:el.value,days:o.days||[],n:o.n||1,at:o.at||''};S.ui.jopen=it.id;saveJob();render()},
@@ -2567,14 +2582,17 @@ Object.assign(CH,{
 Object.assign(ACT,{
  jv:b=>{S.ui.jobView=b.dataset.v;S.ui.delKey=null;if(S.tab!=='job'){location.hash='job'}else{render();window.scrollTo(0,0)}},
  jm:b=>{const mk=S.ui.jobMonth||today().slice(0,7),d=parseD(mk+'-01');d.setMonth(d.getMonth()+(+b.dataset.d));S.ui.jobMonth=dkey(d).slice(0,7);render()},
- 'j-add':b=>{const it=itemById(b.dataset.id);if(!it)return;const k=today();matJobs(k).push(mkEntry(it));saveDay(k);render()},
- 'j-add-pick':()=>{const it=itemById($id('jpick').value);if(!it)return;const k=today();matJobs(k).push(mkEntry(it));saveDay(k);render()},
- 'j-del':b=>{const key='j'+b.dataset.i;if(S.ui.delKey!==key){S.ui.delKey=key;render();return}const k=today(),list=matJobs(k),e=list[+b.dataset.i];if(e&&e.oid)S.job.open=S.job.open.filter(t=>t.oid!==e.oid);list.splice(+b.dataset.i,1);S.ui.delKey=null;saveDay(k);saveJob();render()},
+ 'j-add':b=>{const it=itemById(b.dataset.id);if(!it)return;const k=jDay();matJobs(k).push(mkEntry(it));saveDay(k);render()},
+ 'j-add-pick':()=>{const it=itemById($id('jpick').value);if(!it)return;const k=jDay();matJobs(k).push(mkEntry(it));saveDay(k);render()},
+ 'j-del':b=>{const key='j'+b.dataset.i;if(S.ui.delKey!==key){S.ui.delKey=key;render();return}const k=jDay(),list=matJobs(k),e=list[+b.dataset.i];if(e&&e.oid)S.job.open=S.job.open.filter(t=>t.oid!==e.oid);list.splice(+b.dataset.i,1);S.ui.delKey=null;saveDay(k);saveJob();render()},
  'jt-del':b=>{const key='t'+b.dataset.oid;if(S.ui.delKey!==key){S.ui.delKey=key;render();return}S.job.open=S.job.open.filter(t=>t.oid!==b.dataset.oid);S.ui.delKey=null;saveJob();render()},
- 'js-step':b=>{const k=today(),s=+b.dataset.s;let t;
+ 'js-step':b=>{const k=jDay(),s=+b.dataset.s;let t;
   if(b.dataset.oid){t=S.job.open.find(x=>x.oid===b.dataset.oid);if(!t)return}
   else{const list=matJobs(k),e=list[+b.dataset.ei];if(!e)return;const it=itemById(e.iid),steps=isMulti(it)?it.steps:['完成'];t={oid:uid(),iid:e.iid,name:e.name,base:e.base,steps:steps.slice(),st:steps.map(()=>false),start:k};e.oid=t.oid;S.job.open.push(t)}
   t.st[s]=!t.st[s];if(t.st.every(Boolean))completeTask(t,k);saveJob();saveDay(k);render()},
+ jd:async b=>{const t=today(),d=+b.dataset.d;let k=d?addDays(jDay(),d):t;if(k<addDays(t,-14))k=addDays(t,-14);if(k>t)k=t;await loadDay(k);S.ui.jobDay=k===t?null:k;S.ui.delKey=null;render()},
+ 'jw-ok':b=>{const m=b.dataset.m,it=itemById(b.dataset.id);if(!it)return;const ok=b.dataset.v==='1';(S.job.wk[m]||(S.job.wk[m]={}))[it.id]={ok,amt:+it.price||0,n:it.name,at:Date.now()};saveJob();flash(ok?`${it.name}：这周做到了，+${money(it.price)}。`:`${it.name}：这周没做到，不算钱。`);render()},
+ 'jw-undo':b=>{const m=b.dataset.m,w=S.job.wk[m];if(!w)return;delete w[b.dataset.id];if(!Object.keys(w).length)delete S.job.wk[m];saveJob();render()},
  'j-paid':()=>{const mk=S.ui.jobMonth||today().slice(0,7);S.job.paid[mk]=!S.job.paid[mk];saveJob();render()},
  'jf-day':b=>{const it=itemById(b.dataset.id);if(!it)return;const d=+b.dataset.d,ds=it.freq.days||(it.freq.days=[]);const i=ds.indexOf(d);if(i>=0)ds.splice(i,1);else ds.push(d);S.ui.jopen=it.id;saveJob();render()},
  'jf-add':b=>{const it=J('x'+uid(),'新项目',b&&CATN[b.dataset.cat]?b.dataset.cat:'other',0,30,{t:'none'},{status:'propose'});S.job.items.push(it);S.ui.jopen=it.id;saveJob();render();setTimeout(()=>{const el=document.querySelector(`[data-jid="${it.id}"]`);if(el){el.scrollIntoView({block:'center'});el.querySelector('input')?.focus()}},0)},
@@ -2798,12 +2816,19 @@ const defLedger=()=>({setup:false,budget:0,
  accts:[{id:'cash',n:'现金',init:0},{id:'bank',n:'银行卡',init:0}],goals:[],deps:[],fixed:[]});
 function normLedger(x){const o=Object.assign(defLedger(),x&&typeof x==='object'?x:{});o.cats=Object.assign({out:[],in:[]},o.cats||{});
  ['out','in'].forEach(k=>{if(!Array.isArray(o.cats[k])||!o.cats[k].length)o.cats[k]=defLedger().cats[k]});
- ['accts','goals','deps','fixed'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});if(!o.accts.length)o.accts=defLedger().accts;o.budget=+o.budget||0;return o}
+ ['accts','goals','deps','fixed'].forEach(k=>{if(!Array.isArray(o[k]))o[k]=[]});if(!o.accts.length)o.accts=defLedger().accts;o.budget=+o.budget||0;
+ if(!o.cats.in.some(c=>c.id==='job'))o.cats.in.splice(1,0,LC('job','打工','#22A559'));o.cats.in.forEach(c=>{if(c.id==='job')delete c.del});if(o.jobAcct==null)o.jobAcct=(o.accts.find(a=>!a.del)||{}).id||'';return o}
 function loadLt(){S.lt={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),m=k&&/^belay:lt-(\d{4})$/.exec(k);if(!m)continue;let v=null;try{v=JSON.parse(localStorage.getItem(k))}catch(e){}S.lt[m[1]]={tx:v&&Array.isArray(v.tx)?v.tx.filter(t=>t&&t.id&&/^\d{4}-\d{2}-\d{2}$/.test(t.date||'')):[]}}}catch(e){}}
 const LY=y=>S.lt[y]||(S.lt[y]={tx:[]});
 const saveLY=y=>save('lt-'+y,LY(y),300);
 const saveL=d=>save('ledger',S.ledger,d==null?300:d);
-function allTx(){const a=[];for(const y in S.lt)for(const t of S.lt[y].tx)a.push(t);return a}
+function allTx(){const a=jobTx().slice();for(const y in S.lt)for(const t of S.lt[y].tx)a.push(t);return a}
+/* 打工的钱：不另外存，每次从打工记录算出来（打工页改了，这里跟着变）。一天一笔，周结的算在那周的周日。打工页关掉时不算。
+   S._jtx 是缓存，save() 存 stats / job / settings / ledger 时清掉 */
+function jobTx(){if(S._jtx)return S._jtx;const out=[];if(S.stats&&S.job&&S.ledger&&showTab('job')){const acct=S.ledger.jobAcct||'';
+ for(const k in S.stats.days){const st=S.stats.days[k];if(!st||!(+st.earn>0))continue;const nm=Object.keys(st.jobs||{}).filter(i=>st.jobs[i][1]>0).map(i=>(itemById(i)||{}).name).filter(Boolean);out.push({id:'job:'+k,dir:'in',amt:Math.round(st.earn*100)/100,cat:'job',acct,date:k,note:nm.join('、'),ts:0,virt:'d'})}
+ for(const m in S.job.wk){const w=S.job.wk[m];for(const iid in w){const x=w[iid];if(x&&x.ok&&+x.amt>0)out.push({id:`jobw:${m}:${iid}`,dir:'in',amt:+x.amt,cat:'job',acct,date:addDays(m,6),note:((itemById(iid)||{}).name||x.n||'')+'（周结）',ts:0,virt:'w'})}}}
+ return S._jtx=out}
 /* p 是 'YYYY-MM'（一个月）或 'YYYY'（一年） */
 const txOf=p=>allTx().filter(t=>t.date.startsWith(p));
 const tsum=(a,dir)=>a.reduce((s,t)=>t.dir===dir?s+(+t.amt||0):s,0);
@@ -2870,7 +2895,7 @@ function lRunFixed(){const L=S.ledger;if(!L||!L.fixed.length)return;const t=toda
 
 /* ---------- 页面 ---------- */
 const ldl=k=>{const d=parseD(k);return(k===today()?'今天 · ':'')+`${d.getMonth()+1}月${d.getDate()}日 ${WD[d.getDay()]}`};
-const lTxRow=t=>{const c=lcat(t.dir,t.cat),a=lacc(t.acct);return`<button class="ltx" data-act="l-edit" data-id="${esc(t.id)}">${lleaf(c.c)}<span class="ltt"><b>${esc(c.n)}${t.fx?' <span class="ltag">固定</span>':''}</b><small>${esc([t.note,a&&a.n].filter(Boolean).join(' · '))||'&nbsp;'}</small></span><span class="lamt ${t.dir==='in'?'in':'out'}">${t.dir==='in'?'+':'−'}${lmoney(t.amt)}</span></button>`};
+const lTxRow=t=>{const c=lcat(t.dir,t.cat),a=lacc(t.acct);if(t.virt)return`<button class="ltx" data-act="l-jobgo" data-k="${esc(t.date)}">${lleaf(c.c)}<span class="ltt"><b>${esc(c.n)} <span class="ltag">${t.virt==='w'?'周结':'来自打工页'}</span></b><small>${esc([t.note,a&&a.n].filter(Boolean).join(' · '))||'&nbsp;'}</small></span><span class="lamt in">+${lmoney(t.amt)}</span></button>`;return`<button class="ltx" data-act="l-edit" data-id="${esc(t.id)}">${lleaf(c.c)}<span class="ltt"><b>${esc(c.n)}${t.fx?' <span class="ltag">固定</span>':''}</b><small>${esc([t.note,a&&a.n].filter(Boolean).join(' · '))||'&nbsp;'}</small></span><span class="lamt ${t.dir==='in'?'in':'out'}">${t.dir==='in'?'+':'−'}${lmoney(t.amt)}</span></button>`};
 function vMoney(){const v=S.ui.lv||'flow',m=S.ui.lm||today().slice(0,7);
  const nav=`<div class="subnav">${[['flow','流水'],['pie','饼图'],['fruit','存钱果'],['forest','小森林'],['set','设置']].map(([id,n])=>`<button class="chip ${v===id?'on':''}" data-act="lv" data-v="${id}">${n}</button>`).join('')}</div>`;
  if(v==='forest')return nav+vLForest();if(v==='set')return nav+vLSet();
@@ -2934,7 +2959,7 @@ function vLFixedSet(){const L=S.ledger,F=S.ui.lxf||(S.ui.lxf=lxDef()),ed=S.ui.lx
  <label>从哪天开始<input type="date" value="${esc(F.start)}" data-in="lxf" data-ch="lxf" data-f="start"></label></div>
  <p class="mut small">开始日期早于今天的话，之间该记的会马上补上。31 号在小月里记在月底那天。</p><div class="row"><button class="btn pri" data-act="lx-save">${ed?'保存修改':'加上'}</button>${ed?'<button class="btn ghost" data-act="lx-cancel">取消</button>':''}</div><p class="err" id="lxerr"></p></div></section>`}
 function vLSet(){const L=S.ledger,m=S.ui.lm||today().slice(0,7);
- return`<div class="grid g2"><div class="lside"><section class="card"><h2>账户和初始资金</h2><p class="mut small" style="margin-top:0">初始资金是开始用 Belay 记账那天，这个账户里有多少钱。信用卡欠的钱填负数。</p>${lAccRows()}</section>
+ return`<div class="grid g2"><div class="lside"><section class="card"><h2>账户和初始资金</h2><p class="mut small" style="margin-top:0">初始资金是开始用 Belay 记账那天，这个账户里有多少钱。信用卡欠的钱填负数。</p>${lAccRows()}${showTab('job')?`<label class="lab" for="ljacct">打工赚的钱记到哪个账户</label><select id="ljacct" data-ch="l-jobacct" style="max-width:260px"><option value="" ${L.jobAcct?'':'selected'}>不算进任何账户</option>${L.accts.filter(a=>!a.del||a.id===L.jobAcct).map(a=>`<option value="${esc(a.id)}" ${L.jobAcct===a.id?'selected':''}>${esc(a.n)}</option>`).join('')}</select><p class="mut small" style="margin-bottom:0">打工页打勾的钱会自动出现在流水里（类别"打工"，一天一笔；周日结账的记在那个周日）。金额跟着打工页走，要改就去打工页改。</p>`:''}</section>
  <section class="card"><h2>每月预算</h2><div class="row"><input type="number" min="0" step="10" inputmode="decimal" value="${+L.budget||''}" data-in="l-bud" placeholder="比如 2000" aria-label="每月预算" style="max-width:200px"><span class="mut small">${esc(curName())}</span></div><p class="mut small">树上的叶子就是预算还剩多少。用到 80% 和超支时会提醒你。留空或填 0 就是不设预算，树按收入算。</p></section>
  ${vLFixedSet()}</div><div class="lside">${lCatEd('out')}${lCatEd('in')}
  <section class="card"><h2>导出和分析</h2><div class="row"><button class="btn" data-act="l-csv" data-v="m">导出 ${+m.slice(5)} 月 CSV</button><button class="btn" data-act="l-csv" data-v="all">导出全部 CSV</button></div><p class="mut small">CSV 用 Excel、Numbers 都能打开。记账的数据也包含在"备份全部数据"里。</p>
@@ -2984,6 +3009,7 @@ Object.assign(ACT,{
  'l-ly':b=>{S.ui.ly=String(+(S.ui.ly||today().slice(0,4))+ +b.dataset.d);render()},
  'l-tree':b=>{S.ui.lm=b.dataset.m;S.ui.lv='flow';render();window.scrollTo(0,0)},
  'l-new':()=>lOpen(null),
+ 'l-jobgo':async b=>{const k=b.dataset.k,t=today();if(k<t&&k>=addDays(t,-14)){await loadDay(k);S.ui.jobDay=k}else S.ui.jobDay=null;S.ui.jobView='today';location.hash='job'},
  'l-edit':b=>lOpen(b.dataset.id),
  'lf-x':()=>lClose(),
  'lf-dir':b=>{lGrab();const F=S.ui.lf;if(F.dir!==b.dataset.v){F.dir=b.dataset.v;F.cat=null}lSheet()},
@@ -3031,6 +3057,7 @@ Object.assign(IN,{
  'l-bud':el=>{S.ledger.budget=Math.max(0,parseFloat(el.value)||0);saveL()},
  'lxf':el=>{const F=S.ui.lxf||(S.ui.lxf=lxDef());F[el.dataset.f]=el.value}});
 Object.assign(CH,{
+ 'l-jobacct':el=>{S.ledger.jobAcct=el.value;saveL(0);render()},
  'lc-col':el=>{const c=lcats(el.dataset.dir).find(x=>x.id===el.dataset.id);if(c&&/^#[0-9a-f]{6}$/i.test(el.value)){c.c=el.value;saveL(0);render()}},
  'lxf':el=>{const F=S.ui.lxf||(S.ui.lxf=lxDef());F[el.dataset.f]=el.value;if(el.dataset.f==='dir'){const c=lcats(F.dir).find(x=>!x.del);F.cat=F.dir==='in'?'pay':'home';if(!lcats(F.dir).some(x=>x.id===F.cat&&!x.del))F.cat=c?c.id:''}if(['dir','every'].includes(el.dataset.f))render()}});
 document.addEventListener('keydown',e=>{if(!S.ui.lf)return;if(e.key==='Escape'){lClose();return}if(e.key==='Enter'&&!e.isComposing&&(e.target.id==='lfamt'||e.target.id==='lfnote')){e.preventDefault();ACT['lf-save']()}});
@@ -3094,7 +3121,7 @@ function unionArr(a,b){if(!Array.isArray(a)||!Array.isArray(b))return a;if(a.som
 function mergeDoc(id,cur,inc){const[nw,od]=inc.u>cur.u?[inc,cur]:[cur,inc],out=clone(nw.data),o=od.data||{};
  if(id.startsWith('d-')){const n0=Array.isArray(out.segs)?out.segs.length:0;['segs','sessions','notes','distr','jobs','dishes','want'].forEach(f=>{out[f]=unionArr(out[f],o[f])});if(Array.isArray(out.segs)&&out.segs.length!==n0)out.segs.sort((x,y)=>(x.s||0)-(y.s||0));out.rt=Object.assign({},o.rt||{},out.rt||{})}
  else if(id==='curio'||id==='tasks')out.items=unionArr(out.items,o.items);
- else if(id==='job'){out.items=unionArr(out.items,o.items);out.open=unionArr(out.open,o.open)}
+ else if(id==='job'){out.items=unionArr(out.items,o.items);out.open=unionArr(out.open,o.open);const w=Object.assign({},o.wk||{});for(const m in out.wk||{})w[m]=Object.assign({},w[m]||{},out.wk[m]);out.wk=w}
  else if(id==='kitchen'){out.dishes=unionArr(out.dishes,o.dishes);out.shop=unionArr(out.shop,o.shop)}
  else if(id==='ledger'){['accts','goals','deps','fixed'].forEach(f=>{out[f]=unionArr(out[f],o[f])});if(out.cats&&o.cats)['out','in'].forEach(f=>{out.cats[f]=unionArr(out.cats[f],o.cats[f])})}
  else if(id.startsWith('lt-'))out.tx=unionArr(out.tx,o.tx);
@@ -3123,7 +3150,7 @@ Object.assign(CH,{
   try{const p=parseBackup(await f.text());const cur=await allDocs();p.name=f.name;p.curDays=Object.keys(cur).filter(k=>k.startsWith('d-')).length;S.ui.imp=p;S.ui.impBk=!p.curDays}catch(e){S.ui.imp=null;S.ui.impMsg=e&&e.message||'读不了这个文件'}
   render();const bx=$id('impbox')||$id('dataset');if(bx)bx.scrollIntoView({block:'start'})}});
 async function safeLoadWeek(){try{await loadWeek(S.ui.weekOf||monday(today()))}catch(e){S.err=errMsg(e);syncUI()}}
-async function route(){const h=location.hash.slice(1);S.tab=visTabs().some(t=>t[0]===h)?h:"today";S.ui.delKey=null;if(S.tab!=='focus'){S.ui.segPre=null;S.ui.dzF=null}S.ui.custT=null;S.ui.pick=null;S.ui.pickTid=null;S.ui.conv=null;S.ui.tkMenu=null;S.ui.tkEdit=null;closeRing();S.ui.bkMsg='';S.ui.bfOpen=false;S.ui.bfWarn='';S.ui.tlFill=null;S.ui.tlSel=null;S.ui.editDay=S.ui.editDay&&S.tab==='today';
+async function route(){const h=location.hash.slice(1);S.tab=visTabs().some(t=>t[0]===h)?h:"today";if(S.tab!=='job')S.ui.jobDay=null;S.ui.delKey=null;if(S.tab!=='focus'){S.ui.segPre=null;S.ui.dzF=null}S.ui.custT=null;S.ui.pick=null;S.ui.pickTid=null;S.ui.conv=null;S.ui.tkMenu=null;S.ui.tkEdit=null;closeRing();S.ui.bkMsg='';S.ui.bfOpen=false;S.ui.bfWarn='';S.ui.tlFill=null;S.ui.tlSel=null;S.ui.editDay=S.ui.editDay&&S.tab==='today';
  if(S.mode==='cloud'||S.mode==='local'){try{if(S.tab==='review')await loadDay(addDays(today(),1));if(S.tab==='week')await loadWeek(S.ui.weekOf||monday(today()));if(S.tab==='tl')await loadDay(tlDayKey())}catch(e){S.err=errMsg(e)}}
  render();if(S.ui.scrollTo){const el=$id(S.ui.scrollTo);S.ui.scrollTo=null;if(el)el.scrollIntoView({block:'start'})}else window.scrollTo(0,0)}
 const isEditing=()=>{if(DRG)return true;const a=document.activeElement;return!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};

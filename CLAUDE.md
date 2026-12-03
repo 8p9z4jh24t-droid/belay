@@ -36,7 +36,9 @@
 - 流水按年存：`lt-YYYY` = `{tx:[{id,dir,amt,cat,acct,date,note,ts,fx?}]}`。`tx.cat` / `tx.acct` 存 id；类别和账户删掉只打 `del`，旧记录还能显示。`allTx()` 是所有年份合在一起。
 - 固定账 `{id,n,dir,amt,cat,acct,every:'m'|'y',day,mon,start,upto,off}`：`lRunFixed()` 在打开时和换天时跑，把 `upto` 之后到今天该记的补上（`fx` 指回固定账）。暂停期间 `upto` 也往前走，恢复后不补。
 - 树：`lTree(月份)` 画 SVG，叶子 = 预算还剩多少（没预算按收入），落叶按类别颜色。小森林是一年 12 棵 `lTree`。
-- 打工收入的类别 id 固定是 `job`（不能删），第二步联动要用。
+- 打工收入不另外存：`jobTx()` 每次从 `stats.days[k].earn`（一天一笔）和 `job.wk`（周结，记在那周周日）算出来，混进 `allTx()`，带 `virt`；点它跳到打工页那天。账户是 `ledger.jobAcct`。打工页关掉时不算。缓存在 `S._jtx`，`save()` 存 stats / job / settings / ledger 时清掉。
+- 周日结账：打工项目 `wk:true`（`wkFrom` 是打开那周的周一）。平时打勾价格是 0、只记次数；`S.job.wk[周一][项目id] = {ok, amt, n, at}`，周日起能结，前两周没结的也能补。`wkPay()` 已经算进 `earnIn` / `jobAgg` / 周报。
+- 补记：打工"今天"页用 `jDay()`（`S.ui.jobDay`，最多往回 14 天），打勾、加、删都作用在那天。
 
 ## 时区（重要）
 
