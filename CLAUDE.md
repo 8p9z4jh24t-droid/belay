@@ -44,7 +44,8 @@
 
 - 独立一栏，页面 id 是 `cook`（在 `OPT_TABS` 里）。以前在打工页的"做饭"小页已经删掉，打工的"做晚饭"链接用 `go-cook` 跳过来。
 - 文档 `kitchen`：`dishes = [{id,name,flav:[{id,n,ing:[],how,note}],log:[{d,f}],made0,t}]`、`shop`。旧格式（`ing`、`made`）在 `normKitchen()` 里升级成一个默认口味。做过几次 = `made0 + log.length`。
-- 每天想做的菜在 `d-日期.dishes = [{id,name,f,done}]`，打勾"做好了"往 `log` 里加一条。
+- 每天想做的菜在 `d-日期.dishes = [{id,name,f,m,done}]`，`m` 是哪一顿（b 早饭 / l 中饭 / d 晚饭，旧的没有 m 算晚饭）。打勾"做好了"往 `log` 里加一条。
+- 打工项目的 `meal` 关联做饭页的哪一顿（空字符串 = 不关联；没设过就按名字猜，见 `jobMeal()`），打工页上显示那一顿要做什么。
 - "对一下冰箱"只是这一次的确认（`S.ui.fc`），不记库存；缺的进购物清单，现场加的食材会记进菜谱。不存照片（备份不方便）。
 
 ## iPad 上的输入框（重要）

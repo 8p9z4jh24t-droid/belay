@@ -732,6 +732,7 @@ body[data-fly="2"]::before{animation-name:skyflow2}@keyframes skyflow2{to{backgr
 .cdish{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--bg)}.cdish[hidden]{display:none}
 .cdmain{display:flex;flex-direction:column;gap:2px;border:0;background:none;color:var(--ink);text-align:left;padding:0;cursor:pointer;font:inherit}.cdmain b{font-family:var(--fh);font-size:19px;font-weight:600}
 .cdish .btn{align-self:flex-start}.cdname{font-family:var(--fh);font-size:22px;font-weight:600}
+.cadd{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:8px;margin-top:12px}.cmeal{width:auto;min-height:36px;padding:4px 8px;font-size:14px}
 .fcl{list-style:none;margin:8px 0 0;padding:0}.fcl li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
 .fcl li.have>span:first-child{color:var(--mut);text-decoration:line-through}.fcl li.miss>span:first-child{color:var(--warn);font-weight:600}
 .fcl .chip{min-height:40px;padding:6px 14px;color:var(--ink)}.fcl .chip.on{color:var(--on)}.fcsum{font-weight:600;margin:12px 0 8px}
@@ -2448,7 +2449,9 @@ const perHour=it=>(+it.min>0?(+it.price||0)/(+it.min)*60:0);
 function vJob(){const v=S.ui.jobView||'today';
  const nav=`<div class="subnav">${[['today','今天'],['month','本月'],['set','价目和模板']].map(([id,n])=>`<button class="chip ${v===id?'on':''}" data-act="jv" data-v="${id}">${n}</button>`).join('')}</div>`;
  return nav+({today:vJobToday,month:vJobMonth,set:vJobSet}[v]||vJobToday)()}
-function jobExtra(e,it){const k=today();if(e.iid==='dinner'){const ds=(S.days[k].dishes||[]);return`<span class="mut small">${ds.length?'今晚想做：'+ds.map(x=>esc(x.name)).join('、')+' · ':''}<button class="link small" data-act="go-cook">${ds.length?'看菜单':'定今晚做什么'}</button></span>`}
+/* 打工里做饭的项目关联做饭页的哪一顿：自己设了就用设的（空 = 不关联），没设就按名字猜 */
+function jobMeal(it){if(!it)return'';if(it.meal!=null)return it.meal;const n=it.name||'';return it.id==='dinner'||/晚饭|晚餐/.test(n)?'d':/中饭|午饭|午餐/.test(n)?'l':/早饭|早餐/.test(n)?'b':''}
+function jobExtra(e,it){const k=jDay(),jm=jobMeal(it);if(jm){const ds=(S.days[k].dishes||[]).filter(x=>(x.m||'d')===jm);return`<span class="mut small">${ds.length?mealN(jm)+'做：'+ds.map(x=>esc(x.name)).join('、')+' · ':''}<button class="link small" data-act="go-cook" data-m="${jm}">${ds.length?'看菜单':'定'+mealN(jm)+'做什么'}</button></span>`}
  if(e.iid==='fridge-look'){const n=S.kitchen.shop.filter(x=>!x.done).length;return`<span class="mut small">${n?`购物清单里有 ${n} 样 · `:''}<button class="link small" data-act="go-cook">去购物清单</button></span>`}
  return it&&it.note?`<span class="mut small">${esc(it.note)}</span>`:''}
 function vJobToday(){const k=jDay(),t0=today(),list=dayJobs(k),mk=k.slice(0,7);
@@ -2483,7 +2486,7 @@ function vJobMonth(){const mk=S.ui.jobMonth||today().slice(0,7),rows=monthRows(m
 
 function vJobSet(){const items=S.job.items;
  const row=it=>{const f=it.freq||{t:'none'},del=S.ui.delKey==='i'+it.id,id=esc(it.id);return`<details class="jitem" data-jid="${id}" ${S.ui.jopen===it.id?'open':''}><summary><span><b>${esc(it.name)}</b> <span class="mut small">${freqText(f)}${+it.gap?' · '+gapText(+it.gap):''}${it.status==='propose'?' · <span class="ptag">想提议</span>':''}</span></span><span class="jp">${money(it.price)}${it.wk?'<span class="mut small"> / 周</span>':''}</span></summary>
- <div class="jgrid"><label>名称<input type="text" value="${esc(it.name)}" data-in="jf" data-id="${id}" data-f="name"></label><label>${it.wk?'每周报酬':'报酬'}（${curName()}）<input type="number" min="0" step="0.5" value="${+it.price||0}" data-in="jf" data-id="${id}" data-f="price"></label><label>大概要多少分钟<input type="number" min="0" step="5" value="${+it.min||0}" data-in="jf" data-id="${id}" data-f="min"></label><label>类型<select data-ch="jf-cat" data-id="${id}">${Object.entries(CATN).map(([v,n])=>`<option value="${v}" ${it.cat===v?'selected':''}>${n}</option>`).join('')}</select></label><label>状态<select data-ch="jf-status" data-id="${id}"><option value="agreed" ${it.status==='agreed'?'selected':''}>已谈好</option><option value="propose" ${it.status==='propose'?'selected':''}>想提议</option></select></label></div>
+ <div class="jgrid"><label>名称<input type="text" value="${esc(it.name)}" data-in="jf" data-id="${id}" data-f="name"></label><label>${it.wk?'每周报酬':'报酬'}（${curName()}）<input type="number" min="0" step="0.5" value="${+it.price||0}" data-in="jf" data-id="${id}" data-f="price"></label><label>大概要多少分钟<input type="number" min="0" step="5" value="${+it.min||0}" data-in="jf" data-id="${id}" data-f="min"></label><label>类型<select data-ch="jf-cat" data-id="${id}">${Object.entries(CATN).map(([v,n])=>`<option value="${v}" ${it.cat===v?'selected':''}>${n}</option>`).join('')}</select></label><label>做饭页的哪一顿<select data-ch="jf-meal" data-id="${id}">${[['','不关联'],...MEALS].map(([v,n])=>`<option value="${v}" ${jobMeal(it)===v?'selected':''}>${n}</option>`).join('')}</select></label><label>状态<select data-ch="jf-status" data-id="${id}"><option value="agreed" ${it.status==='agreed'?'selected':''}>已谈好</option><option value="propose" ${it.status==='propose'?'selected':''}>想提议</option></select></label></div>
  <div class="jgrid"><label>频率<select data-ch="jf-t" data-id="${id}">${FREQN.map(([v,n])=>`<option value="${v}" ${f.t===v?'selected':''}>${n}</option>`).join('')}</select></label>${f.t==='days'?`<label>时间（可空）<input type="time" value="${esc(f.at||'')}" data-in="jf" data-id="${id}" data-f="at"></label>`:f.t!=='none'?`<label>次数<input type="number" min="1" max="31" step="1" value="${+f.n||1}" data-in="jf" data-id="${id}" data-f="n"></label>`:''}</div>
  ${f.t==='days'?`<div class="days7" role="group" aria-label="每周几">${[1,2,3,4,5,6,0].map(dw=>`<button class="chip ${(f.days||[]).includes(dw)?'on':''}" data-act="jf-day" data-id="${id}" data-d="${dw}" aria-pressed="${(f.days||[]).includes(dw)}">${WD1[dw]}</button>`).join('')}</div>`:''}
  <div class="jgrid"><label>分几步打勾（用顿号隔开，不填就是一步）<input type="text" value="${esc((it.steps||[]).join('、'))}" data-in="jf" data-id="${id}" data-f="steps" placeholder="放进洗衣机、烘干、叠好"></label><label>两次之间至少隔几天（不填不限）<input type="number" min="0" max="60" step="1" value="${+it.gap||''}" data-in="jf" data-id="${id}" data-f="gap" placeholder="比如 3，或 7 = 一周"></label><label>每周最多算几次钱（不填不限）<input type="number" min="1" step="1" value="${it.cap||''}" data-in="jf" data-id="${id}" data-f="cap"></label><label>备注<input type="text" value="${esc(it.note||'')}" data-in="jf" data-id="${id}" data-f="note"></label></div>
@@ -2572,6 +2575,7 @@ Object.assign(IN,{
 });
 Object.assign(CH,{
  'j-tog':el=>{const k=jDay(),list=matJobs(k),e=list[+el.dataset.i];if(!e)return;if(el.checked){applyCap(e,k);e.done=true;e.doneAt=Date.now();if(e.price)S.ui.flash={msg:`${e.name}，+${money(e.price)}。`,until:Date.now()+5000}}else{e.done=false;e.doneAt=0;e.price=e.base;e.capped=false}saveDay(k);render()},
+ 'jf-meal':el=>{const it=itemById(el.dataset.id);if(it){it.meal=el.value;S.ui.jopen=it.id;saveJob();render()}},
  'jf-wk':el=>{const it=itemById(el.dataset.id);if(!it)return;it.wk=el.checked;if(it.wk&&!it.wkFrom)it.wkFrom=monday(today());S.ui.jopen=it.id;saveJob();render()},
  'jf-cat':el=>{const it=itemById(el.dataset.id);if(it&&CATN[el.value]){it.cat=el.value;S.ui.jopen=it.id;saveJob();render()}},
  'jf-status':el=>{const it=itemById(el.dataset.id);if(it){it.status=el.value;S.ui.jopen=it.id;saveJob();render()}},
@@ -3062,6 +3066,9 @@ document.addEventListener('keydown',e=>{if(!S.ui.lf)return;if(e.key==='Escape'){
    文字框都是离开时（change）才保存，打字时页面不动。change 里不要 render()：iPad 上点按钮会先触发 change，重画会把按钮换掉，这一下点击就丢了。 */
 function normKitchen(K){K.dishes.forEach(x=>{if(!Array.isArray(x.flav)||!x.flav.length)x.flav=[{id:'f0',n:'',ing:Array.isArray(x.ing)?x.ing:[],how:'',note:''}];delete x.ing;
  x.flav.forEach(f=>{if(!f.id)f.id=uid();if(!Array.isArray(f.ing))f.ing=[];f.n=f.n||'';f.how=f.how||'';f.note=f.note||''});if(x.made0==null){x.made0=+x.made||0;delete x.made}if(!Array.isArray(x.log))x.log=[]})}
+const MEALS=[['b','早饭'],['l','中饭'],['d','晚饭']],mealN=m=>({b:'早饭',l:'中饭',d:'晚饭'})[m]||'晚饭';
+/* 加到今天时默认哪一顿：上次选的；没选过就按现在几点 */
+const mealNow=()=>{const h=LD(Date.now()).getHours();return h<10?'b':h<15?'l':'d'};const ckMeal=()=>S.ui.ckMeal||mealNow();
 const ckDish=id=>S.kitchen.dishes.find(x=>x.id===id);
 const ckFlav=(x,fid)=>x.flav.find(f=>f.id===fid)||x.flav[0];
 const ckFN=f=>f&&f.n?f.n:'默认口味';
@@ -3069,14 +3076,16 @@ const ckMade=x=>(+x.made0||0)+x.log.length;
 const ckLast=x=>x.log.reduce((a,l)=>l.d>a?l.d:a,'');
 const ckNew=name=>({id:uid(),name:name.slice(0,30),flav:[{id:uid(),n:'',ing:[],how:'',note:''}],log:[],made0:0,t:Date.now()});
 const ckSearch=x=>[x.name,...x.flav.map(f=>f.n+' '+f.ing.join(' '))].join(' ').toLowerCase();
-function ckAddToday(x,fid){const k=today(),d=S.days[k];d.dishes=d.dishes||[];if(d.dishes.some(y=>y.id===x.id&&!y.done&&(y.f||'')===(fid||'')))return false;d.dishes.push({id:x.id,name:x.name,f:fid||'',done:false});saveDay(k);return true}
+function ckAddToday(x,fid,m){m=m||ckMeal();const k=today(),d=S.days[k];d.dishes=d.dishes||[];if(d.dishes.some(y=>y.id===x.id&&!y.done&&(y.f||'')===(fid||'')&&(y.m||'d')===m))return false;d.dishes.push({id:x.id,name:x.name,f:fid||'',m,done:false});saveDay(k);return true}
 function ckShopAdd(list,src){let n=0;list.forEach(g=>{if(!S.kitchen.shop.some(y=>!y.done&&y.text===g)){S.kitchen.shop.push({id:uid(),text:g,done:false,src:src||''});n++}});saveK();return n}
 function vCook(){const x0=S.ui.dish&&ckDish(S.ui.dish);if(x0)return vDish(x0);const k=today(),d=S.days[k],K=S.kitchen,q=(S.ui.ckq||'').trim().toLowerCase();
- const todayL=(d.dishes||[]).map((x,i)=>{const ds=ckDish(x.id),f=ds&&x.f?ds.flav.find(y=>y.id===x.f):null;return`<li class="${x.done?'done':''}"><label class="ck"><input type="checkbox" data-ch="ck-done" data-i="${i}" ${x.done?'checked':''} aria-label="${esc(x.name)}做好了"><span></span></label><div><b>${esc(x.name)}</b>${f&&f.n?`<span class="mut small">${esc(f.n)}</span>`:''}${ds&&!x.done?`<button class="link small" data-act="ck-fc" data-id="${esc(ds.id)}" data-f="${esc(x.f||'')}" style="display:block;padding-left:0">对一下冰箱</button>`:''}</div><span></span><button class="x" data-act="ck-rm" data-i="${i}" aria-label="从今天删掉">×</button></li>`}).join('');
+ const mopt=cur=>MEALS.map(([v,n])=>`<option value="${v}" ${cur===v?'selected':''}>${n}</option>`).join('');
+ const row=(x,i)=>{const ds=ckDish(x.id),f=ds&&x.f?ds.flav.find(y=>y.id===x.f):null;return`<li class="${x.done?'done':''}"><label class="ck"><input type="checkbox" data-ch="ck-done" data-i="${i}" ${x.done?'checked':''} aria-label="${esc(x.name)}做好了"><span></span></label><div><b>${esc(x.name)}</b>${f&&f.n?`<span class="mut small">${esc(f.n)}</span>`:''}${ds&&!x.done?`<button class="link small" data-act="ck-fc" data-id="${esc(ds.id)}" data-f="${esc(x.f||'')}" style="display:block;padding-left:0">对一下冰箱</button>`:''}</div><select class="cmeal" data-ch="ck-meal" data-i="${i}" aria-label="${esc(x.name)}是哪一顿">${mopt(x.m||'d')}</select><button class="x" data-act="ck-rm" data-i="${i}" aria-label="从今天删掉">×</button></li>`};
+ const ds0=(d.dishes||[]).map((x,i)=>[x,i]),todayL=MEALS.map(([m,n])=>{const a=ds0.filter(([x])=>(x.m||'d')===m);return a.length?`<p class="sgroup">${n}</p><ul class="jlist">${a.map(([x,i])=>row(x,i)).join('')}</ul>`:''}).join('');
  const shop=K.shop.map(x=>`<li class="${x.done?'done':''}"><label class="ck"><input type="checkbox" data-ch="ck-shop-done" data-id="${esc(x.id)}" ${x.done?'checked':''} aria-label="买到了"><span></span></label><div><b>${esc(x.text)}</b>${x.src?`<span class="mut small">${esc(x.src)}</span>`:''}</div><span></span><button class="x" data-act="ck-shop-del" data-id="${esc(x.id)}" aria-label="删掉">×</button></li>`).join('');
  const list=K.dishes.slice().sort((a,b)=>(ckLast(b)||'').localeCompare(ckLast(a)||'')||(b.t||0)-(a.t||0));
  const card=x=>{const n=ckMade(x),l=ckLast(x),noIng=x.flav.every(f=>!f.ing.length),s=ckSearch(x);return`<li class="cdish" data-s="${esc(s)}" ${q&&!s.includes(q)?'hidden':''}><button class="cdmain" data-act="ck-open" data-id="${esc(x.id)}"><b>${esc(x.name)}</b>${x.flav.length>1?`<span class="small">${x.flav.map(f=>esc(ckFN(f))).join(' · ')}</span>`:''}<span class="mut small">${n?`做过 ${n} 次${l?' · 上次 '+mdy(l):''}`:'还没做过'}${noIng?' · 还没写食材':''}</span></button><button class="btn" data-act="ck-fc" data-id="${esc(x.id)}">想做这道</button></li>`};
- return`<div class="grid g2"><section class="card"><h2>今天做什么</h2>${todayL?`<ul class="jlist">${todayL}</ul>`:'<p class="mut">还没定。从下面的菜谱里点"想做这道"，或者直接写一个。</p>'}<div class="add2" style="margin-top:10px"><input type="text" id="ctoday" placeholder="番茄炒蛋" aria-label="今天想做的菜"><button class="btn" data-act="ck-new-today">加到今天</button></div><p class="err" id="cterr"></p></section>
+ return`<div class="grid g2"><section class="card"><h2>今天做什么</h2>${todayL||'<p class="mut">还没定。从下面的菜谱里点"想做这道"，或者直接写一个。</p>'}<div class="cadd"><select id="cmealpick" data-ch="ck-mealpick" aria-label="哪一顿">${mopt(ckMeal())}</select><input type="text" id="ctoday" placeholder="番茄炒蛋" aria-label="今天想做的菜"><button class="btn" data-act="ck-new-today">加到今天</button></div><p class="err" id="cterr"></p></section>
  <section class="card"><div class="row between"><h2>购物清单</h2>${K.shop.some(x=>x.done)?'<button class="btn ghost" data-act="ck-shop-clear">清掉买到的</button>':''}</div><div class="add2"><input type="text" id="cshop" placeholder="鸡蛋、葱" aria-label="要买的东西"><button class="btn" data-act="ck-shop-add">加</button></div><p class="mut small" style="margin:6px 0 0">多样用逗号隔开。对冰箱时缺的会自动加进来。</p>${shop?`<ul class="jlist">${shop}</ul>`:'<p class="mut">清单是空的。</p>'}</section></div>
  <section class="card" style="margin-bottom:20px"><h2>我的菜谱 <span class="mut small" style="font-weight:400">${K.dishes.length} 道</span></h2><div class="add2"><input type="text" id="ckname" maxlength="30" placeholder="看到想做的菜，先记下菜名" aria-label="菜名"><button class="btn pri" data-act="ck-add">记下</button></div><p class="mut small" style="margin:6px 0 0">先只写菜名也行，食材、做法以后再补。点进一道菜，可以分开记不同的口味。</p><p class="err" id="ckerr"></p>
  ${K.dishes.length>5?`<input type="search" id="ckq" value="${esc(S.ui.ckq||'')}" data-in="ck-q" placeholder="找菜名或食材" aria-label="找菜" style="margin:6px 0 4px">`:''}${list.length?`<ul class="cdishes">${list.map(card).join('')}</ul>`:'<p class="mut">还没有菜。</p>'}</section>`}
@@ -3101,10 +3110,11 @@ function ckSheet(){const F=S.ui.fc;let el=$id('csheet');if(!F){if(el){el.remove(
  ${f.ing.length?`<p class="mut small">一样一样看，家里有就点"有"。</p><ul class="fcl">${f.ing.map((g,i)=>`<li class="${F.have[g]===1?'have':F.have[g]===0?'miss':''}"><span>${esc(g)}</span><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="chip ${F.have[g]===1?'on':''}" data-act="fc-set" data-i="${i}" data-v="1" aria-pressed="${F.have[g]===1}">有</button><button class="chip ${F.have[g]===0?'on':''}" data-act="fc-set" data-i="${i}" data-v="0" aria-pressed="${F.have[g]===0}">没有</button></span></li>`).join('')}</ul>`:'<p class="mut">这道菜还没写食材。可以在下面一样一样加。</p>'}
  <div class="add2" style="margin-top:10px"><input type="text" id="fcadd" placeholder="还要别的？加一样食材（会记进菜谱）" aria-label="加一样食材"><button class="btn" data-act="fc-add">加</button></div>
  <p class="fcsum">${!f.ing.length?'':unk.length?`还有 ${unk.length} 样没看。`:miss.length?`缺 ${miss.length} 样：${miss.map(esc).join('、')}。`:'都有，可以做！'}</p>
- <div class="row">${miss.length?'<button class="btn" data-act="fc-shop">缺的加进购物清单</button>':''}<button class="btn pri" data-act="fc-today">今天做这道</button></div></div>`}
+ <div class="row" style="gap:6px;margin-bottom:10px"><span class="mut small">做哪一顿：</span>${MEALS.map(([v,n])=>`<button class="chip ${F.m===v?'on':''}" data-act="fc-meal" data-m="${v}" aria-pressed="${F.m===v}">${n}</button>`).join('')}</div>
+ <div class="row">${miss.length?'<button class="btn" data-act="fc-shop">缺的加进购物清单</button>':''}<button class="btn pri" data-act="fc-today">${mealN(F.m)}做这道</button></div></div>`}
 function ckClose(){S.ui.fc=null;ckSheet()}
 Object.assign(ACT,{
- 'go-cook':()=>{if(!showTab('cook')){S.settings.show.cook=true;saveSet();flash('打开了"做饭"页。不想要的话在"设置 → 页面和货币"里关掉。')}S.ui.dish=null;location.hash='cook'},
+ 'go-cook':b=>{if(b&&b.dataset.m)S.ui.ckMeal=b.dataset.m;if(!showTab('cook')){S.settings.show.cook=true;saveSet();flash('打开了"做饭"页。不想要的话在"设置 → 页面和货币"里关掉。')}S.ui.dish=null;location.hash='cook'},
  'ck-add':()=>{const el=$id('ckname'),n=el&&el.value.trim();if(!n){$id('ckerr').textContent='先写菜名';el&&el.focus();return}const ex=S.kitchen.dishes.find(y=>y.name===n);if(ex){S.ui.dish=ex.id;S.ui.dflav=null;render();window.scrollTo(0,0);return}const x=ckNew(n);S.kitchen.dishes.unshift(x);saveK();S.ui.dish=x.id;S.ui.dflav=null;render();window.scrollTo(0,0)},
  'ck-open':b=>{S.ui.dish=b.dataset.id;S.ui.dflav=null;S.ui.delKey=null;render();window.scrollTo(0,0)},
  'ck-back':()=>{S.ui.dish=null;S.ui.delKey=null;render();window.scrollTo(0,0)},
@@ -3112,22 +3122,25 @@ Object.assign(ACT,{
  'ck-flav-add':()=>{const x=ckDish(S.ui.dish);if(!x)return;const cur=ckFlav(x,S.ui.dflav),f={id:uid(),n:'新口味',ing:cur.ing.slice(),how:'',note:''};x.flav.push(f);S.ui.dflav=f.id;saveK();render();setTimeout(()=>{const e=$id('cf-n');if(e){e.focus();e.select()}},0)},
  'ck-flav-del':b=>{const x=ckDish(S.ui.dish),fid=b.dataset.f,key='kf'+fid;if(!x||x.flav.length<2)return;if(S.ui.delKey!==key){S.ui.delKey=key;render();return}S.ui.delKey=null;x.flav=x.flav.filter(f=>f.id!==fid);S.ui.dflav=null;saveK();render()},
  'ck-del':b=>{const id=b.dataset.id,key='kd'+id;if(S.ui.delKey!==key){S.ui.delKey=key;render();return}S.ui.delKey=null;S.kitchen.dishes=S.kitchen.dishes.filter(y=>y.id!==id);S.ui.dish=null;saveK();render()},
- 'ck-today':b=>{const x=ckDish(b.dataset.id);if(!x)return;const f=ckFlav(x,b.dataset.f);flash(ckAddToday(x,f.id)?`今天做${x.name}${f.n?'（'+f.n+'）':''}。`:'今天已经有这道了。');render()},
- 'ck-new-today':()=>{const el=$id('ctoday'),n=el&&el.value.trim();if(!n){$id('cterr').textContent='先写菜名';el&&el.focus();return}let x=S.kitchen.dishes.find(y=>y.name===n);if(!x){x=ckNew(n);S.kitchen.dishes.unshift(x);saveK()}ckAddToday(x,x.flav[0].id);render()},
+ 'ck-today':b=>{const x=ckDish(b.dataset.id);if(!x)return;const f=ckFlav(x,b.dataset.f),m=ckMeal();flash(ckAddToday(x,f.id,m)?`加到今天的${mealN(m)}：${x.name}${f.n?'（'+f.n+'）':''}。到"今天做什么"里可以改成别的一顿。`:`今天的${mealN(m)}已经有这道了。`);render()},
+ 'ck-new-today':()=>{const el=$id('ctoday'),n=el&&el.value.trim();if(!n){$id('cterr').textContent='先写菜名';el&&el.focus();return}let x=S.kitchen.dishes.find(y=>y.name===n);if(!x){x=ckNew(n);S.kitchen.dishes.unshift(x);saveK()}const m=($id('cmealpick')||{}).value||ckMeal();S.ui.ckMeal=m;ckAddToday(x,x.flav[0].id,m);render()},
  'ck-rm':b=>{const k=today(),d=S.days[k];(d.dishes||[]).splice(+b.dataset.i,1);saveDay(k);render()},
  'ck-shop-add':()=>{const el=$id('cshop'),a=splitList(el&&el.value);if(!a.length){el&&el.focus();return}ckShopAdd(a,'');render();setTimeout(()=>$id('cshop')?.focus(),0)},
  'ck-shop-del':b=>{S.kitchen.shop=S.kitchen.shop.filter(y=>y.id!==b.dataset.id);saveK();render()},
  'ck-shop-clear':()=>{S.kitchen.shop=S.kitchen.shop.filter(y=>!y.done);saveK();render()},
- 'ck-fc':b=>{const x=ckDish(b.dataset.id);if(!x)return;S.ui.fc={id:x.id,f:b.dataset.f||ckFlav(x,S.ui.dish===x.id?S.ui.dflav:'').id,have:{}};ckSheet()},
+ 'ck-fc':b=>{const x=ckDish(b.dataset.id);if(!x)return;S.ui.fc={id:x.id,f:b.dataset.f||ckFlav(x,S.ui.dish===x.id?S.ui.dflav:'').id,have:{},m:ckMeal()};ckSheet()},
+ 'fc-meal':b=>{const F=S.ui.fc;if(!F)return;F.m=b.dataset.m;S.ui.ckMeal=F.m;ckSheet()},
  'fc-x':()=>ckClose(),
  'fc-flav':b=>{const F=S.ui.fc;if(!F)return;F.f=b.dataset.f;F.have={};ckSheet()},
  'fc-set':b=>{const F=S.ui.fc,x=F&&ckDish(F.id);if(!x)return;const g=ckFlav(x,F.f).ing[+b.dataset.i];if(g==null)return;const v=+b.dataset.v;F.have[g]=F.have[g]===v?undefined:v;ckSheet()},
  'fc-add':()=>{const F=S.ui.fc,x=F&&ckDish(F.id),el=$id('fcadd');if(!x||!el)return;const a=splitList(el.value);if(!a.length){el.focus();return}const f=ckFlav(x,F.f);a.forEach(g=>{if(!f.ing.includes(g))f.ing.push(g)});saveK();ckSheet();setTimeout(()=>$id('fcadd')?.focus(),0);if(S.tab==='cook')render()},
  'fc-shop':()=>{const F=S.ui.fc,x=F&&ckDish(F.id);if(!x)return;const miss=ckFlav(x,F.f).ing.filter(g=>F.have[g]===0),n=ckShopAdd(miss,x.name);flash(n?`加了 ${n} 样到购物清单。`:'缺的都已经在购物清单里了。');ckSheet();render()},
- 'fc-today':()=>{const F=S.ui.fc,x=F&&ckDish(F.id);if(!x)return;const f=ckFlav(x,F.f),miss=f.ing.filter(g=>F.have[g]===0);const ok=ckAddToday(x,f.id);ckClose();flash(ok?`今天做${x.name}${f.n?'（'+f.n+'）':''}${miss.length?`，还缺 ${miss.length} 样`:''}。`:'今天已经有这道了。');render()}});
+ 'fc-today':()=>{const F=S.ui.fc,x=F&&ckDish(F.id);if(!x)return;const f=ckFlav(x,F.f),miss=f.ing.filter(g=>F.have[g]===0);const ok=ckAddToday(x,f.id,F.m);ckClose();flash(ok?`今天${mealN(F.m)}做${x.name}${f.n?'（'+f.n+'）':''}${miss.length?`，还缺 ${miss.length} 样`:''}。`:`今天的${mealN(F.m)}已经有这道了。`);render()}});
 Object.assign(CH,{
  'ck-done':el=>{const k=today(),d=S.days[k],x=(d.dishes||[])[+el.dataset.i];if(!x)return;x.done=el.checked;const ds=ckDish(x.id);
   if(ds){const fid=x.f||ds.flav[0].id;if(el.checked)ds.log.push({d:k,f:fid});else{let i=-1;ds.log.forEach((l,j)=>{if(l.d===k&&l.f===fid)i=j});if(i<0)ds.log.forEach((l,j)=>{if(l.d===k)i=j});if(i>=0)ds.log.splice(i,1)}saveK()}saveDay(k);render()},
+ 'ck-meal':el=>{const k=today(),x=(S.days[k].dishes||[])[+el.dataset.i];if(x&&MEALS.some(([v])=>v===el.value)){x.m=el.value;saveDay(k);render()}},
+ 'ck-mealpick':el=>{S.ui.ckMeal=el.value},
  'ck-shop-done':el=>{const x=S.kitchen.shop.find(y=>y.id===el.dataset.id);if(x){x.done=el.checked;saveK();render()}},
  'ck-name':el=>{const x=ckDish(el.dataset.id),v=el.value.trim();if(x&&v){x.name=v.slice(0,30);saveK()}},
  'ck-ff':el=>{const x=ckDish(el.dataset.id),f=x&&x.flav.find(y=>y.id===el.dataset.fid);if(!f)return;const k=el.dataset.f;if(k==='ing')f.ing=el.value.split('\n').map(s=>s.trim()).filter(Boolean);else f[k]=el.value.slice(0,k==='n'?20:5000).trim();saveK()}});
