@@ -45,7 +45,7 @@
 - 页面 id 是 `proj`（在 `OPT_TABS` 里，隐藏时暂停：不画怪物、不结算）。代码在 index.html 的"项目追踪"一段，同时最多 `PJ_MAX` = 3 个。
 - 文档 `proj` = `{items, settled}`。项目字段见那段开头的注释；`tids` 是项目的任务（建在总任务栏里，任务带 `proj`）。
 - 推进了 = 手动 `tick[日期]`，或番茄钟给项目任务计满 `min` 分钟（`stats.days[k].tk`），或那天勾掉了一件项目任务（`doneAt`）。
-- 结算 `pjSettleDay(k)`：没推进 `miss++`，到 2 咬一口（−1）然后归零；病假、飞行不算；截止前一天 `pct<90` −1；`k>=deadline` 还没完成 −1 并失败。夜攀开着时在 `gSettleDay` 里调用，扣的是同一份 `G.st.hp`（结果在 `res[k].pj` / `pjDmg`，晨间总览用 `pjMorning`）；夜攀关着时 `pjSettle()` 自己跑，只记不扣。
+- 结算 `pjSettleDay(k)`：没推进 `miss++`，从 2 起每天咬一口（−1），推进了才归零；放弃项目算失败，`pend` 留到下次结算扣 1；病假、飞行不算；截止前一天 `pct<90` −1；`k>=deadline` 还没完成 −1 并失败。夜攀开着时在 `gSettleDay` 里调用，扣的是同一份 `G.st.hp`（结果在 `res[k].pj` / `pjDmg`，晨间总览用 `pjMorning`）；夜攀关着时 `pjSettle()` 自己跑，只记不扣。
 - 画面：`gMonsters()` 在 `gScene` 最后画（只在正常视角，缩小看全程时不画），位置跟 `miss`、今天推进没有、离截止几天走。完成时 `G.kill` 播打怪动画（`gKillFx`，武器 `wpn` 建项目时随机）；提前 `early` 天以上完成 `gGiveBox('perfect')`。
 - 自定义怪物贴图缩成 48×48 PNG 存在项目里（会进备份，很小）。
 

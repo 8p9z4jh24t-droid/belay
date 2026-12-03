@@ -3161,7 +3161,7 @@ document.addEventListener('keydown',e=>{if(e.isComposing)return;const id=e.targe
    项目 {id, name, start, deadline, early(提前几天完成给宝藏箱), min(番茄钟给关联任务计满几分钟算推进), pct(完成百分比),
         mon(怪物样子), img(自定义贴图 dataURL), wpn(武器，建项目时随机), tick:{日期:1}(手动"今天推进了"), tids:[关联任务 id],
         miss(连着几天没推进), st:'on'|'done'|'fail'|'quit', end, ev:[{k,e}]}
-   规则：一天没推进，怪物逼近一步，不伤人；连着第二天还没推进，咬一口（−1 生命），然后从头数。病假、飞行的日子不算。
+   规则：一天没推进，怪物逼近一步，不伤人；从连着第二天起，每天没推进都咬一口（−1 生命），推进了才从头数。病假、飞行的日子不算。放弃项目算失败，第二天早上结算时 −1（pend）。
         截止前一天进度没到 90% −1；过了截止日还没完成 −1，项目失败。完成时回头把怪物打倒，提前 early 天以上完成多给一个完美天箱。
    生命和夜攀共用：夜攀开着时在 gSettleDay 里一起结算；关着时 pjSettle() 自己结算，只记下来不扣血。项目页隐藏时暂停。 */
 const PJ_MAX=3;
@@ -3185,12 +3185,12 @@ function pjMin(p,k){const tk=S.stats.days[k]&&S.stats.days[k].tk;return tk?p.tid
 const pjDoneTask=(p,k)=>p.tids.some(id=>{const t=taskById(id);return!!(t&&t.done&&t.doneAt&&dayOf(t.doneAt)===k)});
 const pjWorked=(p,k)=>!!p.tick[k]||pjMin(p,k)>=p.min||pjDoneTask(p,k);
 const pjProt=k=>gFlight(k)||!!(G.st&&G.st.days[k]&&G.st.days[k].plan==='sick');
-const PJ_EV={near:'怪物逼近了一步',bite:'连着两天没推进，怪物咬了你一口',d90:'截止前一天还没到 90%，怪物咬了你一口',fail:'过了截止日还没完成，怪物带着战利品走了',done:'完成了，打倒了怪物',quit:'放弃了'};
+const PJ_EV={near:'怪物逼近了一步',bite:'又没推进，怪物咬了你一口',d90:'截止前一天还没到 90%，怪物咬了你一口',fail:'过了截止日还没完成，怪物带着战利品走了',done:'完成了，打倒了怪物',quit:'放弃了，算失败'};
 const pjEvText=x=>`「${x.n}」${PJ_EV[x.e]||x.e}`;
 /* 结算一天（k 是已经过完的那天），返回扣几点生命和发生了什么 */
 function pjSettleDay(k){const out=[];let dmg=0;if(!S.proj||k<=S.proj.settled)return{dmg,ev:out};
- if(pjUse())for(const p of S.proj.items){if(p.st!=='on'||k<p.start)continue;const prot=pjProt(k),ev=e=>{p.ev.push({k,e});out.push({k,n:p.name,e})};
-  if(pjWorked(p,k)||prot)p.miss=0;else{p.miss++;if(p.miss>=2){p.miss=0;dmg++;ev('bite')}else ev('near')}
+ if(pjUse())for(const p of S.proj.items){if(p.pend){dmg+=p.pend;p.pend=0;out.push({k,n:p.name,e:'quit'})}if(p.st!=='on'||k<p.start)continue;const prot=pjProt(k),ev=e=>{p.ev.push({k,e});out.push({k,n:p.name,e})};
+  if(pjWorked(p,k)||prot)p.miss=0;else{p.miss++;if(p.miss>=2){dmg++;ev('bite')}else ev('near')}
   if(k===addDays(p.deadline,-1)&&p.pct<90&&!prot){dmg++;ev('d90')}
   if(k>=p.deadline){p.st='fail';p.end=k;dmg++;ev('fail')}}
  S.proj.settled=k;saveProj(0);return{dmg,ev:out}}
@@ -3202,7 +3202,7 @@ function pjSettle(){if(!S.proj||gOn())return;const until=gSettleUntil(),y=addDay
 /* 晨间总览里的一段 */
 function pjMorning(news){if(!pjUse())return'';const ev=news.flatMap(x=>x.pj||[]),on=pjOn(),t=today();if(!ev.length&&!on.length)return'';
  const hurt=news.reduce((a,x)=>a+(x.pjDmg||0),0);if(hurt)setTimeout(()=>{const f=G.fx;f.flash=.55;f.fcol='#ff2d55';f.shake=4;gKick()},500);
- return`<section><h3>项目追踪</h3>${ev.length?`<ul class="glist">${ev.map(x=>`<li><b>${md(x.k)}</b> ${esc(pjEvText(x))}${['bite','d90','fail'].includes(x.e)?'（−1 生命）':''}</li>`).join('')}</ul>`:''}
+ return`<section><h3>项目追踪</h3>${ev.length?`<ul class="glist">${ev.map(x=>`<li><b>${md(x.k)}</b> ${esc(pjEvText(x))}${['bite','d90','fail','quit'].includes(x.e)?'（−1 生命）':''}</li>`).join('')}</ul>`:''}
  ${on.map(p=>{const dl=pjLeft(p);return`<p><b>${esc(p.name)}</b>：完成 ${p.pct}% · ${dl>0?`还有 ${dl} 天截止`:'今天截止'}${p.miss?' · <span class="gdanger">昨天没推进，今天再不推进，明早会被咬</span>':''}${t===addDays(p.deadline,-1)&&p.pct<90?' · <span class="gdanger">明天截止，今天要把进度推到 90%</span>':''}</p>`}).join('')}<button class="btn" data-act="go-proj">去项目追踪</button></section>`}
 
 /* ---------- 画怪物 ---------- */
@@ -3212,7 +3212,7 @@ function pjImg(p){if(!p.img)return null;let im=PJ_IMG[p.img];if(!im){im=new Imag
 function gMon(g,p,x,y){const im=p.mon==='img'?pjImg(p):null;if(im){g.drawImage(im,x,y-1,12,12);return}gPixMap(g,MON_PIX[p.mon]||MON_PIX.slime,x,y)}
 /* 怪物在小人下面追：没推进 → 更近；今天推进了 → 远；快截止 → 也会近 */
 function gMonsters(g,W,H,cx,cy,ts){G.monPos={};if(G.demo||!pjUse())return;const t=today();
- pjOn().forEach((p,i)=>{const wk=pjWorked(p,t),dl=pjLeft(p);let d=p.miss>=1?(wk?.7:.25):(wk?1:.6);if(dl<=1)d=Math.min(d,.35);
+ pjOn().forEach((p,i)=>{const wk=pjWorked(p,t),dl=pjLeft(p);let d=p.miss>=2&&!wk?.1:p.miss>=1?(wk?.7:.25):(wk?1:.6);if(dl<=1)d=Math.min(d,.35);
   const x=Math.max(1,Math.min(W-13,cx+[-17,7,-30][i%3])),y=Math.round(cy+7+d*Math.max(6,H-cy-15)+Math.sin(ts/320+i*2));G.monPos[p.id]={x,y};
   gMon(g,p,x,y,ts);if(p.miss>=1&&!wk&&Math.floor(ts/400)%2){g.fillStyle='#ff2d55';g.fillRect(x+5,y-5,2,3);g.fillRect(x+5,y-1,2,1)}});
  if(G.kill)gKillFx(g,cx,cy,ts)}
@@ -3240,13 +3240,13 @@ function pjMonURL(p){if(p.mon==='img'&&p.img)return p.img;const k=p.mon||'slime'
 /* ---------- 页面 ---------- */
 function vProj(){const on=pjOn(),arch=S.proj.items.filter(p=>p.st!=='on').sort((a,b)=>(b.end||'').localeCompare(a.end||''));
  const slot=gOn()?'<div id="gslot" data-k="wide"></div>':'<p class="mut small">夜攀关着：怪物不会出现在画面里，被咬也只记下来、不扣生命。想看怪物追你，在"设置 → 夜攀"里打开。</p>';
- const res={done:'完成',fail:'失败',quit:'放弃'};
- return`${slot}<p class="mut small" style="margin:12px 0 16px">每个有截止日的项目，都有一只怪物在岩壁下面追你。今天推进了，它就离你远一点；一天没推进，它逼近一步；连着第二天还没推进，明早它会咬你一口（−1 生命）。截止前一天进度没到 90%、或者过了截止日还没完成，也会被咬。完成时回头把它打倒，提前完成还有宝藏箱。</p>
+ const res={done:'完成',fail:'失败',quit:'失败（放弃）'};
+ return`${slot}<p class="mut small" style="margin:12px 0 16px">每个有截止日的项目，都有一只怪物在岩壁下面追你。今天推进了，它就离你远一点；一天没推进，它逼近一步；连着第二天还没推进，明早它会咬你一口（−1 生命），之后每多一天没推进就再咬一口。截止前一天进度没到 90%、或者过了截止日还没完成，也会被咬。完成时回头把它打倒，提前完成还有宝藏箱。</p>
  <div class="pjgrid">${on.map(pjCard).join('')}${on.length<PJ_MAX?pjForm():`<section class="card"><p class="mut">同时最多 ${PJ_MAX} 个项目。先完成一个，再加新的。</p></section>`}</div>
  ${arch.length?`<section class="card" style="margin-top:20px"><h2>做过的项目</h2><ul class="jlist pjarch">${arch.map(p=>{const cf=S.ui.delKey==='pj'+p.id,early=p.st==='done'?Math.round((parseD(p.deadline)-parseD(p.end))/864e5):0;return`<li><img class="pjmon sm" src="${pjMonURL(p)}" alt=""><div><b>${esc(p.name)}</b><span class="mut small">${res[p.st]||''} · ${p.end?mdy(p.end):''}${p.st==='done'?(early>0?` · 提前 ${early} 天`:' · 截止当天'):` · 截止 ${mdy(p.deadline)}`}</span></div><span class="small ${p.st==='done'?'lin':'mut'}">${p.st==='done'?'⚔ '+(WPNS.find(w=>w[0]===p.wpn)||['',''])[1]:''}</span><button class="x ${cf?'confirm':''}" data-act="pj-del" data-id="${esc(p.id)}" aria-label="${cf?'确认删除':'删掉这条记录'}">${cf?'删除?':'×'}</button></li>`}).join('')}</ul></section>`:''}`}
 function pjMonPick(cur,img,id){return`<div class="lchips pjmons">${MONS.map(([v,n])=>v==='img'?`<label class="chip lchip ${cur==='img'?'on':''}"><input type="file" accept="image/*" data-ch="pj-img" data-id="${id}" hidden>${img?`<img class="pjmon sm" src="${esc(img)}" alt="">`:''}${img?'换一张贴图':'上传贴图'}</label>`:`<button class="chip lchip ${cur===v?'on':''}" data-act="pj-mon" data-id="${id}" data-v="${v}" aria-pressed="${cur===v}"><img class="pjmon sm" src="${pjMonURL({mon:v})}" alt="">${n}</button>`).join('')}</div>`}
 function pjCard(p){const t=today(),id=esc(p.id),dl=pjLeft(p),wk=pjWorked(p,t),mn=pjMin(p,t),ask=t===addDays(p.deadline,-1)&&p.pct<90,danger=(p.miss>=1&&!wk)||ask||dl<=0,cf=S.ui.delKey==='pjd'+p.id,cq=S.ui.delKey==='pjq'+p.id;
- const st=wk?`今天推进了${mn?`（番茄钟 ${mn} 分钟）`:''}，怪物离你远远的。`:p.miss>=1?'昨天没推进，怪物就在身后。今天再不推进，明早会被咬一口（−1 生命）。':`今天还没推进${mn?`（番茄钟 ${mn} / ${p.min} 分钟）`:''}。今天不推进，怪物会逼近一步。`;
+ const st=wk?`今天推进了${mn?`（番茄钟 ${mn} 分钟）`:''}，怪物离你远远的。`:p.miss>=2?`已经连着 ${p.miss} 天没推进，怪物贴在你脚下。今天再不推进，明早还会咬一口（−1 生命）。`:p.miss>=1?'昨天没推进，怪物就在身后。今天再不推进，明早会被咬一口（−1 生命）。':`今天还没推进${mn?`（番茄钟 ${mn} / ${p.min} 分钟）`:''}。今天不推进，怪物会逼近一步。`;
  const tasks=p.tids.map(taskById).filter(Boolean).map(x=>`<li class="${x.done?'done':''}"><span>${esc(x.t)}</span><span class="mut small">${x.done?'做完了':pjMin({tids:[x.id]},t)?`今天 ${pjMin({tids:[x.id]},t)} 分钟`:''}</span></li>`).join('');
  return`<section class="card pjcard ${danger?'pjdanger':''}"><div class="pjhead"><img class="pjmon" src="${pjMonURL(p)}" alt="${esc((MONS.find(m=>m[0]===p.mon)||['',''])[1])}"><div><h2>${esc(p.name)}</h2><span class="mut small">截止 ${mdy(p.deadline)} · ${dl>0?`还有 ${dl} 天`:'今天截止'}${p.early?` · 提前 ${p.early} 天完成有宝藏箱`:''}</span></div></div>
  <p class="pjstat ${wk?'lin':p.miss>=1?'warn':''}">${st}</p>
@@ -3255,8 +3255,8 @@ function pjCard(p){const t=today(),id=esc(p.id),dl=pjLeft(p),wk=pjWorked(p,t),mn
  <div class="row" style="margin-top:12px"><button class="btn ${p.tick[t]?'pri':''}" data-act="pj-tick" data-id="${id}" aria-pressed="${!!p.tick[t]}">${p.tick[t]?'✓ 今天推进了':'今天推进了'}</button><button class="btn pri" data-act="pj-done" data-id="${id}">${cf?'再点一次：真的完成了':'完成了！'}</button></div>
  <p class="lab">这个项目的任务 <span class="small">（会放进"今天"页的总任务栏。番茄钟给它们计满 ${p.min} 分钟、或者勾掉一件，就算今天推进了）</span></p>${tasks?`<ul class="pjtasks">${tasks}</ul>`:''}
  <div class="add2"><input type="text" id="pjtk-${id}" placeholder="写一件这个项目要做的事" aria-label="新任务"><button class="btn" data-act="pj-tk" data-id="${id}">加任务</button></div>
- <details class="pjset"><summary>改项目</summary><div class="lxg"><label>名字<input type="text" maxlength="30" value="${esc(p.name)}" data-ch="pje" data-id="${id}" data-f="name"></label><label>截止日<input type="date" value="${esc(p.deadline)}" data-ch="pje" data-id="${id}" data-f="deadline"></label><label>提前几天完成给宝藏箱<input type="text" inputmode="numeric" value="${p.early}" data-ch="pje" data-id="${id}" data-f="early"></label><label>番茄钟计满几分钟算推进<input type="text" inputmode="numeric" value="${p.min}" data-ch="pje" data-id="${id}" data-f="min"></label></div>
- <p class="lab">怪物的样子</p>${pjMonPick(p.mon,p.img,id)}<button class="link small ${cq?'warn':''}" data-act="pj-quit" data-id="${id}" style="margin-top:10px">${cq?'再点一次：放弃这个项目（不扣生命）':'放弃这个项目'}</button></details></section>`}
+ <details class="pjset" ${S.ui.pjOpen===p.id?'open':''}><summary>改项目</summary><div class="lxg"><label>名字<input type="text" maxlength="30" value="${esc(p.name)}" data-ch="pje" data-id="${id}" data-f="name"></label><label>截止日<input type="date" value="${esc(p.deadline)}" data-ch="pje" data-id="${id}" data-f="deadline"></label><label>提前几天完成给宝藏箱<input type="text" inputmode="numeric" value="${p.early}" data-ch="pje" data-id="${id}" data-f="early"></label><label>番茄钟计满几分钟算推进<input type="text" inputmode="numeric" value="${p.min}" data-ch="pje" data-id="${id}" data-f="min"></label></div>
+ <p class="lab">怪物的样子</p>${pjMonPick(p.mon,p.img,id)}<button class="link small ${cq?'warn':''}" data-act="pj-quit" data-id="${id}" style="margin-top:10px">${cq?'再点一次：放弃（算失败，明早扣 1 点生命）':'放弃这个项目'}</button></details></section>`}
 const pjDraft=()=>S.ui.pjf||(S.ui.pjf={name:'',deadline:addDays(today(),14),early:3,min:15,mon:'slime',img:''});
 function pjForm(){const F=pjDraft();return`<section class="card pjnew"><h2>加一个项目</h2><div class="lxg"><label>项目名<input type="text" maxlength="30" value="${esc(F.name)}" data-in="pjf" data-f="name" placeholder="物理期末复习、申请文书"></label><label>截止日<input type="date" value="${esc(F.deadline)}" data-in="pjf" data-ch="pjf" data-f="deadline"></label><label>提前几天完成给宝藏箱<input type="text" inputmode="numeric" value="${esc(F.early)}" data-in="pjf" data-f="early"></label><label>番茄钟计满几分钟算推进<input type="text" inputmode="numeric" value="${esc(F.min)}" data-in="pjf" data-f="min"></label></div>
  <p class="lab">追你的怪物</p>${pjMonPick(F.mon,F.img,'new')}<p class="mut small">接受不了吓人的，就选可爱的，或者上传一张自己的图（会缩成小小的像素图）。打倒它的武器是随机的。</p>
@@ -3267,7 +3267,7 @@ function pjBanner(){if(!pjUse())return'';const t=today(),L=pjOn().map(p=>{const 
 function pjReadImg(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),N=48;c.width=N;c.height=N;const x=c.getContext('2d'),s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,N,N);res(c.toDataURL('image/png'))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
 Object.assign(ACT,{
  'go-proj':()=>{gCloseOv&&$id('gov')&&gCloseOv();location.hash='proj'},
- 'pj-mon':b=>{const v=b.dataset.v,id=b.dataset.id;if(id==='new'){pjDraft().mon=v}else{const p=pjById(id);if(!p)return;p.mon=v;saveProj()}render()},
+ 'pj-mon':b=>{const v=b.dataset.v,id=b.dataset.id;if(id==='new'){pjDraft().mon=v}else{const p=pjById(id);if(!p)return;p.mon=v;S.ui.pjOpen=id;saveProj()}render()},
  'pj-add':()=>{const F=pjDraft(),e=$id('pjerr'),t=today();if(pjOn().length>=PJ_MAX)return;if(!F.name.trim()){e.textContent='写一下项目名';return}if(!/^\d{4}-\d{2}-\d{2}$/.test(F.deadline)||F.deadline<=t){e.textContent='截止日要在今天之后';return}
   const p={id:uid(),name:F.name.trim().slice(0,30),start:t,deadline:F.deadline,early:Math.max(0,parseInt(F.early)||0),min:Math.max(1,parseInt(F.min)||15),pct:0,mon:F.mon==='img'&&!F.img?'slime':F.mon,img:F.mon==='img'?F.img:'',wpn:WPNS[Math.floor(gRand()*WPNS.length)][0],tick:{},tids:[],miss:0,st:'on',end:'',ev:[]};
   if(!S.proj.settled||S.proj.settled<addDays(t,-1))S.proj.settled=addDays(t,-1);S.proj.items.push(p);S.ui.pjf=null;saveProj(0);flash(`开始追踪「${p.name}」。${(MONS.find(m=>m[0]===p.mon)||['',''])[1]}已经在岩壁下面了。`);render()},
@@ -3277,7 +3277,7 @@ Object.assign(ACT,{
   p.st='done';p.end=t;p.pct=100;p.ev.push({k:t,e:'done'});let bonus=false;if(early>=p.early&&p.early>0&&gOn()){gGiveBox('perfect',t);bonus=true}saveProj(0);
   if(pos&&gVisible()){G.kill={p:clone(p),x:pos.x,y:pos.y,w:p.wpn,t0:null};setTimeout(()=>{G.kill=null},5000)}
   flash(`「${p.name}」完成了！用${(WPNS.find(w=>w[0]===p.wpn)||['',''])[1]}打倒了怪物。${bonus?`提前 ${early} 天完成，多给一个宝藏箱（完美天箱），去夜攀里开。`:''}`);render();gKick()},
- 'pj-quit':b=>{const p=pjById(b.dataset.id),key='pjq'+b.dataset.id;if(!p)return;if(S.ui.delKey!==key){S.ui.delKey=key;render();return}S.ui.delKey=null;p.st='quit';p.end=today();p.ev.push({k:today(),e:'quit'});saveProj(0);render()},
+ 'pj-quit':b=>{const p=pjById(b.dataset.id),key='pjq'+b.dataset.id;if(!p)return;if(S.ui.delKey!==key){S.ui.delKey=key;S.ui.pjOpen=p.id;render();return}S.ui.delKey=null;p.st='quit';p.end=today();p.pend=1;p.ev.push({k:today(),e:'quit'});saveProj(0);flash(`放弃了「${p.name}」，算失败。明早结算时扣 1 点生命${gOn()?'':'（夜攀关着，只记下来）'}。`);render()},
  'pj-del':b=>{const id=b.dataset.id,key='pj'+id;if(S.ui.delKey!==key){S.ui.delKey=key;render();return}S.ui.delKey=null;S.proj.items=S.proj.items.filter(p=>p.id!==id);saveProj(0);render()}});
 Object.assign(IN,{
  'pjf':el=>{pjDraft()[el.dataset.f]=el.value},
@@ -3286,7 +3286,7 @@ Object.assign(CH,{
  'pjf':el=>{pjDraft()[el.dataset.f]=el.value},
  'pj-pct':el=>{const p=pjById(el.dataset.id);if(!p)return;p.pct=Math.max(0,Math.min(100,+el.value||0));saveProj();render()},
  'pje':el=>{const p=pjById(el.dataset.id);if(!p)return;const f=el.dataset.f,v=el.value.trim();if(f==='name'&&v)p.name=v.slice(0,30);else if(f==='deadline'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&v>=today())p.deadline=v;else if(f==='early')p.early=Math.max(0,parseInt(v)||0);else if(f==='min')p.min=Math.max(1,parseInt(v)||15);saveProj()},
- 'pj-img':async el=>{const f=el.files&&el.files[0];if(!f)return;try{const url=await pjReadImg(f),id=el.dataset.id;if(id==='new'){const F=pjDraft();F.img=url;F.mon='img'}else{const p=pjById(id);if(!p)return;p.img=url;p.mon='img';saveProj()}render()}catch(e){flash('这张图读不出来，换一张试试。')}}});
+ 'pj-img':async el=>{const f=el.files&&el.files[0];if(!f)return;try{const url=await pjReadImg(f),id=el.dataset.id;if(id==='new'){const F=pjDraft();F.img=url;F.mon='img'}else{const p=pjById(id);if(!p)return;p.img=url;p.mon='img';S.ui.pjOpen=id;saveProj()}render()}catch(e){flash('这张图读不出来，换一张试试。')}}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const id=e.target&&e.target.id||'';if(id.startsWith('pjtk-')){e.preventDefault();ACT['pj-tk']({dataset:{id:id.slice(5)}})}});
 
 /* ============ 备份 / 导入 ============ */
