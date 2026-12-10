@@ -61,6 +61,8 @@
 - 阶段 3（补给箱、奖励）：数值在 `game.rw`（`RW_DEF()`：每件东西的面额 `v`、普通箱 / 完美天箱概率 `pN` / `pP`、月上限 `cap`、`starPer`、`quoteP`、`redoStar`）。没开的箱子在 `boxes`，开过的在 `opened`（月上限按 `opened` 里这个月的面额算），奖励券在 `inv`（`used` 记用掉的时间和备注），星尘 `star` / `starLog`，商店 `shop`，兑换记录 `redeem`，名言卡 `cards`（内置的在 `QUOTES`，自己加的在 `myQ`）。普通箱一天最多一个（`days[k].boxed`）；补做的"可做"带 `redo`，做完给星尘后记 `redoPaid`。开箱随机数用 `crypto.getRandomValues`。
 - 阶段 4：称号按总海拔 `gLife()`（从 `start` 起，不受换山 / 掉下去影响），档位在 `GAME_CFG.titles`，升级时记 `titleI`。徽章定义在 `BADGES`，拿到的存 `badges[id]=时间`，`gBadgeCheck()` 在对必做、结算、开箱后跑。装备在 `look`（颜色和吊帐装饰，`GEAR` 里第三项是解锁要的徽章），`gApplyLook()` 把颜色写进画小人的 `CL`。天气 `gWx(日期)` 按日期算，同一天不变；流星雨点流星许愿记在 `wish[日期]`。今日攀登卡 `gCardMake()` 画成 1080×1350 的图，用 `saveFile` 分享（要先画好再点分享，Safari 才让弹分享菜单）。
 
+- 模式 `G.st.mode`：`chal` 挑战（默认）/ `acc` 累计。`gChal(k)` 决定那天结算扣不扣血（累计时挂壁不扣、怪物只算逼近不咬、截止和放弃也不扣）；从累计换到挑战时 `modeFrom` = 明天，生命回满。累计时 `gHearts()` 返回空，营地、晨间总览、攀登卡都不显示生命。
+
 ## 记账（从"四季钱树"并进来）
 
 - 代码在 index.html 的"记账"一段。页面 id 是 `money`，在 `OPT_TABS` 里，可以隐藏。

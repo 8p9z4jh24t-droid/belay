@@ -1370,7 +1370,7 @@ function normGame(g0){const o=Object.assign(defGame(),g0&&typeof g0==='object'?g
  for(const k in o.days){const d=o.days[k];if(!d||typeof d!=='object'){delete o.days[k];continue}if(!Array.isArray(d.anc))d.anc=[];d.anc=d.anc.filter(a=>a&&typeof a==='object');if(d.rest!=null&&!okNum(d.rest))d.rest=null}
  if(!o.player||typeof o.player!=='object')o.player={id:'me',name:''};if(!TIMBRES.some(t=>t[0]===o.timbre))o.timbre=GAME_CFG.timbre;if(!(+o.vol>=0&&+o.vol<=1))o.vol=GAME_CFG.vol;
  if(!K.test(o.start||'')){o.start=today();S._gameNew=true}if(!K.test(o.from||''))o.from=o.start;if(!K.test(o.settled||''))o.settled=addDays(o.start,-1);
- if(!(o.hp>=0&&o.hp<=GAME_CFG.hpMax))o.hp=GAME_CFG.hpMax;['res','shield'].forEach(f=>{if(!o[f]||typeof o[f]!=='object')o[f]={}});if(!Array.isArray(o.mtns))o.mtns=[];
+ if(!(o.hp>=0&&o.hp<=GAME_CFG.hpMax))o.hp=GAME_CFG.hpMax;if(o.mode!=='acc')o.mode='chal';['res','shield'].forEach(f=>{if(!o[f]||typeof o[f]!=='object')o[f]={}});if(!Array.isArray(o.mtns))o.mtns=[];
  if(o.mtn&&!(o.mtn.name&&K.test(o.mtn.deadline||'')&&okNum(o.mtn.height)))o.mtn=null;o.relic=Object.assign({maxAlt:0,deaths:0,summits:0},o.relic||{});normRw(o);normP4(o);return o}
 const G={st:null,el:null,cv:null,cx:null,off:null,W:0,H:0,ready:false,raf:0,tmo:0,inView:true,drawP:null,tgtP:0,lt:0,chunks:new Map(),stars:null,hudKey:'',demo:null,rm:false,queue:[],spr:null,ov:null,
  fx:{parts:[],rings:[],flash:0,fcol:'#fff',hit:0,shake:0,pose:'',poseT:0,poseX:0,poseY:0,wob:0,ledge:1,glow:0}};
@@ -1385,7 +1385,10 @@ function gAlt(){const k0=G.st.from,t=today(),sd=S.stats.days;let past=0,td=0;for
  const M=GAME_CFG.mPerMin;return{base:past*M,alt:(past+td+gLive())*M}}
 /* 到某一天结束时的海拔（结算用） */
 function gAltTo(k){const k0=G.st.from,sd=S.stats.days;let m=0;for(const d in sd)if(d>=k0&&d<=k)m+=+(sd[d]&&sd[d].min)||0;return m*GAME_CFG.mPerMin}
-const gHearts=hp=>'♥'.repeat(Math.max(0,hp))+'♡'.repeat(Math.max(0,GAME_CFG.hpMax-hp));
+/* 模式：mode = 'chal' 挑战（有生命）/ 'acc' 累计（没有生命，海拔只涨不掉，怪物只追不咬）。从累计换到挑战时 modeFrom = 明天，那天起满血 */
+const gAcc=()=>!!(G.st&&G.st.mode==='acc');
+const gChal=k=>{const g=G.st;return!g||(g.mode!=='acc'&&(!g.modeFrom||k>=g.modeFrom))};
+const gHearts=hp=>gAcc()?'':'♥'.repeat(Math.max(0,hp))+'♡'.repeat(Math.max(0,GAME_CFG.hpMax-hp));
 /* 山：高度 = 从开始到期限，每天的学习目标（小时）× 60 × 每分钟米数。每天达标，正好在期限那天登顶 */
 function gMtnHeight(from,to){let h=0;for(let k=from,n=0;k<=to&&n<3700;k=addDays(k,1),n++)h+=tgt(k)*60*GAME_CFG.mPerMin;return Math.round(h)}
 const gGrade=p=>(GAME_CFG.grades.find(([x])=>p>=x)||GAME_CFG.grades[GAME_CFG.grades.length-1])[1];
@@ -1408,11 +1411,11 @@ function gSettleDay(k){const g=G.st,d=S.days[k]||normDay(null),day=g.days[k]||{a
  let r;if(all)r='rest';else if(gFlight(k))r='flight';else if(day.plan==='sick')r='sick';else if(day.plan==='shield')r='shield';else if(!tg)r='off';else r='hang';
  if(day.plan==='shield'&&r!=='shield'&&g.shield[monday(k)]===k)delete g.shield[monday(k)];/* 没用上的保护点退回去 */
  const perfect=r==='rest'&&tg>0&&wants.every(x=>x.done)&&min>=tg,hp0=g.hp;let box=r==='rest'?'normal':null;
- if(r==='hang')g.hp=Math.max(0,g.hp-1);if(perfect){if(g.hp<GAME_CFG.hpMax)g.hp++;else box='perfect'}
+ const ch=gChal(k);if(r==='hang'&&ch)g.hp=Math.max(0,g.hp-1);if(perfect){if(g.hp<GAME_CFG.hpMax)g.hp++;else box='perfect'}
  {const dd=gDay(k);if(r==='rest'&&!dd.boxed){dd.boxed=true;g.boxes.push({id:uid(),type:'normal',k,at:Date.now()})}if(box==='perfect')g.boxes.push({id:uid(),type:'perfect',k,at:Date.now()})}
- const pjr=pjSettleDay(k);if(pjr.dmg)g.hp=Math.max(0,g.hp-pjr.dmg);/* 项目追踪的怪物咬人也扣同一份生命 */
+ const pjr=pjSettleDay(k);if(pjr.dmg&&ch)g.hp=Math.max(0,g.hp-pjr.dmg);/* 项目追踪的怪物咬人也扣同一份生命 */
  const alt=gAltTo(k);g.relic.maxAlt=Math.max(g.relic.maxAlt||0,alt);
- const res={r,hp0,hp:g.hp,perfect,box,n:ms.length,dn,min:Math.round(min),alt,left:ms.filter(x=>!x.done).map(x=>x.t.trim()),why:day.why||'',pj:pjr.ev,pjDmg:pjr.dmg};
+ const res={r,hp0,hp:g.hp,perfect,box,n:ms.length,dn,min:Math.round(min),alt,left:ms.filter(x=>!x.done).map(x=>x.t.trim()),why:day.why||'',pj:pjr.ev,pjDmg:ch?pjr.dmg:0,acc:!ch};
  if(g.hp<=0){g.relic.deaths=(g.relic.deaths||0)+1;g.dead={k,alt,seen:false,mtn:g.mtn?g.mtn.name:''};res.dead=true;g.hp=GAME_CFG.hpMax;g.from=addDays(k,1)}/* 掉下去了：这座山从零开始，遗物留着 */
  g.res[k]=res;g.settled=k;
  if(g.mtn&&k>=g.mtn.deadline)res.mtnEnd=gMtnEnd('deadline',k);
@@ -1751,7 +1754,7 @@ function gMorning(news){const g=G.st,t=today(),dt=parseD(t),dead=g.dead&&!g.dead
  const html=`<div class="gmorn">${dead?`<section class="gdeath"><canvas class="gmini" data-mini="dead"></canvas><h2>你从岩壁上掉了下去</h2><p>${dead.mtn?esc(dead.mtn)+'从零开始。':'这座山从零开始。'}生命回满了，重新出发。</p><p class="mut">保留下来的：历史最高海拔 <b>${g.relic.maxAlt} m</b> · 掉下去 <b>${g.relic.deaths}</b> 次 · 登顶 <b>${g.relic.summits||0}</b> 次</p></section>`:''}
  ${news.filter(x=>x.mtnEnd).map(x=>{const e=x.mtnEnd;return`<section class="gdeath"><h2>${esc(e.name)} 到期了：${e.grade==='登顶'?'登顶！':e.grade+'牌'}</h2><p>爬到 ${e.reached} / ${e.height} m（${e.pct}%）。${e.grade==='登顶'?'':'≥100% 登顶，≥80% 金，≥60% 银，其余铜。'}</p><p class="mut">这座山存进了营地的"爬过的山"。去营地开一座新山吧。</p><button class="btn" data-act="g-camp">去营地</button></section>`}).join('')}
  <h2>早上好 · ${dt.getMonth()+1}月${dt.getDate()}日 ${WD[dt.getDay()]}</h2>
- <section><h3>昨晚</h3><div class="grow2"><canvas class="gmini" data-mini="${last?last.r:'rest'}"></canvas><div><p><b>${esc(head)}</b></p><p>海拔 <b>${Math.floor(alt)} m</b> · 生命 <span class="ghpbig${g.hp===1?' low':''}">${gHearts(g.hp)}</span></p>${news.length>1?`<ul class="glist">${news.map(ln).join('')}</ul>`:''}</div></div></section>
+ <section><h3>昨晚</h3><div class="grow2"><canvas class="gmini" data-mini="${last?last.r:'rest'}"></canvas><div><p><b>${esc(head)}</b></p><p>海拔 <b>${Math.floor(alt)} m</b>${gAcc()?'':` · 生命 <span class="ghpbig${g.hp===1?' low':''}">${gHearts(g.hp)}</span>`}</p>${news.length>1?`<ul class="glist">${news.map(ln).join('')}</ul>`:''}</div></div></section>
  ${g.boxes.length?`<section><h3>补给箱</h3><p>有 <b>${g.boxes.length}</b> 个补给箱没开${g.boxes.some(b=>b.type==='perfect')?`（其中完美天箱 ${g.boxes.filter(b=>b.type==='perfect').length} 个）`:''}。</p><button class="btn pri" data-act="g-box">开箱</button></section>`:''}
  ${pjMorning(news)}
  <section><h3>危险提醒</h3>${danger}${redo}</section>
@@ -1771,7 +1774,7 @@ function gCamp(){const g=G.st,t=today(),y=addDays(t,-1),uy=gUnsettledY(),{alt}=g
  const hist=Object.keys(g.res).sort().reverse().slice(0,14).map(k=>{const r=g.res[k];return`<li><b>${md(k)}</b> ${r.dead?'掉下去了':RES_N[r.r]}${r.perfect?' · 完美天':''} · ${gHearts(r.hp)}${r.why?` · ${esc(r.why)}`:''}</li>`}).join('');
  const arch=g.mtns.slice().reverse().map(x=>`<li><b>${esc(x.name)}</b> · ${x.grade} · ${x.reached}/${x.height} m（${x.pct}%）· ${mdy(x.end)}</li>`).join('');
  return`<div class="gcamp"><div class="row between"><h2>营地</h2><button class="gx" data-act="gov-x" aria-label="关上">×</button></div><div class="row"><button class="btn" data-act="g-card">今日攀登卡</button><button class="btn" data-act="g-bag" data-v="inv">背包 · 奖励券</button><button class="btn" data-act="g-bag" data-v="shop">星尘商店 ✦${g.star}</button><button class="btn" data-act="g-bag" data-v="cards">名言图鉴</button>${g.boxes.length?`<button class="btn pri" data-act="g-box">开补给箱（${g.boxes.length}）</button>`:''}</div>
- <section><h3>生命 <span class="ghpbig${g.hp===1?' low':''}">${gHearts(g.hp)}</span></h3><p class="mut small">必做全做完才能爬到当天的休息处。没做完、又没用保护点或请病假，就挂在岩壁上过夜，扣 1 点；扣完就掉下去，这座山从零开始。完美天（必做、可做全做完，学习也达标）回 1 点。每天的结果在第二天记录起床时间时结算，没记的话中午 12 点结算。</p></section>
+ <section><h3>${gAcc()?'累计模式':`生命 <span class="ghpbig${g.hp===1?' low':''}">${gHearts(g.hp)}</span>`}</h3>${gAcc()?'<p class="mut small">现在是累计模式：没有生命，海拔只涨不掉，不会掉下去。想要一点压力，在"设置 → 夜攀"里换成挑战模式。</p>':''}<p class="mut small" ${gAcc()?'hidden':''}>必做全做完才能爬到当天的休息处。没做完、又没用保护点或请病假，就挂在岩壁上过夜，扣 1 点；扣完就掉下去，这座山从零开始。完美天（必做、可做全做完，学习也达标）回 1 点。每天的结果在第二天记录起床时间时结算，没记的话中午 12 点结算。</p></section>
  <section><h3>保护点</h3><p class="mut small">每周一个，用不完不累积。用了的那天不扣生命，在上一个休息处多待一天。</p><div class="row">${shieldBtn(t,'今天')}${uy?shieldBtn(y,'昨天'):''}</div></section>
  <section><h3>病假</h3><p class="mut small">生病了就请，不限次数，不扣生命，也不用保护点。原因会写进周报。</p>${sickRow(t,'今天')}${uy?sickRow(y,'昨天'):''}</section>
  <section><h3>山</h3>${mtn}</section>
@@ -1792,7 +1795,8 @@ function gWeekCard(days){if(!gOn())return'';const g=G.st,rows=days.map(k=>{const
  return`<section class="card" style="margin-bottom:20px"><h2>夜攀这一周</h2><p class="mut small">休息处 ${cnt('rest')} 天 · 挂壁 ${cnt('hang')} 天 · 保护点 ${cnt('shield')} · 病假 ${cnt('sick')} 天</p><p class="small">这周开了 ${op.length} 个补给箱，开出 ${gMoney(op.reduce((a,o)=>a+(o.v||0),0))}${op.some(o=>o.star)?` 和 ✦${op.reduce((a,o)=>a+(o.star||0),0)}`:''}；兑换 ${rd.length?rd.map(x=>x.kind==='shop'?`${esc(x.n)}（✦${x.price}）`:`${esc(x.n)} ${gMoney(x.v)}${x.note?'：'+esc(x.note):''}`).join('、'):'没有'}${rd.some(x=>x.kind!=='shop')?`，奖励券合计 ${gMoney(rd.filter(x=>x.kind!=='shop').reduce((a,x)=>a+x.v,0))}`:''}。</p><div class="scroll"><table class="tbl"><thead><tr><th>日期</th><th>结果</th><th>生命</th><th>病假原因</th></tr></thead><tbody>${rows.map(([k,a,b,c])=>`<tr><td>${md(k)} ${WD[parseD(k).getDay()]}</td><td>${esc(a)}</td><td>${c}</td><td>${esc(b)}</td></tr>`).join('')}</tbody></table></div></section>`}
 function vGameSet(){const g=G.st;return`<section class="card"><h2>夜攀</h2><p class="mut small" style="margin-top:0">把学习变成夜里攀岩："今天必做"的每一件是一段绳距。学习计时的时候小人往上爬，越接近锚点越慢，永远差一点；完成这件事，它就冲上去扣上锚点。全部完成就到达今天的休息处。海拔是你学了多少分钟（1 分钟 = 1 米）。游戏只读你的记录，关掉也不影响任何数据。</p>
 <label class="tog"><span><b>开启夜攀</b><br><span class="mut small">在"今天"和"番茄钟"页显示岩壁小窗，小窗右上角可以随时收起</span></span><input type="checkbox" data-ch="g-on" ${g.on?'checked':''}></label>
-${g.on?`<label class="tog"><span><b>音效</b><br><span class="mut small">听不到的话，看看 iPad 是不是开了静音</span></span><input type="checkbox" data-ch="g-snd" ${g.snd?'checked':''}></label>
+${g.on?`<p class="lab">模式</p><div class="row" role="group" aria-label="模式"><button class="chip ${g.mode==='acc'?'on':''}" data-act="g-mode" data-v="acc" aria-pressed="${g.mode==='acc'}">累计模式</button><button class="chip ${g.mode!=='acc'?'on':''}" data-act="g-mode" data-v="chal" aria-pressed="${g.mode!=='acc'}">挑战模式</button></div>
+<p class="mut small">${g.mode==='acc'?'累计：没有生命，海拔只涨不掉，不会掉下去；项目的怪物还会追、会逼近，但不咬人。':'挑战：3 点生命。必做没做完就挂在岩壁上过夜，扣 1 点；扣完掉下去，这座山从零开始；项目的怪物会咬人。'}${g.mode!=='acc'&&g.modeFrom&&g.modeFrom>today()?` 从 ${esc(md(g.modeFrom))} 开始算，满血 3 点；今天还按累计算。`:''}</p><label class="tog"><span><b>音效</b><br><span class="mut small">听不到的话，看看 iPad 是不是开了静音</span></span><input type="checkbox" data-ch="g-snd" ${g.snd?'checked':''}></label>
 <label class="lrow"><span>音量</span><input type="range" min="0" max="1" step="0.05" value="${g.vol}" data-ch="g-vol" aria-label="音量"></label>
 <p class="lab">扣上锚点的声音</p><div class="row">${TIMBRES.map(([v,n])=>`<button class="chip ${g.timbre===v?'on':''}" data-act="g-tim" data-v="${v}" aria-pressed="${g.timbre===v}">${n}</button>`).join('')}</div><p class="mut small">${esc((TIMBRES.find(t=>t[0]===g.timbre)||TIMBRES[0])[2])}</p>
 <p class="lab">试听（点下去 → 冲上去 → 扣上）</p><div class="row"><button class="btn" data-act="g-test" data-v="1">第 1 个锚点</button><button class="btn" data-act="g-test" data-v="2">第 2 个</button><button class="btn" data-act="g-test" data-v="3">第 3 个</button><button class="btn" data-act="g-test" data-v="ace">全清</button></div>
@@ -1985,7 +1989,7 @@ async function gCardMake(){const g=G.st,t=today(),dt=parseD(t),W=1080,H=1350,c=d
  const row=(lab,val,col)=>{txt(lab,X0,Y,28,'#b9b0ee',500);txt(val,X0,Y+52,46,col||'#ffffff',800);Y+=118};
  row('海拔',`${Math.floor(alt)} m`);row('今天',`+${Math.max(0,Math.floor(alt-base))} m`,'#ffd23f');row('锚点',ms.length?`${dn} / ${ms.length}`:'—');
  row('今晚',day.rest!=null?(gPerfectNow()?'完美天 · 极光':'到达休息处'):day.plan==='sick'?'病假':day.plan==='shield'?'保护点':'还在爬',day.rest!=null?'#7dffb0':'#ffffff');
- row('生命',gHearts(g.hp),'#ff5d8f');row('称号',gTitle(),'#c9c1ff');
+ if(gAcc())row('模式','累计','#ff5d8f');else row('生命',gHearts(g.hp),'#ff5d8f');row('称号',gTitle(),'#c9c1ff');
  if(g.mtn){txt(g.mtn.name,X0,Y,30,'#b9b0ee',600);const p=Math.min(1,alt/g.mtn.height);x.fillStyle='#2a2160';x.fillRect(X0,Y+20,360,16);x.fillStyle='#a99cf5';x.fillRect(X0,Y+20,Math.round(360*p),16);txt(`${Math.floor(p*100)}% · 还有 ${gDaysLeft()} 天`,X0,Y+76,28,'#ffffff',600)}
  const q=(()=>{const ids=Object.keys(g.cards).sort((a,b)=>g.cards[b].at-g.cards[a].at);const all=gAllQ();return ids.length?all.find(z=>z.id===ids[0]):all.find(z=>z.id==='q1')})();
  if(q){x.font=`500 34px ${F}`;x.fillStyle='#fff8e6';const lines=[];let cur='';for(const ch of q.t){if(x.measureText(cur+ch).width>W-120){lines.push(cur);cur=ch}else cur+=ch}lines.push(cur);let qy=H-70-lines.length*48;lines.forEach(l=>{x.fillText(l,60,qy);qy+=48});txt('— '+(q.by||''),60,H-50,26,'#b9b0ee',500)}
@@ -2983,6 +2987,7 @@ Object.assign(ACT,{
  if(m)Object.assign(m,{name:nm.trim(),deadline:dl,why,height:h});else{G.st.mtn={name:nm.trim(),deadline:dl,why,from:t,height:h,created:Date.now()};G.st.from=t;G.drawP=null;G.camP=null}
  S.ui.gMtnEdit=false;saveGame(0);gCampRe();render()},
 'g-ov':b=>{if(!G.el||G.st.hide)return;if(b&&b.tagName==='CANVAS'&&G.metVis&&gWx(today())==='meteor'){const t=today();if(!G.st.wish[t]){G.st.wish[t]=1;G.st.star+=5;G.st.starLog.push({at:Date.now(),d:5,why:'流星许愿'});saveGame(0);GS.reveal('purple');gPop('<b>许了个愿</b><i>✦5</i>','#c9c1ff')}else gPop('<b>今天许过愿了</b>','#c9c1ff');return}if(G.ov&&G.ov.end==null)G.ov.end=performance.now();else if(!G.ov)G.ov={hold:Infinity};gHud(true);gKick()},
+'g-mode':b=>{const v=b.dataset.v==='acc'?'acc':'chal',g=G.st;if(g.mode===v)return;g.mode=v;g.hp=GAME_CFG.hpMax;if(v==='chal')g.modeFrom=addDays(today(),1);else delete g.modeFrom;saveGame(0);gHud(true);render()},
 'g-demo':()=>{location.hash='#today';setTimeout(gDemo,400)},
 'act-skin-x':b=>{const x=S.settings.acts[+b.dataset.i];if(x){delete x.sk;saveSet();render()}},
 'act-del':b=>{if(S.settings.acts.length<=1)return;S.settings.acts.splice(+b.dataset.i,1);saveSet();render()},
@@ -3404,10 +3409,10 @@ const PJ_EV={near:'怪物逼近了一步',bite:'又没推进，怪物咬了你�
 const pjEvText=x=>`「${x.n}」${PJ_EV[x.e]||x.e}`;
 /* 结算一天（k 是已经过完的那天），返回扣几点生命和发生了什么 */
 function pjSettleDay(k){const out=[];let dmg=0;if(!S.proj||k<=S.proj.settled)return{dmg,ev:out};
- if(pjUse())for(const p of S.proj.items){if(p.pend){dmg+=p.pend;p.pend=0;out.push({k,n:p.name,e:'quit'})}if(p.st!=='on'||k<p.start)continue;const prot=pjProt(k),ev=e=>{p.ev.push({k,e});out.push({k,n:p.name,e})};
-  if(pjWorked(p,k)||prot)p.miss=0;else{p.miss++;if(p.miss>=2){dmg++;ev('bite')}else ev('near')}
-  if(k===addDays(p.deadline,-1)&&p.pct<90&&!prot){dmg++;ev('d90')}
-  if(k>=p.deadline){p.st='fail';p.end=k;dmg++;ev('fail')}}
+ const ch=gChal(k);if(pjUse())for(const p of S.proj.items){if(p.pend){if(ch)dmg+=p.pend;p.pend=0;out.push({k,n:p.name,e:'quit'})}if(p.st!=='on'||k<p.start)continue;const prot=pjProt(k),ev=e=>{p.ev.push({k,e});out.push({k,n:p.name,e})};
+  if(pjWorked(p,k)||prot)p.miss=0;else{p.miss++;if(p.miss>=2&&ch){dmg++;ev('bite')}else ev('near')}
+  if(k===addDays(p.deadline,-1)&&p.pct<90&&!prot&&ch){dmg++;ev('d90')}
+  if(k>=p.deadline){p.st='fail';p.end=k;if(ch)dmg++;ev('fail')}}
  S.proj.settled=k;saveProj(0);return{dmg,ev:out}}
 /* 夜攀关着时自己结算（开着时跟着 gSettle 走） */
 function pjSettle(){if(!S.proj||gOn())return;const until=gSettleUntil(),y=addDays(today(),-1);if(!S.proj.settled)S.proj.settled=y;
@@ -3470,7 +3475,7 @@ function pjMonURL(p){if(p.mon==='img'&&p.img)return p.img;const k=p.mon||'slime'
 
 /* ---------- 页面 ---------- */
 function vProj(){const on=pjOn(),arch=S.proj.items.filter(p=>p.st!=='on').sort((a,b)=>(b.end||'').localeCompare(a.end||''));
- const slot=gOn()?'<div id="gslot" data-k="wide"></div>':'<p class="mut small">夜攀关着：怪物不会出现在画面里，被咬也只记下来、不扣生命。想看怪物追你，在"设置 → 夜攀"里打开。</p>';
+ const slot=gOn()?'<div id="gslot" data-k="wide"></div>'+(gAcc()?'<p class="mut small">现在是累计模式：怪物只追、会逼近，但不咬人。</p>':''):'<p class="mut small">夜攀关着：怪物不会出现在画面里，被咬也只记下来、不扣生命。想看怪物追你，在"设置 → 夜攀"里打开。</p>';
  const res={done:'完成',fail:'失败',quit:'失败（放弃）'};
  return`${slot}<p class="mut small" style="margin:12px 0 16px">每个有截止日的项目，都有一只怪物在岩壁下面追你。今天推进了，它就离你远一点；一天没推进，它逼近一步；连着第二天还没推进，明早它会咬你一口（−1 生命），之后每多一天没推进就再咬一口。截止前一天进度没到 90%、或者过了截止日还没完成，也会被咬。完成时回头把它打倒，提前完成还有宝藏箱。${gOn()?' <button class="link small" data-act="pj-demo">看演示</button>':''}</p>
  <div class="pjgrid">${on.map(pjCard).join('')}${on.length<PJ_MAX?pjForm():`<section class="card"><p class="mut">同时最多 ${PJ_MAX} 个项目。先完成一个，再加新的。</p></section>`}</div>
