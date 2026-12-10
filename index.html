@@ -46,7 +46,16 @@ body{margin:0;background:var(--paper) var(--bg);color:var(--ink);font:16px/1.55 
 [data-style=note] .brand{font-weight:400;font-size:38px}
 .date{color:var(--mut);font-size:15px}
 .sync{margin-left:auto;font-size:13px;color:var(--mut)}
-nav{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:20px}
+nav{border-bottom:1px solid var(--line);margin-bottom:20px}
+.navrow{display:flex;gap:2px;overflow-x:auto;align-items:center}
+.navsep{flex:none;width:1px;height:20px;background:var(--line);margin:0 8px}
+.navic{flex:none;display:flex;color:var(--mut);margin-right:-6px}.navic svg{width:16px;height:16px}
+.navsp{flex:1 0 8px}
+.navall{flex:none;min-height:40px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer;color:var(--ink);font-size:15px}.navall[aria-expanded=true]{background:var(--acc2)}
+nav a.gear{display:flex;align-items:center;padding:10px 12px}nav a.gear svg{width:20px;height:20px}
+.allsheet{display:grid;gap:10px;padding:14px 2px 18px}
+.allrow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:center}.allrow .lbl{font-size:13px;color:var(--mut)}.allrow .its{display:flex;flex-wrap:wrap;gap:8px}
+.allrow a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:12px;background:var(--acc2);color:var(--ink);text-decoration:none}.allrow a.on{outline:2px solid var(--acc)}
 nav a{flex:none;padding:12px 14px;color:var(--mut);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
 nav a.on{color:var(--ink);border-color:var(--acc);font-weight:600}
 h2{font-family:var(--fh);font-size:21px;margin:0 0 12px;font-weight:600;line-height:1.2}
@@ -898,6 +907,17 @@ const TABS=[['today','今天'],['focus','番茄钟'],['tl','时间轴'],['gal','
 const OPT_TABS={job:'打工',money:'记账',cook:'做饭',proj:'项目追踪',travel:'旅行'};
 const showTab=id=>!OPT_TABS[id]||!!(S.settings&&S.settings.show&&S.settings.show[id]);
 const visTabs=()=>TABS.filter(([id])=>showTab(id));
+/* 上面一排：今天、番茄钟、时间轴一直在；第四个位置跟着时间换（早上星系，傍晚打工和做饭，晚上复盘）；别的都在"全部"里。
+   复盘、周报、Idea、项目是一组（HUB），在这些页面顶上有一排小按钮互相切换 */
+const HUB=['review','week','ideas','proj'];
+const NAV_IC={sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>',dusk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 19h18M6 15a6 6 0 0 1 12 0M12 4v3M4.6 8.6l2 2M19.4 8.6l-2 2"/></svg>',moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>'};
+function slotNow(){const h=LD(Date.now()).getHours();if(h>=4&&h<11)return{k:'am',ic:'sun',tabs:['gal']};if(h>=11&&h<17)return{k:'day',ic:'',tabs:[]};if(h>=17&&h<20)return{k:'eve',ic:'dusk',tabs:['job','cook']};return{k:'night',ic:'moon',tabs:['review']}}
+const tabName=id=>(TABS.find(t=>t[0]===id)||['',''])[1];
+function navHTML(){const sl=slotNow(),tabs=sl.tabs.filter(showTab),cur=HUB.includes(S.tab)?'review':S.tab,fixed=['today','focus','tl'],shown=[...fixed,...tabs],extra=!shown.includes(cur)&&cur!=='setup'?cur:'';
+ const A=id=>`<a href="#${id}" class="${cur===id?'on':''}" ${cur===id?'aria-current="page"':''}>${tabName(id)}</a>`;
+ const groups=[['早上',['gal']],['傍晚',['job','cook','money']],['晚上',HUB],['其他',['travel','setup']]].map(([n,ids])=>[n,ids.filter(showTab)]).filter(g=>g[1].length);
+ return`<div class="navrow">${fixed.map(A).join('')}${tabs.length||extra?'<span class="navsep" aria-hidden="true"></span>':''}${tabs.length&&sl.ic?`<span class="navic" aria-hidden="true">${NAV_IC[sl.ic]}</span>`:''}${tabs.map(A).join('')}${extra?A(extra):''}<span class="navsp"></span><button class="navall" data-act="nav-all" aria-expanded="${!!S.ui.allOpen}">全部</button><a href="#setup" class="gear ${S.tab==='setup'?'on':''}" aria-label="设置" ${S.tab==='setup'?'aria-current="page"':''}>${NAV_IC.gear}</a></div>`
+ +(S.ui.allOpen?`<div class="allsheet">${groups.map(([n,ids])=>`<div class="allrow"><span class="lbl">${n}</span><div class="its">${ids.map(id=>`<a href="#${id}" class="${S.tab===id?'on':''}">${tabName(id)}</a>`).join('')}</div></div>`).join('')}</div>`:'')}
 /* 货币只换符号，不做汇率换算 */
 const CURS=[['CNY','¥','人民币'],['USD','$','美元'],['EUR','€','欧元'],['GBP','£','英镑'],['JPY','¥','日元'],['HKD','HK$','港币'],['TWD','NT$','新台币'],['MOP','MOP$','澳门元'],['AUD','A$','澳元'],['NZD','NZ$','新西兰元'],['CAD','C$','加元'],['SGD','S$','新加坡元'],['KRW','₩','韩元'],['MYR','RM','马来西亚林吉特'],['THB','฿','泰铢'],['CHF','CHF ','瑞士法郎']];
 const curOf=()=>CURS.find(c=>c[0]===(S.settings&&S.settings.cur))||CURS[0];
@@ -2039,13 +2059,14 @@ function render(){
  catCSS();const d=parseD(k),t=tgt(k);
  $id('hdr').innerHTML=`<div class="brand">${MINI_TOMATO}Belay</div><span class="date">${d.getMonth()+1}月${d.getDate()}日 ${WD[d.getDay()]} · ${t?`今日目标 ${t} 小时`:'休息日'}</span><span class="sync" id="sync"></span>`;
  syncUI();
- $id("nav").innerHTML=visTabs().map(([id,n])=>`<a href="#${id}" class="${S.tab===id?'on':''}" ${S.tab===id?'aria-current="page"':''}>${n}</a>`).join('');
+ $id("nav").innerHTML=navHTML();S.lastSlot=slotNow().k;
  const fl=S.ui.flash&&Date.now()<S.ui.flash.until?`<p class="flash" id="flashbox" role="status">${esc(S.ui.flash.msg)}</p>`:'';
  const ban=S.tab==='today'?pjBanner():'';
  const V={today:vToday,focus:vFocus,tl:vTL,travel:vTravel,job:vJob,money:vMoney,cook:vCook,proj:vProj,gal:vGal,ideas:vIdeas,review:vReview,week:vWeek,setup:vSetup}[S.tab]||vToday;
  const aw=['today','focus','tl'].includes(S.tab)?vAway():'',dzc=P.dz?vDzCard():'';
  const tc=S.tab==='today'||S.tab==='focus'?vTripCard(S.tab):'';
- $id('app').innerHTML=ban+fl+dzc+tc+aw+V();gMount();gxMount();
+ const hubT=['week','ideas','proj'].includes(S.tab)?vRevTabs():'';
+ $id('app').innerHTML=ban+fl+dzc+tc+aw+hubT+V();gMount();gxMount();
  if(S.tab==='focus'){P.lastClock='';P.lastKey='';renderTips()}
  ptick(true)}
 function vError(){return`<section class="card"><h2>读不到记录</h2><p>${esc(S.err)}</p><div class="row"><button class="btn pri" data-act="retry">再试一次</button></div></section>`}
@@ -2479,7 +2500,8 @@ function weekPva(mon){const a=dayStart(mon),b=dayStart(addDays(mon,7)),g={};
 function vWeekPva(mon){const G=weekPva(mon);if(!G.length)return`<section class="card" style="margin-bottom:20px"><h2>做一件事到底要多久</h2><p class="mut small" style="margin:0">这周还没有"标了预计时间、计过时、而且做完了"的任务。做完几件，这里会按工厂和小类别告诉你：估的时间和实际差多少。</p></section>`;
  const worst=G.filter(([,o])=>o.s/o.e>1.2).sort((x,y)=>y[1].s/y[1].e-x[1].s/x[1].e)[0];
  return`<section class="card" style="margin-bottom:20px"><h2>做一件事到底要多久</h2><p class="mut small" style="margin-top:0">这周做完的任务里，标了预计时间、也计了时的那些，按工厂（没有工厂的按小类别）加起来。每座工厂的完整历史在"星系"页点工厂看。</p>${pvaRows(G.map(([k,o])=>({t:`${k||'没分小类别'}（${o.n} 件）`,est:o.e,sp:o.s,done:false,sub:''})))}${worst?`<p class="small" style="margin:12px 0 0">估「${esc(worst[0]||'没分小类别')}」的任务时，可以在心里乘 <b>${(worst[1].s/worst[1].e).toFixed(1)}</b>。</p>`:'<p class="small" style="margin:12px 0 0">这周估得挺准。</p>'}</section>`}
-function vRevTabs(){const tm=S.ui.revTab==='tm';return`<div class="row revtabs" role="tablist"><button class="chip ${tm?'':'on'}" role="tab" aria-selected="${!tm}" data-act="rev-tab" data-v="">今天复盘</button><button class="chip ${tm?'on':''}" role="tab" aria-selected="${tm}" data-act="rev-tab" data-v="tm">明天计划</button></div>`}
+function vRevTabs(){const rv=S.tab==='review',tm=rv&&S.ui.revTab==='tm',items=[['','今天',rv&&!tm],['tm','明天',tm],['week','周报',S.tab==='week'],['ideas','Idea',S.tab==='ideas'],...(showTab('proj')?[['proj','项目',S.tab==='proj']]:[])];
+ return`<div class="row revtabs" role="tablist">${items.map(([v,n,on])=>`<button class="chip ${on?'on':''}" role="tab" aria-selected="${on}" data-act="hub" data-v="${v}">${n}</button>`).join('')}</div>`}
 /* 复盘 → 明天：和"今天"页一样排任务（必做、想做、总任务栏），不放固定流程和分心预案 */
 function vTomorrow(){const k=addDays(today(),1),d=S.days[k],dt=parseD(k),t=tgt(k);if(!d)return vRevTabs()+'<p class="mut">正在读取明天…</p>';
  return`${vRevTabs()}<p class="mut small" style="margin:0 0 14px">${dt.getMonth()+1}月${dt.getDate()}日 ${WD[dt.getDay()]} · ${t?`目标 ${t} 小时`:'休息日'}。排好明天的事，明早打开"今天"就是这些。总任务栏里没做完的都能拖过来，今天没做完的也在里面（标着"今天的"）。</p>
@@ -2698,6 +2720,8 @@ const ACT={
  'distr-what':b=>{S.ui.distrWhat=b.dataset.w;render()},
  'distr-save':()=>{const d=curDay();d.distr.push({t:Date.now(),what:S.ui.distrWhat,doing:String(S.ui.ddoing??defaultDoing()).trim()});saveDay(today());S.ui.distrOpen=false;S.ui.ddoing=null;S.ui.flash={msg:'记下了。现在定 10 分钟，只做下一个最小的动作。',until:Date.now()+7000};render()},
  'note-add':()=>{const v=S.ui.note.trim();if(!v){$id('noteerr').textContent='先写点什么';$id('note')?.focus();return}curDay().notes.push({t:Date.now(),text:v});S.ui.note='';saveDay(today());render()},
+ 'hub':b=>{const v=b.dataset.v||'';if(v===''||v==='tm'){S.ui.revTab=v;S.ui.tkMenu=null;S.ui.tg=null;S.ui.tkEdit=null;if(S.tab==='review'){render();window.scrollTo(0,0)}else location.hash='#review'}else location.hash='#'+v},
+ 'nav-all':()=>{S.ui.allOpen=!S.ui.allOpen;$id('nav').innerHTML=navHTML()},
  'rev-tab':b=>{S.ui.revTab=b.dataset.v||'';S.ui.tkMenu=null;S.ui.tg=null;S.ui.tkEdit=null;render();window.scrollTo(0,0)},
  move:()=>{const k=today(),d=S.days[k],tm=S.days[addDays(k,1)];let n=0;d.three.forEach(x=>{if(x.t.trim()&&!x.done&&!x.moved){const slot=tm.three.find(y=>!y.t.trim());if(slot){slot.t=x.t;slot.est=x.est;slot.sub=x.sub||'';if(x.tid)slot.tid=x.tid;x.moved=true;n++}}});saveDay(k);saveDay(addDays(k,1));S.ui.flash={msg:n?`挪了 ${n} 件到明天。`:'明天的三件事已经满了，先删掉一件再挪。',until:Date.now()+7000};render()},
  'rev-done':()=>{const d=curDay();d.rev.done=!d.rev.done;saveDay(today());render()},
@@ -3556,14 +3580,14 @@ Object.assign(CH,{
   try{const p=parseBackup(await f.text());const cur=await allDocs();p.name=f.name;p.curDays=Object.keys(cur).filter(k=>k.startsWith('d-')).length;S.ui.imp=p;S.ui.impBk=!p.curDays}catch(e){S.ui.imp=null;S.ui.impMsg=e&&e.message||'读不了这个文件'}
   render();const bx=$id('impbox')||$id('dataset');if(bx)bx.scrollIntoView({block:'start'})}});
 async function safeLoadWeek(){try{await loadWeek(S.ui.weekOf||monday(today()))}catch(e){S.err=errMsg(e);syncUI()}}
-async function route(){const h=location.hash.slice(1);S.tab=visTabs().some(t=>t[0]===h)?h:"today";if(S.tab!=='job')S.ui.jobDay=null;if(S.ui.fc)ckClose();if(S.ui.lf)lClose();S.ui.delKey=null;if(S.tab!=='focus'){S.ui.segPre=null;S.ui.dzF=null}S.ui.custT=null;S.ui.pick=null;S.ui.pickTid=null;S.ui.pickFac=null;S.ui.tg=null;S.ui.conv=null;S.ui.tkMenu=null;S.ui.tkEdit=null;closeRing();S.ui.bkMsg='';S.ui.bfOpen=false;S.ui.bfWarn='';S.ui.tlFill=null;S.ui.tlSel=null;S.ui.editDay=S.ui.editDay&&S.tab==='today';if(S.tab!=='review')S.ui.revTab='';
+async function route(){const h=location.hash.slice(1);S.tab=visTabs().some(t=>t[0]===h)?h:"today";if(S.tab!=='job')S.ui.jobDay=null;if(S.ui.fc)ckClose();if(S.ui.lf)lClose();S.ui.delKey=null;if(S.tab!=='focus'){S.ui.segPre=null;S.ui.dzF=null}S.ui.custT=null;S.ui.allOpen=false;S.ui.pick=null;S.ui.pickTid=null;S.ui.pickFac=null;S.ui.tg=null;S.ui.conv=null;S.ui.tkMenu=null;S.ui.tkEdit=null;closeRing();S.ui.bkMsg='';S.ui.bfOpen=false;S.ui.bfWarn='';S.ui.tlFill=null;S.ui.tlSel=null;S.ui.editDay=S.ui.editDay&&S.tab==='today';if(S.tab!=='review')S.ui.revTab='';
  if(S.mode==='cloud'||S.mode==='local'){try{if(S.tab==='review'||S.tab==='today')await loadDay(addDays(today(),1));if(S.tab==='week')await loadWeek(S.ui.weekOf||monday(today()));if(S.tab==='tl')await loadDay(tlDayKey());if(S.tab==='gal')await Promise.all([loadWeek(monday(today())),...[...Array(14)].map((_,i)=>loadDay(addDays(today(),-i)))])}catch(e){S.err=errMsg(e)}}
  render();if(S.ui.scrollTo){const el=$id(S.ui.scrollTo);S.ui.scrollTo=null;if(el)el.scrollIntoView({block:'start'})}else window.scrollTo(0,0)}
 const isEditing=()=>{if(DRG)return true;const a=document.activeElement;return!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
 function tick(){if(S.mode!=='cloud'&&S.mode!=='local')return;
  const k=today();if(k!==S.lastDay){S.lastDay=k;lRunFixed();if(P.away&&dayOf(P.away.t)!==k){P.away=null;saveRun(0)}loadDay(k).then(()=>{if(!isEditing())render()},e=>{S.err=errMsg(e);syncUI()});return}
  if(S.ui.flash&&Date.now()>S.ui.flash.until){S.ui.flash=null;showFlash()}
- const mm=new Date().getMinutes();if(mm!==S.lastMin){const first=S.lastMin<0;S.lastMin=mm;setFly();if(!first&&checkTz()&&!isEditing()){render();return}if(!first&&(S.tab==='today'||S.tab==='tl')&&!isEditing())render()}}
+ const mm=new Date().getMinutes();if(mm!==S.lastMin){const first=S.lastMin<0;S.lastMin=mm;if(S.settings&&S.lastSlot&&slotNow().k!==S.lastSlot&&!isEditing()){S.lastSlot=slotNow().k;$id('nav').innerHTML=navHTML()}setFly();if(!first&&checkTz()&&!isEditing()){render();return}if(!first&&(S.tab==='today'||S.tab==='tl')&&!isEditing())render()}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=ACT[b.dataset.act];if(f){e.preventDefault();Promise.resolve(f(b,e)).catch(err=>{S.err=errMsg(err);syncUI()})}});
 document.addEventListener('input',e=>{const el=e.target;if(el.dataset.in&&IN[el.dataset.in])IN[el.dataset.in](el);else if(el.dataset.be)BE(el)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($id('expov'))closeExport();closeRing()}});
