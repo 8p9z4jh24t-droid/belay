@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-style="tomato">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Belay 每日计划</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -198,7 +198,9 @@ body.dragging .tlist.dover{outline:2.5px dashed var(--acc);outline-offset:4px}
 .ptag{display:inline-block;font-size:11px;padding:0 6px;border-radius:6px;border:1px solid var(--line)}
 .qlist li.wait b{color:var(--mut)}.wtxt{display:block;color:var(--warn)}
 .sgroup{font-size:13px;color:var(--mut);margin:14px 0 8px}
-.flash{background:var(--acc2);border-radius:var(--r);padding:12px 16px;margin:0 0 16px}
+/* 提示浮在页面上面，不占位置：出现、消失都不会把页面推上推下 */
+.flash{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:70;width:max-content;max-width:min(560px,calc(100vw - 32px));margin:0;background:var(--acc2);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.14);pointer-events:none}
+#app input[type=date],#app input[type=time]{font-size:16px}
 .banner{border:1px dashed var(--warn);color:var(--warn);border-radius:var(--r);padding:10px 14px;margin:0 0 16px;font-size:14px}
 .trow{display:grid;grid-template-columns:minmax(0,1fr) 110px 92px;gap:10px;align-items:center;padding:6px 0}
 .rampf{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:6px 0 4px}.rampf label{display:flex;align-items:center;gap:6px;white-space:nowrap}.rampf input,.rampf select{width:84px;min-height:40px;text-align:center}.rampf select{width:auto}
@@ -2084,7 +2086,19 @@ function vTravel(){const now=Date.now(),z=zoneAt(now),dz=devTz(),d=trDraft(),L=t
  <section class="card"><h2>行程</h2>${L.length?`<ul class="trlist">${L.map(tr=>{const past=tr.arr<now,cf=S.ui.delKey==='tr'+tr.id;return`<li class="${past?'past':''}"><div><b>${esc(tzCity(tr.from))} → ${esc(tzCity(tr.to))}</b> <span class="small mut">${past?'已经飞过':tripNow(now)===tr?'正在飞':'还没出发'}</span><br><span class="small">${fmtIn(tr.dep,tr.from)} 起飞 · ${esc(tzCity(tr.to))}当地 ${fmtIn(tr.arr,tr.to)} 到 · 飞 ${durTxt(tr.arr-tr.dep)}</span><br><span class="small mut">${esc(diffSay(tr))}</span>${past?'':`<details class="small" style="margin-top:6px"><summary>倒时差安排</summary><ul class="hint">${jetPlan(tr).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`}</div><button class="x ${cf?'warn':''}" data-act="trip-del" data-id="${esc(tr.id)}" aria-label="删掉这次飞行">${cf?'删?':'×'}</button></li>`}).join('')}</ul>${L.some(x=>x.arr<now)?'<p class="mut small">删掉已经飞过的行程，那几天的时间轴会按出发地的时间显示。</p>':''}`:'<p class="mut small">还没有行程。先记一次飞行吧。</p>'}</section></div>
  <section class="card" style="margin-top:20px"><h2>Belay 怎么帮你过时差</h2><ul class="hint"><li>出发前 3 天开始，"今天"页会告诉你今晚该早睡还是晚睡、大概几点。</li><li>起飞到落地这段，整个应用换成天空的样子；"今天"和番茄钟旁边会出现缓解坐飞机不适的小建议和放松的话。</li><li>落地后按当地时间记录。以前的日子还是按当时所在地的时间显示，时间轴上会画出飞行的那段，标出时钟拨快、拨慢了多少。</li><li>没填行程也没关系：iPad 的时区一变，Belay 会自己发现。</li></ul></section>`}
 function setFly(){const f=S.settings&&tripNow();let v='';if(f){const h=inTz(Date.now(),f.to).getHours();v=h>=19||h<6?'2':'1'}if(BD.dataset.fly!==v)BD.dataset.fly=v}
-function render(){
+/* 防弹跳：iPad 的 Safari 没有"滚动锚定"——屏幕上面的内容变高变矮时，页面不会自己拉回原位，看起来就是弹了一下。
+   所以 render() 重画前先记住屏幕顶上第一块看得到的东西（带 data-act / id / 标题这类认得出来的），重画完把它放回原来的屏幕位置。
+   滚到最顶上、或者换了页面时不管（和浏览器自己的规矩一样）。星系页是一整块画布，也不管。 */
+const ANC_SEL='#app [id],#app [data-act],#app [data-ch],#app [data-in],#app [data-fold],#app h2,#app h3,#app summary';
+const ANC_AT=['id','data-act','data-ch','data-in','data-fold','data-i','data-src','data-k','data-id','data-v','data-f','data-n','data-scope'];
+function ancKey(e){const at=ANC_AT.filter(a=>e.hasAttribute(a));const sel='#app '+e.tagName.toLowerCase()+at.map(a=>`[${a}="${CSS.escape(e.getAttribute(a))}"]`).join('');const tx=at.length?null:(e.textContent||'').trim().slice(0,40);
+ const L=[...document.querySelectorAll(sel)].filter(x=>tx==null||(x.textContent||'').trim().slice(0,40)===tx);return{sel,tx,i:L.indexOf(e)}}
+function ancFind(k){const L=[...document.querySelectorAll(k.sel)].filter(x=>k.tx==null||(x.textContent||'').trim().slice(0,40)===k.tx);return L[k.i]||null}
+function ancGrab(){if(S.tab==='gal'||S.ancTab!==S.tab||window.scrollY<=0)return null;const top=($id('nav')&&getComputedStyle($id('nav')).position==='sticky')?$id('nav').getBoundingClientRect().bottom:0;
+ for(const e of document.querySelectorAll(ANC_SEL)){const r=e.getBoundingClientRect();if(!r.height||r.bottom<=top)continue;if(r.top>innerHeight)break;if(r.top>=top-1&&!e.closest('.govbg,[hidden]'))return{k:ancKey(e),top:r.top}}return null}
+function ancPut(a){if(!a)return;try{const e=ancFind(a.k);if(!e)return;const d=e.getBoundingClientRect().top-a.top;if(Math.abs(d)>=1)window.scrollBy(0,d)}catch(err){}}
+function render(){const anc=ancGrab();try{render0()}finally{S.ancTab=S.tab;ancPut(anc)}}
+function render0(){
  const st=S.settings;document.documentElement.dataset.style=theme();if(st)setFly();
  const k=today();
  if(S.mode==='loading'||S.mode==='error'||!st){$id('hdr').innerHTML='<div class="brand">Belay</div><span class="date">正在打开…</span>';$id('nav').innerHTML='';$id('app').innerHTML=S.mode==='error'?vError():'<p class="mut">正在读取记录…</p>';return}
@@ -2279,7 +2293,8 @@ function tmeta(src,i,x){if(src!=='pool'&&!tkOpenK(src,i))return'';const t=slotTa
 function pBadge(t){const ok=PK()===today(),od=S.days[ok?addDays(today(),1):today()];return od&&dayRefs(od).has(t.id)?`<span class="ptag"><span class="pday">${ok?'已排进明天':'今天的'}</span></span>`:''}
 function ptag(t){const sp=spentMin(t.id),pj=pjOfFac(t.fac),ok=PK()===today(),od=S.days[ok?addDays(today(),1):today()],on=od&&dayRefs(od).has(t.id),bits=[on?`<span class="pday">${ok?'已排进明天':'今天的'}</span>`:'',t.sub?`<b>${tagTxt(t.sub,t.fac)}</b>`:'',+t.est?'预计 '+fmtMin(+t.est):'',sp?'已用 '+fmtMin(sp):'',pj?'⚔ '+esc(pj.name):''].filter(Boolean);return`<button class="ptag" data-act="tk-edit" data-id="${esc(t.id)}">${bits.length?bits.join(' · ')+' ✎':'＋ 归类、预计时间'}</button>`}
 /* 任务的详情（归类、预计、量、已用）平时收起来，点行尾的小箭头才展开；没归类的箭头上有个小点 */
-const tkOpenK=(src,i)=>S.ui.tkOpen===src+':'+i||!!(S.ui.tg&&S.ui.tg.src===src&&String(S.ui.tg.i)===String(i));
+/* 详情可以同时开好几个（开一个不收别的，不然下面的任务会突然往上跳） */
+const tkOpenK=(src,i)=>!!(S.ui.tkOpen&&S.ui.tkOpen[src+':'+i])||!!(S.ui.tg&&S.ui.tg.src===src&&String(S.ui.tg.i)===String(i));
 const CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 function TMORE(src,i,x){const t=slotTask(x),sub=(t&&t.sub)||x.sub,o=tkOpenK(src,i);return`<button class="tmore ${sub?'':'q'}" data-act="tk-open" data-k="${src}:${esc(i)}" aria-expanded="${o}" aria-label="${o?'收起详情':'看详情：归类和预计'}${sub?'':'（还没归类）'}">${CHEV}</button>`}
 function slotOf(src,i){const d=planDay();return src==='must'?d.three[+i]:src==='want'?d.want[+i]:null}
@@ -2885,7 +2900,7 @@ Object.assign(ACT,{
  'cpx-cat':b=>{const x=S.ui.cpx||(S.ui.cpx={}),k=b.dataset.ctx;x[k]=x[k]===b.dataset.c?null:b.dataset.c;render()},
  'ring-pick':b=>{const cx=b.dataset.ctx;if(cx==='tlf'||cx==='tle'){const T=cx==='tlf'?S.ui.tlFill:S.ui.tlSel;closeRing();if(T){T.a=b.dataset.n;T.tid=b.dataset.tid||null;T.fac=b.dataset.fac||'';T.err=''}(S.ui.cpx||(S.ui.cpx={})).tl=null;render();return}const n=b.dataset.n,tid=b.dataset.tid||null,t=tid&&taskById(tid);closeRing();S.ui.pick=n;S.ui.pickTid=t?tid:null;S.ui.pickFac=t?t.fac||null:b.dataset.fac||null;S.ui.cpOpen=actCat(n);S.ui.custT=null;if(t){S.ui.label=t.t;const li=document.querySelector('[data-in="tlabel"]');if(li)li.value=t.t}const a=$id('acts');if(a)a.innerHTML=actChips();ptick(true)},
  'ring-x':()=>closeRing(),
- 'tk-open':b=>{const k=b.dataset.k;S.ui.tkOpen=S.ui.tkOpen===k?null:k;if(S.ui.tg&&S.ui.tkOpen!==S.ui.tg.src+':'+S.ui.tg.i)S.ui.tg=null;render()},
+ 'tk-open':b=>{const k=b.dataset.k,O=S.ui.tkOpen||(S.ui.tkOpen={});if(O[k]||tkOpenK(...k.split(':'))){delete O[k];if(S.ui.tg&&S.ui.tg.src+':'+S.ui.tg.i===k)S.ui.tg=null}else O[k]=true;render()},
  'tk-edit':b=>{S.ui.tkEdit=S.ui.tkEdit===b.dataset.id?null:b.dataset.id;render()},
  'tg-open':b=>{const g=S.ui.tg,src=b.dataset.src,i=b.dataset.i;if(g&&g.src===src&&String(g.i)===i){S.ui.tg=null;render();return}const t=tgTask(src,i);if(!t){S.ui.tg=null;flash('先写下任务，再归类。');return}S.ui.tg={src,i,c:t.sub?actCat(t.sub):'',a:t.sub||''};if(src==='pool')S.ui.tkEdit=i;saveDay(PK(),300);render()},
  'tg-c':b=>{const g=S.ui.tg;if(!g)return;g.c=g.c===b.dataset.c?'':b.dataset.c;g.a='';render()},
@@ -3772,9 +3787,9 @@ const CH_SYN=[[/午饭|晚饭|早饭|早餐|午餐|晚餐|吃饭|夜宵/,'吃饭
 const chActOpts=f=>(S.settings.acts||[]).map(a=>({l:a.n,f:()=>f(a.n)}));
 /* 快照：撤销时整份放回去 */
 function chSnap(o){const J=x=>x==null?x:JSON.parse(JSON.stringify(x)),b={};
- (o.days||[]).forEach(k=>{b['d'+k]=J(S.days[k])});if(o.tasks)b.tasks=J(S.tasks);if(o.proj)b.proj=J(S.proj);if(o.set)b.set=J(S.settings);(o.ly||[]).forEach(y=>{b['y'+y]=J(LY(y))});if(o.run)b.run=J({cur:P.cur,prev:P.prev});
+ (o.days||[]).forEach(k=>{b['d'+k]=J(S.days[k])});if(o.tasks)b.tasks=J(S.tasks);if(o.proj)b.proj=J(S.proj);if(o.set)b.set=J(S.settings);(o.ly||[]).forEach(y=>{b['y'+y]=J(LY(y))});if(o.run)b.run=J({cur:P.cur,prev:P.prev,away:P.away});
  return()=>{(o.days||[]).forEach(k=>{if(b['d'+k]){S.days[k]=normDay(b['d'+k]);saveDay(k,0)}});if(o.tasks){S.tasks=b.tasks;saveTasks(0)}if(o.proj){S.proj=normProj(b.proj);saveProj(0)}if(o.set){S.settings=b.set;saveSet(0)}(o.ly||[]).forEach(y=>{S.lt[y]=b['y'+y];saveLY(y)});
-  if(o.run){const had=!!P.cur;P.cur=b.run.cur;P.prev=b.run.prev;if(P.cur){buildTrack();setMedia()}else if(had){stopTrack(true);P.audio='none';clearMedia()}saveRun(0)}render()}}
+  if(o.run){const had=!!P.cur;P.cur=b.run.cur;P.prev=b.run.prev;P.away=b.run.away||null;if(P.cur){buildTrack();setMedia()}else if(had){stopTrack(true);P.audio='none';clearMedia()}saveRun(0)}render()}}
 /* ---- 各种句子 ---- */
 function chStart(q){q=chTrim(q.replace(/番茄钟|番茄|计时|一下|一会儿?/g,' '));
  const go=(fn,txt)=>{const u=chSnap({days:[today()],run:true});fn();return{txt:'⏱ 开始计时：'+txt,undo:u,link:['focus','去番茄钟']}};
@@ -3848,6 +3863,19 @@ function chRoutine(s){const R=S.settings.routine||[];if(!R.length)return null;co
  const u=chSnap({days:[today()],run:true}),again=!!d.rt[key];d.rt[key]=it.nt?true:t;saveDay(today());let extra='';
  if(it.n==='睡觉'&&P.cur){stopAll();extra=' 番茄钟停了，晚安。'}else if(it.n==='睡觉')extra=' 晚安。';
  return{txt:`✓ ${it.n}${it.nt?'':' '+hhmm(t)}${again?'（改了时间）':''}${extra}`,undo:u}}
+/* 番茄钟的停 / 继续 / 关铃 / 换：和番茄钟页上的按钮做一样的事（停 = tr-stop：记下时长，回来时问中间做了什么） */
+const CH_STOP=/停止|停下|停掉|停一下|先停|停了|^停|暂停|结束|关掉|关了|不做了|不学了|不写了|不看了|不练了|收工|下班了|做完了|学完了|写完了/;
+function chTimer(s){const c=P.cur,tw=/番茄|计时|钟/.test(s),short=s.replace(/[我先就吧了啊呀呢的\s]/g,'').length<=8;
+ const stop=()=>{if(!c)return{txt:'现在没在计时'};const u=chSnap({days:[today()],run:true}),ms=Date.now()-c.s;stopAll(true);return{txt:`■ 停了：${c.kind==='break'?'休息':c.act}${c.label&&c.kind!=='break'?' · '+c.label:''}，${ms<30000?'不到半分钟，没记':'记了 '+durTxt(ms)}。回来打开时会问你中间做了什么。`,undo:u,link:['tl','去时间轴']}};
+ if(/^(?:我)?(?:休息)?(?:好了|完了|结束了?)$|^(?:结束|不)休息|休息(?:好了|完了|结束)|^(?:继续|接着)(?:做|学|写)?(?:刚才的?|吧|了)?$|^回来了$/.test(s)){
+  if(c&&c.kind==='break'&&P.prev){const u=chSnap({days:[today()],run:true}),n=P.prev.act;resumePrev();return{txt:'▶ 继续：'+n,undo:u,link:['focus','去番茄钟']}}
+  if(c&&c.kind==='break')return stop();if(c)return{txt:`一直在计时：${c.act}`};if(!/继续|接着|回来/.test(s))return{txt:'现在没在计时'};
+  const L=(curDay().segs||[]).filter(x=>!x.distr&&x.cat!=='break'&&x.act).sort((a,b)=>b.e-a.e)[0];if(L){const u=chSnap({days:[today()],run:true}),t=L.tid&&taskById(L.tid);startAct(L.act,t?t.id:null,L.fac);return{txt:`▶ 接着刚才的：${L.act}${t?' · '+t.t:L.label&&L.label!=='补记'?' · '+L.label:''}`,undo:u,link:['focus','去番茄钟']}}
+  return{txt:'今天还没计过时。说"开始 + 做什么"就能开始'}}
+ let m;if(m=/^(?:我)?(?:换成|换到|切换到|切到|改成|改做|换去)\s*(.+)$/.exec(s))return chStart(m[1]);
+ if(/^(?:知道了|好的?|收到|别响了|关(?:掉|了)?铃声?|铃声关掉|静音)$/.test(s)){const ri=c&&ringInfo(c,Date.now());if(!ri)return{txt:'现在没有在响'};P.dismissed=ri.key;buildTrack();ptick(true);return{txt:'🔕 好，不响了'}}
+ if(CH_STOP.test(s)&&(tw||short)&&!/开始|开启|启动/.test(s))return stop();
+ return null}
 async function chRun(raw){const s=chNorm(raw);if(!s)return null;let m;
  if(CHT.pend&&CHT.pend.date){const dt=chDate(s);const p=CHT.pend;CHT.pend=null;if(dt)return p.date(dt.k)}CHT.pend=null;
  if(/^(撤销|撤回|取消|刚才那个不要了?)$/.test(s)){const i=CHT.msgs.map(x=>!!(x.undo&&!x.undone)).lastIndexOf(true);if(i<0)return{txt:'没有能撤销的'};chUndo(i);return{txt:'撤销了上一条'}}
@@ -3857,16 +3885,17 @@ async function chRun(raw){const s=chNorm(raw);if(!s)return null;let m;
  if(m=/^(?:我要|帮我)?(?:新建?|建一?个|开一?个|加一?个)\s*(?:新)?项目\s*[:：]?\s*(.*)$/.exec(s))return chProj(m[1]);
  if(m=/^(?:我)?(这周|本周|这个?星期|每周|每个?星期|每礼拜)\s*(?:要|想|的|目标)?\s*(.+)$/.exec(s))return chWeek(/每/.test(m[1]),m[2]);
  if(/^(?:记一笔|记个?账|帮我记)|花了|收入|工资|进账|\d\s*(?:块钱?|元)/.test(s))return chMoney(s);
+ const ctl0=chTimer(s);if(ctl0)return ctl0;
  if(m=new RegExp(CH_T0+'\\s*(?:-|–|—|~|～|到|至)\\s*'+CH_T0).exec(s)){if(/[点:时]/.test(m[0])||/补记/.test(s))return chBack(m,s)}
  const r=chRoutine(s);if(r)return r;
  if(/^(?:我)?(?:要|先)?(?:休息|歇)(?:一下|一会儿?)?(?:了|吧)?$/.test(s)){const u=chSnap({days:[today()],run:true});startBreak();return{txt:'☕ 开始休息',undo:u,link:['focus','去番茄钟']}}
- if(/^(?:停|停止|结束|停下|暂停)(?:番茄钟|计时|一下)?(?:了|吧)?$|^不做了$/.test(s)){if(!P.cur)return{txt:'现在没在计时'};const u=chSnap({days:[today()],run:true});stopAll();return{txt:'■ 停下了',undo:u}}
+ const ctl=chTimer(s);if(ctl)return ctl;
  if(m=/^(?:我)?(?:现在|马上|这就)?(?:要)?(?:开始|开启|启动|继续|开)\s*(.*)$/.exec(s))return chStart(m[1]);
  if(/番茄/.test(s))return chStart(s);
  const g=chMatch(s,{tasks:true});if(g&&g.kind!=='cat'&&s.length<=12)return{txt:`要开始计时「${g.kind==='slot'?g.x.t:g.n}」吗？`,opts:[{l:'开始',f:()=>chStart(g.kind==='slot'?g.x.t:g.n)}]};
  return{txt:'这句我没看懂。可以这样说：',ex:true}}
 /* ---- 画面 ---- */
-const CH_EX=['开始数学分析','今天必做 读书 30页','明天想做 整理笔记','我7点起床了','我洗漱好了','我要睡觉了','下午3点到5点做了数学','记一笔 午饭 25','这周数学 6 小时','新项目 期末复习 12月20号截止 关联数学','我今天要做 背单词 读论文 跑步，其中背单词是必做1，1小时，读论文是想做'];
+const CH_EX=['开始数学分析','今天必做 读书 30页','明天想做 整理笔记','我7点起床了','我洗漱好了','我要睡觉了','停止番茄钟','下午3点到5点做了数学','记一笔 午饭 25','这周数学 6 小时','新项目 期末复习 12月20号截止 关联数学','我今天要做 背单词 读论文 跑步，其中背单词是必做1，1小时，读论文是想做'];
 function chDraw(){const lg=$id('chlog');if(!lg)return;
  const ex=`<div class="chex">${CH_EX.map(x=>`<button class="chip" data-act="ch-ex" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
  lg.innerHTML=(CHT.msgs.length?'':`<div class="chm bot">想做什么，直接说一句。点键盘上的 🎤 可以用说的。<br><span class="mut small">点下面的例子可以先填进去看看：</span>${ex}</div>`)+CHT.msgs.map((x,i)=>x.me?`<div class="chm me">${esc(x.txt)}</div>`:
