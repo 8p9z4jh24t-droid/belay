@@ -1770,7 +1770,7 @@ function gMorning(news){const g=G.st,t=today(),dt=parseD(t),dead=g.dead&&!g.dead
  <h2>早上好 · ${dt.getMonth()+1}月${dt.getDate()}日 ${WD[dt.getDay()]}</h2>
  <section><h3>昨晚</h3><div class="grow2"><canvas class="gmini" data-mini="${last?last.r:'rest'}"></canvas><div><p><b>${esc(head)}</b></p><p>海拔 <b>${Math.floor(alt)} m</b>${gAcc()?'':` · 生命 <span class="ghpbig${g.hp===1?' low':''}">${gHearts(g.hp)}</span>`}</p>${news.length>1?`<ul class="glist">${news.map(ln).join('')}</ul>`:''}</div></div></section>
  ${g.boxes.length?`<section><h3>补给箱</h3><p>有 <b>${g.boxes.length}</b> 个补给箱没开${g.boxes.some(b=>b.type==='perfect')?`（其中完美天箱 ${g.boxes.filter(b=>b.type==='perfect').length} 个）`:''}。</p><button class="btn pri" data-act="g-box">开箱</button></section>`:''}
- ${pjMorning(news)}
+ ${pjMorning(news)}${wkMorning()}
  <section><h3>危险提醒</h3>${danger}${redo}</section>
  <section><h3>近 7 天</h3>${gWeekBars()}</section>
  <section><h3>今天的路线</h3><p>天气：${WXN[gWx(t)]}${gWx(t)==='meteor'?'（看到流星就点一下，许个愿）':''}。</p><p>${ms.length?`${ms.length} 个锚点${est?`，预计 ${fmtMin(est)}`:''}。学习目标 ${tgt(t)?tgt(t)+' 小时，大约 +'+tgt(t)*60*GAME_CFG.mPerMin+' m':'：今天是休息日'}。`:'还没选今天的路线：在"今天必做"写上要挂的锚点。'}</p>${mt}</section>
@@ -3021,7 +3021,7 @@ Object.assign(ACT,{
   if(F.kind!=='manual'&&!v){e.textContent='选一下挂在哪（大类、小类或工厂）';return}if(F.kind!=='manual'&&!(n>0)){e.textContent='写一下这周要多少';return}const name=String(F.name||'').trim()||(v?wkTgtName({tgt:{lv,v}}):'');if(!name){e.textContent='写一下名字';return}
   S.proj.weekly.push({id:uid(),name:name.slice(0,24),kind:F.kind||'time',n:F.kind==='manual'?1:n,u:String(F.u||'').trim().slice(0,8),tgt:{lv:v?lv:'sub',v:v||''},rep:F.rep!==false,from:mon,wk:mon,link:F.link||'',done:{}});S.ui.wkF=null;(S.ui.fold||(S.ui.fold={})).wkadd=false;saveWk();render()},
  'wk-del':b=>{const id=b.dataset.id,w=wkAll().find(x=>x.id===id);if(!w)return;if(S.ui.delKey!=='wk'+id){S.ui.delKey='wk'+id;render();return}S.ui.delKey=null;const mon=monday(today());if(w.rep&&w.from<mon)w.to=addDays(mon,-7);else w.del=true;saveWk();render()},
- 'wk-move':b=>{const w=wkAll().find(x=>x.id===b.dataset.id);if(!w)return;w.wk=monday(today());saveWk();render()},
+ 'wk-move':b=>{const w=wkAll().find(x=>x.id===b.dataset.id);if(!w)return;w.wk=monday(today());saveWk();if(b.closest('#gov')){b.outerHTML='<span class="mut small">挪到这周了</span>';return}render()},
  'wk-plan':b=>{const w=wkAll().find(x=>x.id===b.dataset.id),k=PK(),d=S.days[k];if(!w||!d)return;const mon=monday(k),r=Math.max(0,wkGoal(w)-wkVal(w,mon)),per=r/wkLeftDays(k),est=w.kind==='time'?Math.max(5,Math.round(per*60/5)*5):0;
   const sub=w.tgt.lv==='sub'?w.tgt.v:w.tgt.lv==='fac'?(facById(w.tgt.v)||{}).a||'':'';const t=newTask(w.name,est,sub);if(w.tgt.lv==='fac'&&facById(w.tgt.v))t.fac=w.tgt.v;if(sub)t.man=1;if(est)t.estMan=1;if(w.kind==='qty'&&per>0)t.q=Math.round(per);saveTasks();d.want.push({id:uid(),t:t.t,est:+t.est||0,sub:t.sub||'',done:false,tid:t.id});saveDay(k);flash(`「${w.name}」放进${k===today()?'今天':'明天'}想做了`);render()},
  'g-demo':()=>{location.hash='#today';setTimeout(gDemo,400)},
@@ -3565,6 +3565,11 @@ function vWkCard(){const mon=monday(today()),L=wkList(mon),last=wkAll().filter(w
 function vWkSugg(k){const mon=monday(k),L=wkList(mon).filter(w=>!w.virt&&w.kind!=='manual'&&wkPct(w,mon)<100);if(!L.length)return'';const dl=wkLeftDays(k);
  return`<section class="card wksugg" style="margin-bottom:16px"><h2 style="margin-bottom:6px">本周项目还差</h2>${L.map(w=>{const r=Math.max(0,wkGoal(w)-wkVal(w,mon)),per=r/dl,txt=w.kind==='time'?`明天大约 ${fmtMin(Math.max(5,Math.round(per*60/5)*5))}`:`明天大约 ${Math.max(1,Math.round(per))} ${wkUnit(w)}`;
   return`<div class="row between small" style="gap:8px"><span><b>${esc(w.name)}</b>：还差 ${w.kind==='time'?fmtH(r)+' 小时':Math.round(r*10)/10+' '+wkUnit(w)}，剩 ${dl} 天 → ${txt}</span><button class="btn" data-act="wk-plan" data-id="${esc(w.id)}">放进明天想做</button></div>`}).join('')}</section>`}
+/* 晨间总览里的一段：周一完整（本周项目 + 上周没做完的"挪到这周"），其他日子只一行进度 */
+function wkMorning(){const t=today(),mon=monday(t),L=wkList(mon);const last=t===mon?wkAll().filter(w=>!w.rep&&!w.del&&w.wk===addDays(mon,-7)&&wkPct(w,w.wk)<100):[];if(!L.length&&!last.length)return'';
+ if(t!==mon)return`<section><h3>本周项目</h3><p>${L.map(w=>`${esc(w.name)} ${esc(wkShort(w,mon))}`).join(' · ')} · 还剩 ${wkLeftDays(t)} 天</p></section>`;
+ return`<section><h3>本周项目（新的一周）</h3>${L.length?`<ul class="glist">${L.map(w=>`<li><b>${esc(w.name)}</b> ${w.kind==='manual'?'做完了手动勾':`${wkGoal(w)} ${esc(wkUnit(w))}`}</li>`).join('')}</ul>`:'<p>这周还没有周项目，可以在项目页加。</p>'}
+ ${last.length?`<p><b>上周没做完</b></p>${last.map(w=>`<p class="row between" style="gap:8px"><span>${esc(w.name)} · ${esc(wkTxt(w,w.wk))}</span><button class="btn" data-act="wk-move" data-id="${esc(w.id)}">挪到这周</button></p>`).join('')}`:''}</section>`}
 function vWkReport(mon){const L=wkList(mon);if(!L.length)return'';return`<section class="card" style="margin-bottom:20px"><h2>本周项目</h2>${L.map(w=>`<div class="row between small"><span>${esc(w.name)}</span><span>${esc(wkTxt(w,mon))}${wkPct(w,mon)>=100?' ✓':''}</span></div><div class="meter" style="margin-bottom:10px"><i style="width:${wkPct(w,mon)}%"></i></div>`).join('')}</section>`}
 function vProj(){const on=pjOn(),arch=S.proj.items.filter(p=>p.st!=='on').sort((a,b)=>(b.end||'').localeCompare(a.end||''));
  const slot=gOn()?'<div id="gslot" data-k="wide"></div>'+(gAcc()?'<p class="mut small">现在是累计模式：怪物只追、会逼近，但不咬人。</p>':''):'<p class="mut small">夜攀关着：怪物不会出现在画面里，被咬也只记下来、不扣生命。想看怪物追你，在"设置 → 夜攀"里打开。</p>';
@@ -3806,7 +3811,9 @@ function chPlace(k,t,dst,idx){const d=S.days[k];if(dst==='pool'||!d)return'总�
  d.want.push(Object.assign({id:uid()},sl));return day+'想做'}
 function chMkTask(raw,min){const dd=chDur(raw);min=min||dd.min;const title=chTrim(dd.rest)||chTrim(raw);if(!title)return null;
  const m=chMatch(title);let sub='',fac='';if(m&&m.kind==='fac'){fac=m.f.id;sub=m.f.a}else if(m&&m.kind==='act')sub=m.a;
- const t=newTask(title.slice(0,60),min,sub,fac);if(min)t.estMan=1;const qm=new RegExp(CH_N+'\\s*(页|题|道|篇|章|节|集|课|个|单词|词|km|公里)').exec(title);if(qm&&fac){t.q=cnInt(qm[1])||0;if(!t.q)delete t.q;else if(!min)autoEst(t,true)}return t}
+ const t=newTask(title.slice(0,60),min,sub,fac);if(min)t.estMan=1;const qm=chQty(title);if(qm&&fac){t.q=qm.n||0;if(!t.q)delete t.q;else if(!min)autoEst(t,true)}return t}
+/* 数量（30页、3题）："第二章""第3页"是序号不算，先把它们遮住再找 */
+function chQty(s){const m=s.replace(/第\s*[\d零〇一二两三四五六七八九十百]+/g,x=>'＿'.repeat(x.length));const r=new RegExp(CH_N+'\\s*(页|题|道|篇|章|节|集|课|个|单词|词|km|公里)').exec(m);return r?{n:cnInt(r[1]),u:r[2],i:r.index,s:s.substr(r.index,r[0].length)}:null}
 const chTk=(t,where)=>`${t.t}${t.est?`（${fmtMin(+t.est)}）`:''}`+(where?` → ${where}`:'');
 async function chTasks(day,items){const k=day==='明天'?addDays(today(),1):today();await loadDay(k);const u=chSnap({days:[k],tasks:true}),out=[];
  items.forEach(it=>{const t=chMkTask(it.t,it.min);if(!t)return;out.push(chTk(t,chPlace(k,t,it.dst,it.idx)))});if(!out.length)return{txt:'没看出要做什么'};
@@ -3831,7 +3838,7 @@ function chProj(rest){rest=chNorm(rest);let link='';rest=rest.replace(/(?:关联
  return{txt:`「${name}」哪天截止？点一个，或者直接打日期（比如 12月20号）`,opts:[{l:'这周日',f:()=>pick(addDays(mon,6))},{l:'下周日',f:()=>pick(addDays(mon,13))},{l:'两周后',f:()=>pick(addDays(today(),14))},{l:'一个月后',f:()=>pick(addDays(today(),30))}],pend:{date:pick}}}
 function chWeek(rep,rest){rest=chNorm(rest);let kind='manual',n=1,u='';const d=chDur(rest);
  if(d.min){kind='time';n=Math.round(d.min/60*10)/10;rest=d.rest}else{let m=new RegExp(CH_N+'\\s*(?:次|回|趟)').exec(rest);if(m){kind='count';n=cnInt(m[1]);rest=rest.replace(m[0],' ')}
-  else if(m=new RegExp(CH_N+'\\s*(页|题|道|篇|章|节|集|课|个|单词|词|km|公里)').exec(rest)){kind='qty';n=cnInt(m[1]);u=m[2];rest=rest.replace(m[0],' ')}}
+  else{const q=chQty(rest);if(q){kind='qty';n=q.n;u=q.u;rest=rest.replace(q.s,' ')}}}
  const name0=chTrim(rest.replace(/做完|写完|看完|学完|完成|搞定|要|想|目标|一共|总共|至少|的/g,' '));
  const mk=(tgt,nm)=>{const mon=monday(today()),u2=chSnap({proj:true});let link='';if(tgt&&tgt.lv==='fac'){const p=pjOn().find(p=>(p.facs||[]).includes(tgt.v));if(p)link=p.id}
   const w={id:uid(),name:(nm||name0||'本周项目').slice(0,24),kind,n:kind==='manual'?1:n,u,tgt:tgt||{lv:'sub',v:''},rep,from:mon,wk:mon,link,done:{}};S.proj.weekly.push(w);saveWk();
@@ -3984,6 +3991,8 @@ function gxBuild(){const acts=S.settings.acts||[],cats=acats().filter(([c])=>act
   if(cur&&cur.act===a.n&&!o.ships.some(s=>s.work!=null)){const t=cur.tid&&taskById(cur.tid);o.ships.push({f:facById(cur.fac)?cur.fac:'',tid:cur.tid||'',t:t?t.t:cur.label||'不挑任务',est:t?+t.est||0:0,src:'cur',work:(Date.now()-cur.s)/6e4})}
   o.ships.forEach(s=>{if(s.tid&&GX.fly[s.tid])s.fly=GX.fly[s.tid]});
   o.proj=pjUse()?pjOn().filter(p=>(p.facs||[]).some(fid=>o.fac.some(f=>f.id===fid))).map(p=>({id:p.id,n:p.name,days:pjLeft(p),f:p.facs.filter(fid=>o.fac.some(f=>f.id===fid))})):[];
+  /* 本周进度圈：挂在这颗行星（小类）或它的工厂上的周项目，取平均 */
+  {const W=wkList().filter(w=>!w.virt&&(w.tgt.lv==='sub'?w.tgt.v===a.n:w.tgt.lv==='fac'&&o.fac.some(f=>f.id===w.tgt.v)));o.wk=W.length?W.reduce((s,w)=>s+wkPct(w),0)/W.length/100:null}
   /* 没连到项目的周项目也是一艘战舰（连了的只算那个项目的） */
   wkList().filter(w=>!w.virt&&!w.link&&wkPct(w)<100&&(w.tgt.lv==='fac'?o.fac.some(f=>f.id===w.tgt.v):w.tgt.lv==='sub'&&w.tgt.v===a.n)).forEach(w=>o.proj.push({id:'wk:'+w.id,n:'本周·'+w.name,days:wkLeftDays(today())-1,f:w.tgt.lv==='fac'?[w.tgt.v]:[]}));
   return o});
@@ -4044,7 +4053,9 @@ function gxPlanet(p){const ctx=GX.ctx,[x,y]=gxTs(p.wx,p.wy),r=p.pr*GX.cam.z;if(x
  const at=p.atm.join(','),g=ctx.createRadialGradient(x,y,r*.92,x,y,r*1.2);g.addColorStop(0,`rgba(${at},.3)`);g.addColorStop(1,`rgba(${at},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*1.2,0,7);ctx.fill();
  if(!p.tex){/* 贴图还没算好：先画一个按恒星方向打光的色球 */const sg=ctx.createRadialGradient(x+p.L[0]*r*.5,y+p.L[1]*r*.5,r*.1,x,y,r);sg.addColorStop(0,`rgb(${at})`);sg.addColorStop(1,'rgb(10,12,20)');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();return[x,y,r]}
  const n=r>p.pr*2.5?p.nb:p.ng;if(p.cn!==n||Math.abs(p.rot-p.crot)>.004)gxSphere(p,n);
- ctx.drawImage(p.cv,x-r,y-r,2*r,2*r);return[x,y,r]}
+ ctx.drawImage(p.cv,x-r,y-r,2*r,2*r);gxWkRing(p,x,y,r);return[x,y,r]}
+function gxWkRing(p,x,y,r){if(p.wk==null)return;const ctx=GX.ctx,R=r*1.32+3,lw=Math.max(2,Math.min(5,r*.09));ctx.save();ctx.lineCap='round';ctx.lineWidth=lw;ctx.strokeStyle='rgba(255,255,255,.14)';ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.stroke();
+ if(p.wk>0){ctx.strokeStyle=p.wk>=1?'#7ee0a1':'#ffd166';ctx.beginPath();ctx.arc(x,y,R,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,p.wk));ctx.stroke()}ctx.restore()}
 function gxSurf(p,f,cx,cy,R){const lr=f.lon-p.rot,cl=Math.cos(f.lat),nx=cl*Math.sin(lr),ny=-Math.sin(f.lat),nz=cl*Math.cos(lr);return{x:cx+nx*R,y:cy+ny*R,nx,ny,nz,lit:Math.max(0,nx*p.L[0]+ny*p.L[1]+nz*p.L[2])}}
 function gxCruiserPos(cx,cy,R,j){const b=GX.t*.07+j*Math.PI,ex=R*(1.3+.12*j),ey=R*(.3+.06*j);return{x:cx+Math.cos(b)*ex,y:cy+Math.sin(b)*ey-R*.05,a:Math.atan2(Math.cos(b)*ey,-Math.sin(b)*ex),front:Math.sin(b)>0,sc:1+.15*Math.sin(b)}}
 function gxDraw(){const ctx=GX.ctx,D=GX.data,W=GX.W,H=GX.H;ctx.setTransform(GX.DPR,0,0,GX.DPR,0,0);GX.hits=[];ctx.fillStyle='#04050a';ctx.fillRect(0,0,W,H);ctx.drawImage(GX.bg,0,0,W,H);
