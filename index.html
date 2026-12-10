@@ -347,6 +347,12 @@ body.dragging .chfab,body.chon .chfab{display:none}.wrap{padding-bottom:84px}
 .chm{max-width:90%;padding:9px 13px;border-radius:14px;font-size:15px;line-height:1.5;overflow-wrap:anywhere}.chm.me{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:4px}.chm.bot{align-self:flex-start;background:var(--acc2);border-bottom-left-radius:4px}.chm.undone{opacity:.55}
 .chm .row{gap:6px;margin-top:8px;flex-wrap:wrap}.chm .chip{min-height:36px;padding:4px 12px;font-size:14px}.chex{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chf{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}.chf input{flex:1;min-width:0;font-size:16px}
+.chex .chmore{background:none;border-style:dashed;color:var(--mut)}
+/* 手机：从上面落下来，输入框在最上，下面是回复（最新的在上） */
+.ph .chpanel{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;left:8px;right:8px;width:auto;max-height:min(58vh,520px)}
+.ph .chf{order:1;border-top:0;border-bottom:1px solid var(--line);padding:8px 10px}.ph .chlog{order:2;min-height:0;padding:10px 12px}
+.ph .chhd{padding:4px 6px 4px 14px}
+.chturn{display:flex;flex-direction:column;gap:8px}.ph .chturn+.chturn{padding-top:10px;border-top:1px dashed var(--line)}.ph .chturn:not(:first-child){opacity:.6}
 .fother{margin:6px 0 -6px;font-size:13px;color:var(--mut)}.fns{margin:0;font-weight:600}
 .flinks{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin-top:10px}
 .flogd summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:32px}.flogd summary::-webkit-details-marker{display:none}.flogd[open] summary{margin-bottom:10px}
@@ -3945,14 +3951,21 @@ async function chRun(raw){const s=chNorm(raw);if(!s)return null;let m;
  return{txt:'这句我没看懂。可以这样说：',ex:true}}
 /* ---- 画面 ---- */
 const CH_EX=['开始数学分析','今天必做 读书 30页','明天想做 整理笔记','我7点起床了','我洗漱好了','我要睡觉了','停止番茄钟','下午3点到5点做了数学','记一笔 午饭 25','这周数学 6 小时','新项目 期末复习 12月20号截止 关联数学','我今天要做 背单词 读论文 跑步，其中背单词是必做1，1小时，读论文是想做'];
-function chDraw(){const lg=$id('chlog');if(!lg)return;
- const ex=`<div class="chex">${CH_EX.map(x=>`<button class="chip" data-act="ch-ex" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
- lg.innerHTML=(CHT.msgs.length?'':`<div class="chm bot">想做什么，直接说一句。点键盘上的 🎤 可以用说的。<br><span class="mut small">点下面的例子可以先填进去看看：</span>${ex}</div>`)+CHT.msgs.map((x,i)=>x.me?`<div class="chm me">${esc(x.txt)}</div>`:
+/* 这个钟点最可能说的三句（第一件没做完的必做用真名字） */
+function chEx3(){const h=LD(Date.now()).getHours();let st='开始数学分析';try{const m=(curDay().three||[]).find(x=>x&&x.t&&!x.done);if(m)st='开始'+m.t}catch(e){}
+ return h>=4&&h<11?['我7点起床了',st,'今天必做 读书 30页']:h>=11&&h<17?[st,'下午3点到5点做了数学','记一笔 午饭 25']:h>=17&&h<20?[st,'记一笔 晚饭 30','明天想做 整理笔记']:['我洗漱好了','我要睡觉了','明天想做 整理笔记']}
+function chDraw(){const lg=$id('chlog');if(!lg)return;const ph=isPh(),e3=chEx3(),rest=CH_EX.filter(x=>!e3.includes(x)),C=x=>`<button class="chip" data-act="ch-ex" data-v="${esc(x)}">${esc(x)}</button>`;
+ const ex=`<div class="chex">${e3.map(C).join('')}${CHT.exAll?rest.map(C).join(''):`<button class="chip chmore" data-act="ch-exall">更多说法…</button>`}</div>`;
+ const intro=CHT.msgs.length?'':`<div class="chm bot">想做什么，直接说一句${ph?'':'。点键盘上的 🎤 可以用说的'}。比如：${ex}</div>`;
+ const B=(x,i)=>x.me?`<div class="chm me">${esc(x.txt)}</div>`:
   `<div class="chm bot ${x.undone?'undone':''}">${x.html?x.txt:esc(x.txt)}${x.ex?ex:''}${x.opts&&!x.used?`<div class="row">${x.opts.map((o,j)=>`<button class="chip" data-act="ch-opt" data-i="${i}" data-j="${j}">${esc(o.l)}</button>`).join('')}</div>`:''}
-  ${x.undo?`<div class="row">${x.undone?'<span class="mut small">已撤销</span>':`<button class="chip" data-act="ch-undo" data-i="${i}">撤销</button><button class="chip" data-act="ch-edit" data-i="${i}">改</button>${x.link&&S.tab!==x.link[0]?`<button class="chip" data-act="ch-go" data-i="${i}">${esc(x.link[1])}</button>`:''}`}</div>`:''}</div>`).join('');
- lg.scrollTop=lg.scrollHeight}
-function chShow(on){CHT.open=on;const p=$id('chpanel');if(!p)return;p.hidden=!on;document.body.classList.toggle('chon',on);if(on){chDraw();chVV();const i=$id('chin');if(i)i.focus()}}
-function chVV(){const p=$id('chpanel'),v=window.visualViewport;if(!p||!v)return;const kb=Math.max(0,window.innerHeight-v.height-v.offsetTop);p.style.bottom=kb?`${kb+8}px`:'';p.style.maxHeight=kb?`${Math.max(200,v.height-24)}px`:''}
+  ${x.undo?`<div class="row">${x.undone?'<span class="mut small">已撤销</span>':`<button class="chip" data-act="ch-undo" data-i="${i}">撤销</button><button class="chip" data-act="ch-edit" data-i="${i}">改</button>${x.link&&S.tab!==x.link[0]?`<button class="chip" data-act="ch-go" data-i="${i}">${esc(x.link[1])}</button>`:''}`}</div>`:''}</div>`;
+ /* 手机：输入框在上面，最新的一问一答排在最上 */
+ if(ph){const T=[];CHT.msgs.forEach((x,i)=>{if(x.me||!T.length)T.push([]);T[T.length-1].push(B(x,i))});lg.innerHTML=intro+T.reverse().map(t=>`<div class="chturn">${t.join('')}</div>`).join('');lg.scrollTop=0}
+ else{lg.innerHTML=intro+CHT.msgs.map(B).join('');lg.scrollTop=lg.scrollHeight}}
+function chShow(on){CHT.open=on;const p=$id('chpanel');if(!p)return;p.hidden=!on;document.body.classList.toggle('chon',on);if(!on)CHT.exAll=false;if(on){chDraw();chVV();const i=$id('chin');if(i)try{i.focus({preventScroll:true})}catch(e){i.focus()}}}
+function chVV(){const p=$id('chpanel'),v=window.visualViewport;if(!p||!v)return;const kb=Math.max(0,window.innerHeight-v.height-v.offsetTop);
+ if(isPh()){p.style.bottom='';p.style.top=v.offsetTop>0?`${v.offsetTop+8}px`:'';p.style.maxHeight=kb?`${Math.max(180,v.height-16)}px`:'';p.classList.toggle('kb',kb>0);return}p.style.bottom=kb?`${kb+8}px`:'';p.style.maxHeight=kb?`${Math.max(200,v.height-24)}px`:''}
 if(window.visualViewport){visualViewport.addEventListener('resize',chVV);visualViewport.addEventListener('scroll',chVV)}
 async function chAdd(res,orig){if(!res)return;const m=Object.assign({orig},res);CHT.msgs.push(m);if(res.pend)CHT.pend=res.pend;if(CHT.msgs.length>40)CHT.msgs.splice(0,CHT.msgs.length-40);chDraw();if(res.undo&&!document.querySelector('.lsh'))render()}
 async function chSend(){const i=$id('chin');if(!i)return;const v=i.value.trim();if(!v)return;i.value='';CHT.msgs.push({me:true,txt:v});chDraw();let r;try{r=await chRun(v)}catch(e){r={txt:'出错了：'+errMsg(e)}}await chAdd(r,v)}
@@ -3962,7 +3975,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CHT.open)chShow(fal
 Object.assign(ACT,{
  'ch-open':()=>chShow(true),
  'ch-close':()=>chShow(false),
- 'ch-ex':b=>{const i=$id('chin');if(i){i.value=b.dataset.v;i.focus()}},
+ 'ch-ex':b=>{const i=$id('chin');if(i){i.value=b.dataset.v;try{i.focus({preventScroll:true})}catch(e){i.focus()}}},
+ 'ch-exall':()=>{CHT.exAll=true;chDraw()},
  'ch-undo':b=>chUndo(+b.dataset.i),
  'ch-edit':b=>{const x=CHT.msgs[+b.dataset.i];if(!x)return;chUndo(+b.dataset.i);const i=$id('chin');if(i){i.value=x.orig||'';i.focus()}},
  'ch-go':b=>{const x=CHT.msgs[+b.dataset.i];if(!x||!x.link)return;if(x.link[2])x.link[2]();if(innerWidth<700)chShow(false);if(location.hash==='#'+x.link[0])render();else location.hash=x.link[0]},
