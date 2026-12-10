@@ -85,7 +85,7 @@ nav .nb.on{color:var(--acc);font-weight:600;border:0}.nbi{display:flex}.nbi svg{
 .ph .tlist li.hintli{min-height:0}
 .ph details.tlsum>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;cursor:pointer;min-height:40px;list-style:none}.ph details.tlsum>summary::-webkit-details-marker{display:none}.ph details.tlsum>summary::after{content:'›';margin-left:auto;color:var(--mut)}.ph details.tlsum[open]>summary::after{transform:rotate(90deg)}
 .ph .tlnav .btn{padding:6px 10px;min-height:40px;font-size:14px}.ph details.tlsum{padding-top:8px;padding-bottom:8px;margin-bottom:4px}
-.ph .ftask{min-height:52px;padding-top:8px;padding-bottom:8px}.ph .wmore{min-height:36px}
+.ph .ftask{min-height:52px;padding-top:8px;padding-bottom:8px}.ph .gl-chips{padding-right:70px}.ph .wmore{min-height:36px}
 .ph .poolbg{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:57}
 .ph .pool.sheet{position:fixed;left:0;right:0;bottom:0;z-index:58;max-height:80vh;overflow:auto;overscroll-behavior:contain;margin:0;border-radius:22px 22px 0 0!important;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))!important;box-shadow:0 -10px 40px rgba(0,0,0,.2)}
 .ph body:has(.pool.sheet) .chfab{display:none}
@@ -4079,13 +4079,15 @@ function gxRefresh(){GX.data=gxBuild();GX.dataT=GX.t;const D=GX.data;if(!D){GX.p
  if(GX.W)gxLayoutPlanets()}
 
 /* ---------- 尺寸和镜头 ---------- */
-function gxResize(){const el=GX.el;if(!el||!el.isConnected)return;const top=el.getBoundingClientRect().top+scrollY,H=Math.max(440,Math.round(innerHeight-top-10));el.style.height=H+'px';
+function gxResize(){const el=GX.el;if(!el||!el.isConnected)return;const nv=isPh()&&$id('nav')?$id('nav').offsetHeight:0,top=el.getBoundingClientRect().top+scrollY,H=Math.max(440,Math.round(innerHeight-top-10-nv));el.style.height=H+'px';
  const cv=el.querySelector('canvas');GX.W=el.clientWidth;GX.H=H;GX.DPR=Math.min(devicePixelRatio||1,2);cv.width=Math.round(GX.W*GX.DPR);cv.height=Math.round(GX.H*GX.DPR);GX.ctx=cv.getContext('2d');
  el.classList.toggle('nar',GX.W<900);gxLayoutPlanets();gxBg();GX.tr=null;GX.cam=gxCamTarget()}
-function gxLayoutPlanets(){const D=GX.data;if(!D||!GX.W)return;const W=GX.W,H=GX.H;GX.G=Math.max(120,Math.min((W/2-64)/.8,(H-150)/.93));GX.sunR=GX.G*(.045+.0025*Math.min(D.h,20));
+function gxLayoutPlanets(){const D=GX.data;if(!D||!GX.W)return;const W=GX.W,H=GX.H,ph=isPh()&&H>W*1.2;
+ /* 手机竖屏：宽度不够，轨道改成竖着的椭圆用满高度，行星放大 2.4 倍、至少 17 像素（原来半径只有 6–14 像素，点不到） */
+ GX.G=ph?Math.max(120,(W/2-50)/.8):Math.max(120,Math.min((W/2-64)/.8,(H-150)/.93));GX.Gy=ph?Math.max(GX.G*.58,Math.min((H-(GX.topH||60)-170)/2/.8,GX.G*1.8)):GX.G*.58;GX.ks=ph?2.4:1;GX.sunR=GX.G*(.045+.0025*Math.min(D.h,20))*(ph?1.5:1);
  const q8=v=>Math.max(16,Math.round(v/8)*8),fr=gxFrame(false);
- D.planets.forEach(p=>{p.pr=GX.G*(.034+.013*Math.sqrt(Math.min(p.h,16)));p.ng=q8(2*p.pr*GX.DPR);p.nb=Math.min(520,q8(2*fr.R*Math.min(GX.DPR,1.5)));gxPos(p)})}
-function gxPos(p){p.wx=Math.cos(p.a)*p.d*GX.G;p.wy=Math.sin(p.a)*p.d*GX.G*.58;const dx=-p.wx,dy=-p.wy,l=Math.hypot(dx,dy)||1,v=[dx/l*.72,dy/l*.72,.69],m=Math.hypot(...v);p.L=v.map(x=>x/m)}
+ D.planets.forEach(p=>{p.pr=GX.G*(.034+.013*Math.sqrt(Math.min(p.h,16)))*(GX.ks||1);if(GX.ks>1)p.pr=Math.max(17,p.pr);p.ng=q8(2*p.pr*GX.DPR);p.nb=Math.min(520,q8(2*fr.R*Math.min(GX.DPR,1.5)));gxPos(p)})}
+function gxPos(p){p.wx=Math.cos(p.a)*p.d*GX.G;p.wy=Math.sin(p.a)*p.d*(GX.Gy||GX.G*.58);const dx=-p.wx,dy=-p.wy,l=Math.hypot(dx,dy)||1,v=[dx/l*.72,dy/l*.72,.69],m=Math.hypot(...v);p.L=v.map(x=>x/m)}
 function gxBg(){const W=GX.W,H=GX.H,b0=document.createElement('canvas');b0.width=W;b0.height=H;const b=b0.getContext('2d'),M=Math.max(W,H);
  [[.18,.28,.7,[90,70,160],.10],[.85,.78,.6,[40,120,140],.08],[.6,.1,.35,[160,80,110],.06]].forEach(([x,y,r,c,a])=>{const g=b.createRadialGradient(x*W,y*H,0,x*W,y*H,r*M);g.addColorStop(0,`rgba(${c},${a})`);g.addColorStop(1,`rgba(${c},0)`);b.fillStyle=g;b.fillRect(0,0,W,H)});
  const t=document.createElement('canvas');t.width=t.height=512;const tc=t.getContext('2d'),r=gxRnd(42);
