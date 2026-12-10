@@ -25,6 +25,17 @@
 - 复盘：一句话总结 + 时间条，其余在"更多"里；晚上回顾问题每天轮换露一个（写过的一直显示，`S.ui.revMore` 全部展开）；备份卡只在 `bkAgo().red` 时出现。周报的明细在 `data-fold="wdet"` 里。
 - 风格"白纸"（`paper`）：卡片无框，只有上方细线；总任务栏是浅色底块；任务行是一行字加细线。
 
+## 手机（窄屏，宽度 ≤ 600px）
+
+- `isPh()`（`PHQ = matchMedia('(max-width:600px)')`），`<html>` 上有 class `ph`；宽度变了会重画。手机专用的 CSS 都写成 `.ph ...`，iPad 排版不动。
+- 导航在底部（`navHTML()` 里 `isPh()` 那一支）：今天 · 番茄钟 · 时间轴 · 时段页（或当前页）· 全部；设置在"全部"弹出的卡片里。图标在 `TAB_IC`，新加页面要补一个图标。
+- 打字时 `body.kbd`（focusin/focusout）把底部栏和说一句按钮藏起来。
+- 说一句：手机上面板从屏幕顶上落下，输入框在最上，回复按一问一答分组、最新的在上（`chDraw` 的 `ph` 分支）。这样输入框不会被键盘挡住，Safari 不会把整页推上去。例句 `chEx3()` 按钟点挑 3 个，其余在"更多说法"（两边都是）。
+- 一屏原则：多的东西只露前几件，其余"还有 N 件"（想做 `S.ui.wantAll`、番茄钟 `S.ui.ftAll`）；总任务栏是必做标题旁的按钮 `.pchip`，打开是底部面板（`S.ui.poolSheet`，不存，换页收起）；时间轴的"这一天的时间"是一行 `details`。这些 `S.ui` 在 `route()` 里复位。
+- 星系：竖屏时 `GX.Gy`（竖向轨道半径）比 `GX.G` 大，行星乘 `GX.ks`（2.4，至少 17 像素）；`gxPos` 用 `GX.Gy`。画面高度扣掉底部导航。
+- 第一次打开（没有 settings 文档）：默认 `theme='paper'`，`S.meta.intro=0` → `introShow(0)` 放 `INTRO` 那几页；看完或跳过记 `S.meta.intro=1`。设置 → 使用说明能再看。
+- 测试：Playwright 用 `isMobile/hasTouch`，390×844、375×667、430×932 都不能横向溢出。
+
 ## 工厂与归类（星系的数据层）
 
 - 层级：大类（`CATS`）→ 小类（`settings.acts`，用名字 `n` 认）→ 工厂（`settings.facs = [{id,n,a,u,done,ct,alias}]`，`a` 是所属小类的名字，`u` 是量的单位，`done` 是完工日期）。小类改名时要同步改 `facs[].a` 和 `tasks.items[].sub`（`actn` 里做了）。
