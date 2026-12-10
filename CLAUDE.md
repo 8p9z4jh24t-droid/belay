@@ -22,7 +22,7 @@
 - 复盘组 `HUB = review / week / ideas / proj`：这些页顶上是 `vRevTabs()`（今天 · 明天 · 周报 · Idea · 项目），按钮 `data-act="hub"`。
 - 今天页：任务详情（`tmeta`）只在 `tkOpenK(src,i)` 为真时渲染（`S.ui.tkOpen = 'must:0'` 之类，或归类面板开着）；行尾的 `TMORE()` 小箭头开关，没归类的带小点。总任务栏用 `S.ui.tkEdit`，平时只显示"已排进明天 / 今天的"小标（`pBadge`）。必做只露出第一个空格（其余 `li.ex` 隐藏，拖动时出现；`tx-c` 写完一件就改 class 露出下一个）。计时条 `vNowBar` 只在计时中出现；分心预案 12 点后没写就不出现；打工那一块 15 点后才出现。
 - 番茄钟：`fm-idle / fm-run / fm-brk` 三种。idle 只有"现在做什么？"（`vFTasks`，点一下 `f-task` 直接开始；没归类的设 `S.ui.nsTid`，选小类时顺手 `setTag`）和"别的事"；run 时换事要点"换一件事"（`S.ui.swOpen`）；休息建议只在 brk 渲染。补记表单只在 `S.ui.segPre` 时出现，外观选择在 `S.ui.skinOpen`。
-- 复盘：一句话总结 + 时间条，其余在"更多"里；晚上回顾问题每天轮换露一个（写过的一直显示，`S.ui.revMore` 全部展开）；备份卡只在 `bkAgo().red` 时出现。周报的明细在 `data-fold="wdet"` 里。
+- 复盘：一句话总结 + 时间条 + 一行"今天有 N 段没记"（`vGaps` / `dayGaps`：起床打卡到睡觉打卡或现在之间 ≥ `GAP_MIN` 分钟的空当，"不补"记在那天 `gapSkip`；点开一段一段补，选法同时间轴：`catPick('gap')` → 圆环 `ctx:'gap'` → `gapDo` / `fillSeg`），其余在"更多"里；"离开时做了什么"卡片（`vAway`）除了星系页每页都出现，也走圆环（`ctx:'away'`）；晚上回顾问题每天轮换露一个（写过的一直显示，`S.ui.revMore` 全部展开）；备份卡只在 `bkAgo().red` 时出现。周报的明细在 `data-fold="wdet"` 里。
 - 风格"白纸"（`paper`）：卡片无框，只有上方细线；总任务栏是浅色底块；任务行是一行字加细线。
 
 ## 手机（窄屏，宽度 ≤ 600px）
