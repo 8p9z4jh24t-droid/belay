@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-style="tomato">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Belay 每日计划</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -59,6 +59,21 @@ nav a.gear{display:flex;align-items:center;padding:10px 12px}nav a.gear svg{widt
 .allrow a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:12px;background:var(--acc2);color:var(--ink);text-decoration:none}.allrow a.on{outline:2px solid var(--acc)}
 nav a{flex:none;padding:12px 14px;color:var(--mut);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
 nav a.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+/* ---- 手机：底部导航 ---- */
+.ph .top{padding:12px 0 4px;gap:8px}.ph .brand{font-size:22px}.ph .mini{width:24px;height:24px}.ph .date{font-size:13px}
+.ph nav#nav{position:fixed;left:0;right:0;bottom:0;z-index:56;margin:0;border:0;border-top:1px solid var(--line);background:var(--bg);padding:0 env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.ph .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}.ph #app{padding-top:8px}
+.nbar{display:flex}
+nav .nb{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:56px;padding:6px 0 5px;margin:0;border:0;border-radius:0;background:none;color:var(--mut);font:inherit;font-size:11px;line-height:1.2;cursor:pointer;text-decoration:none}
+nav .nb.on{color:var(--acc);font-weight:600;border:0}.nbi{display:flex}.nbi svg{width:25px;height:25px}nav .nb.on .nbi svg{stroke-width:2.2}
+.ph .allbg{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:0}
+.ph .allsheet{position:absolute;left:8px;right:8px;bottom:calc(100% + 8px);z-index:1;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.2);padding:16px 14px}
+.ph .allrow{grid-template-columns:44px minmax(0,1fr)}.ph .allrow a{padding:0 14px;min-height:42px}
+.ph .nbar{position:relative;z-index:1;background:var(--bg)}
+.ph body.kbd nav#nav,.ph body.kbd .chfab{display:none}
+.ph .chfab{bottom:calc(68px + env(safe-area-inset-bottom,0px));right:14px;width:50px;height:50px}
+.ph .updbar{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+.ph .pickbar{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 h2{font-family:var(--fh);font-size:21px;margin:0 0 12px;font-weight:600;line-height:1.2}
 [data-style=note] h2{font-weight:400;font-size:27px;display:inline-block;background:linear-gradient(transparent 58%,var(--hl) 58%);padding:0 4px}
 .h3{font-size:16px;margin:18px 0 8px;font-weight:600}
@@ -940,12 +955,39 @@ const visTabs=()=>TABS.filter(([id])=>showTab(id));
 /* 上面一排：今天、番茄钟、时间轴一直在；第四个位置跟着时间换（早上星系，傍晚打工和做饭，晚上复盘）；别的都在"全部"里。
    复盘、周报、Idea、项目是一组（HUB），在这些页面顶上有一排小按钮互相切换 */
 const HUB=['review','week','ideas','proj'];
+/* 手机（窄屏）：导航在底部，排版更紧。html 上有 class="ph" */
+const PHQ=matchMedia('(max-width:600px)'),isPh=()=>PHQ.matches;
+document.documentElement.classList.toggle('ph',isPh());
+PHQ.addEventListener('change',()=>{document.documentElement.classList.toggle('ph',isPh());S.ui.allOpen=false;if(S.settings&&S.mode!=='loading')render()});
+const SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const TAB_IC={today:SV('<rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 9.2l1.7 1.7 3.3-3.4M8 15.5h8"/>'),
+ focus:SV('<circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.4 1.6M9.5 3.5h5M12 3.5v3"/>'),
+ tl:SV('<path d="M7 3.5v17"/><circle cx="7" cy="8" r="2" style="fill:var(--bg)"/><circle cx="7" cy="16" r="2" style="fill:var(--bg)"/><path d="M11.5 8h8M11.5 16h5.5"/>'),
+ gal:SV('<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3.4" transform="rotate(-22 12 12)"/>'),
+ job:SV('<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V5.2h6v2.3M3.5 12.5h17"/>'),
+ cook:SV('<path d="M4.5 10.5h15v5a4 4 0 0 1-4 4h-7a4 4 0 0 1-4-4zM2.5 10.5h2M19.5 10.5h2M9.5 7.5c0-1.4 1-1.4 1-2.8M13.5 7.5c0-1.4 1-1.4 1-2.8"/>'),
+ money:SV('<rect x="3.5" y="6.5" width="17" height="13" rx="2.5"/><path d="M15.5 13h5M6.5 6.5l8.5-3 1.5 3"/>'),
+ review:SV('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'),
+ week:SV('<path d="M6 19.5v-7M11 19.5v-12M16 19.5v-9M3.5 19.5h17"/>'),
+ ideas:SV('<path d="M9.5 17.5h5M10.5 20.5h3M12 3.5a5.8 5.8 0 0 0-3.4 10.5c.6.5.9 1.1.9 1.9v.6h5v-.6c0-.8.3-1.4.9-1.9A5.8 5.8 0 0 0 12 3.5z"/>'),
+ proj:SV('<path d="M5.5 20.5v-17M5.5 4h11l-2.2 4 2.2 4h-11"/>'),
+ travel:SV('<path d="M20.5 3.5 3.5 10.5l6.8 2.7 2.7 6.8zM10.3 13.2l10.2-9.7"/>'),
+ setup:SV('<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M2.5 12h3M18.5 12h3M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>'),
+ all:SV('<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/>')};
+/* 手机上打字时（键盘开着）把底部栏和圆按钮藏起来 */
+const isTyping=e=>e&&(e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|range|color|file)$/.test(e.type))||e.isContentEditable);
+document.addEventListener('focusin',e=>{if(isTyping(e.target))document.body.classList.add('kbd')});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!isTyping(document.activeElement))document.body.classList.remove('kbd')},60));
 const NAV_IC={sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>',dusk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 19h18M6 15a6 6 0 0 1 12 0M12 4v3M4.6 8.6l2 2M19.4 8.6l-2 2"/></svg>',moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>'};
 function slotNow(){const h=LD(Date.now()).getHours();if(h>=4&&h<11)return{k:'am',ic:'sun',tabs:['gal']};if(h>=11&&h<17)return{k:'day',ic:'',tabs:[]};if(h>=17&&h<20)return{k:'eve',ic:'dusk',tabs:['job','cook']};return{k:'night',ic:'moon',tabs:['review']}}
 const tabName=id=>(TABS.find(t=>t[0]===id)||['',''])[1];
 function navHTML(){const sl=slotNow(),tabs=sl.tabs.filter(showTab),cur=HUB.includes(S.tab)?'review':S.tab,fixed=['today','focus','tl'],shown=[...fixed,...tabs],extra=!shown.includes(cur)&&cur!=='setup'?cur:'';
  const A=id=>`<a href="#${id}" class="${cur===id?'on':''}" ${cur===id?'aria-current="page"':''}>${tabName(id)}</a>`;
  const groups=[['早上',['gal']],['傍晚',['job','cook','money']],['晚上',HUB],['其他',['travel','setup']]].map(([n,ids])=>[n,ids.filter(showTab)]).filter(g=>g[1].length);
+ if(isPh()){const ex=!shown.includes(cur)?cur:'',cells=[...fixed,...(ex?[ex]:tabs)];
+  const B=id=>`<a href="#${id}" class="nb ${cur===id?'on':''}" ${cur===id?'aria-current="page"':''}><span class="nbi" aria-hidden="true">${TAB_IC[id]||''}</span><span class="nbl">${tabName(id)}</span></a>`;
+  return(S.ui.allOpen?`<div class="allbg" data-act="nav-all"></div><div class="allsheet">${groups.map(([n,ids])=>`<div class="allrow"><span class="lbl">${n}</span><div class="its">${ids.map(id=>`<a href="#${id}" class="${S.tab===id||(id==='review'&&HUB.includes(S.tab))?'on':''}">${tabName(id)}</a>`).join('')}</div></div>`).join('')}</div>`:'')
+   +`<div class="nbar">${cells.map(B).join('')}<button class="nb ${S.ui.allOpen?'on':''}" data-act="nav-all" aria-expanded="${!!S.ui.allOpen}"><span class="nbi" aria-hidden="true">${TAB_IC.all}</span><span class="nbl">全部</span></button></div>`}
  return`<div class="navrow">${fixed.map(A).join('')}${tabs.length||extra?'<span class="navsep" aria-hidden="true"></span>':''}${tabs.length&&sl.ic?`<span class="navic" aria-hidden="true">${NAV_IC[sl.ic]}</span>`:''}${tabs.map(A).join('')}${extra?A(extra):''}<span class="navsp"></span><button class="navall" data-act="nav-all" aria-expanded="${!!S.ui.allOpen}">全部</button><a href="#setup" class="gear ${S.tab==='setup'?'on':''}" aria-label="设置" ${S.tab==='setup'?'aria-current="page"':''}>${NAV_IC.gear}</a></div>`
  +(S.ui.allOpen?`<div class="allsheet">${groups.map(([n,ids])=>`<div class="allrow"><span class="lbl">${n}</span><div class="its">${ids.map(id=>`<a href="#${id}" class="${S.tab===id?'on':''}">${tabName(id)}</a>`).join('')}</div></div>`).join('')}</div>`:'')}
 /* 货币只换符号，不做汇率换算 */
