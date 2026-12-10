@@ -760,6 +760,70 @@ body[data-fly="2"]::before{animation-name:skyflow2}@keyframes skyflow2{to{backgr
 .fcl li.have>span:first-child{color:var(--mut);text-decoration:line-through}.fcl li.miss>span:first-child{color:var(--warn);font-weight:600}
 .fcl .chip{min-height:40px;padding:6px 14px;color:var(--ink)}.fcl .chip.on{color:var(--on)}.fcsum{font-weight:600;margin:12px 0 8px}
 .jwl li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}.jwl li>div{display:flex;flex-direction:column;min-width:0}
+/* 星系页（深色，独立于主题） */
+.gal3{position:relative;margin:4px calc(-1*max(4vw,16px)) 0;background:#04050a;color:#e8ecf6;overflow:hidden;border-radius:18px;font-size:15px;line-height:1.5;-webkit-tap-highlight-color:transparent;color-scheme:dark;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+@media(max-width:700px){.gal3{border-radius:0}}
+.gal3 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.gal3 button{color:inherit;cursor:pointer;margin:0;font-size:15px}
+.gl-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 14px;pointer-events:none;z-index:2}
+.gl-top>*{pointer-events:auto}
+.gl-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.gl-btn{height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(200,215,255,.18);background:rgba(8,11,22,.6);color:#b4bedc;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.gl-btn[aria-pressed=true]{border-color:rgba(255,200,120,.7);color:#ffe2b0;background:rgba(70,45,10,.55)}
+.gl-back{color:#e8ecf6;font-weight:600}
+.gal3 button:focus-visible,.gal3 input:focus-visible,.gal3 summary:focus-visible{outline:2px solid #ffb547;outline-offset:2px}
+.gl-crumb{margin-left:auto;color:#9aa5c6;font-size:14px;padding:0 4px;text-shadow:0 1px 3px #000}
+.gl-hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);margin:0;padding:8px 16px;border-radius:20px;background:rgba(8,11,22,.6);color:#c4cce6;font-size:14px;max-width:calc(100% - 32px);width:max-content;text-align:center;pointer-events:none;z-index:2}
+.gl-chips{position:absolute;left:0;right:0;bottom:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 16px;z-index:2}
+.gl-chip{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(200,215,255,.2);background:rgba(8,11,22,.72);display:flex;align-items:center;gap:8px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.gl-chip span{color:#9aa5c6;font-size:13px}
+.gl-new{border-style:dashed;color:#ffe2b0}
+.gl-dot{width:8px;height:8px;border-radius:50%;background:#59607e}
+.gl-dot.on{background:#ffb547;box-shadow:0 0 8px #ffb547}.gl-dot.today{background:#8fd0ff}
+.gl-card{position:absolute;z-index:3;background:rgba(9,12,24,.94);border:1px solid rgba(200,215,255,.14);padding:18px 20px 22px;overflow-y:auto;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);right:12px;top:68px;bottom:12px;width:380px;border-radius:16px;overscroll-behavior:contain}
+.gal3.nar .gl-card{left:0;right:0;bottom:0;top:auto;width:auto;height:58%;border-radius:18px 18px 0 0;padding-bottom:max(22px,env(safe-area-inset-bottom))}
+.gl-card h2{margin:2px 0 6px;font-family:inherit;font-size:26px;line-height:1.15;color:#eef2fb;padding-right:40px;font-weight:700}
+.gl-card h3{margin:20px 0 8px;font-size:15px;display:flex;justify-content:space-between;gap:8px;color:#e8ecf6}
+.gl-card h3 span{font-weight:400;color:#9aa5c6;font-size:13px;text-align:right}
+.gl-path,.gl-sm{margin:0 0 4px;color:#9aa5c6;font-size:13px}
+.gl-tag{font-size:13px;font-weight:400;color:#9aa5c6;border:1px solid rgba(200,215,255,.25);border-radius:10px;padding:1px 8px;vertical-align:middle}
+.gl-now{margin:4px 0;color:#ffd99a;font-size:14px}.gl-now.td{color:#a9dbff}
+.gl-pj{margin:4px 0;color:#c9b8ff;font-size:14px}
+.gl-x{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:22px;border:0;background:transparent;color:#9aa5c6;font-size:24px!important}
+.gl-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.gl-stats div{background:rgba(255,255,255,.04);border:1px solid rgba(200,215,255,.1);border-radius:12px;padding:10px}
+.gl-stats b{display:block;font-size:24px;line-height:1.1;color:#ffcf85;font-variant-numeric:tabular-nums}
+.gl-stats span{display:block;font-size:13px;color:#9aa5c6;line-height:1.35;margin-top:4px}
+.gl-grid,.gl-hrs{display:grid;grid-template-columns:3.4em repeat(18,minmax(0,1fr));gap:2px;align-items:center}
+.gl-grid i{display:block;height:13px;border-radius:2px;background:rgba(255,255,255,.05)}
+.gl-grid em{font-style:normal;font-size:12px;color:#9aa5c6;line-height:13px;white-space:nowrap}
+.gl-hrs{margin-top:4px;font-size:12px;color:#9aa5c6}
+.gl-scroll{overflow-x:auto}
+.gl-card table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.gl-card th{font-weight:400;color:#9aa5c6;text-align:left;font-size:13px;padding:4px 6px 6px 0;border-bottom:1px solid rgba(200,215,255,.12)}
+.gl-card td{padding:6px 6px 6px 0;border-bottom:1px solid rgba(200,215,255,.06);white-space:nowrap;color:#e8ecf6}
+.gl-card td.gl-tn{white-space:normal;min-width:7em}
+.gl-card .n{text-align:right}.gl-card .up{color:#ffad66}.gl-card .dn{color:#8fd0ff}
+.gl-send{display:flex;gap:8px;align-items:center}
+.gal3 input[type=text]{min-height:44px;border-radius:10px;border:1px solid rgba(200,215,255,.22);background:rgba(255,255,255,.06);color:#eef2fb;padding:0 12px;width:100%}
+.gal3 input::placeholder{color:#7d87a6}
+.gl-send>input{flex:1}
+.gl-q{display:flex;align-items:center;gap:6px;color:#9aa5c6;font-size:14px;flex:0 0 auto}.gal3 .gl-q input{width:72px}
+.gl-lab{display:block;color:#9aa5c6;font-size:13px;margin:10px 0 0}.gl-lab input{margin-top:4px}
+.gl-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.gl-go,.gl-go2{min-height:48px;padding:0 14px;border-radius:12px;font-weight:600}
+.gl-go{border:1px solid rgba(255,190,100,.6);background:rgba(255,170,60,.18);color:#ffe2b0!important;flex:1 1 auto}
+.gl-card>.gl-go{width:100%;margin-top:14px}
+.gl-go2{border:1px solid rgba(200,215,255,.22);background:rgba(255,255,255,.05);color:#d6dcf0!important;flex:1 1 auto}
+.gl-wide{width:100%;margin-top:8px!important}
+.gl-warn{border-color:#ff8a6a;color:#ffb39e!important}
+.gl-mini{min-height:32px;padding:0 10px;border-radius:16px;border:1px solid rgba(255,190,100,.6);background:rgba(255,170,60,.16);color:#ffe2b0!important;font-size:13px!important;margin-left:6px!important}
+.gl-man{margin-top:22px;border-top:1px solid rgba(200,215,255,.1);padding-top:4px}.gl-man summary{color:#b4bedc}
+.gl-tip{position:absolute;z-index:4;max-width:260px;padding:8px 12px;border-radius:10px;background:rgba(9,12,24,.94);border:1px solid rgba(200,215,255,.2);font-size:14px;pointer-events:none;color:#e8ecf6}
+.gl-tip small{display:block;color:#9aa5c6;font-size:13px}
+.gl-toast{position:absolute;z-index:5;left:50%;top:66px;transform:translateX(-50%);padding:8px 16px;border-radius:20px;background:rgba(70,45,10,.92);border:1px solid rgba(255,200,120,.5);color:#ffe2b0;font-size:14px;width:max-content;max-width:calc(100% - 32px);text-align:center}
+.gal3 [hidden]{display:none!important}
+@media(max-width:520px){.gl-crumb{width:100%;margin-left:0}}
 </style>
 </head>
 <body data-st="idle" data-phase="idle" data-face="idle">
@@ -823,7 +887,7 @@ const KN=Object.fromEntries(KINDS);
 const CK=[['idea','想法'],['learn','想学'],['skill','小技能']];const CKN=Object.fromEntries(CK);
 const TOMATO_STYLES=[['tomato','熟番茄','你原来番茄钟的样子'],['green','青番茄','清爽的叶子绿'],['berry','蓝莓味','安静的蓝紫色'],['night','夜读','一直是深色，晚上不刺眼']];
 const OTHER_STYLES=[['min','清晨','极简干净，一眼看清今天'],['note','手账','点阵纸、钢笔蓝、手写标题']];
-const TABS=[['today','今天'],['focus','番茄钟'],['tl','时间轴'],['job','打工'],['money','记账'],['cook','做饭'],['ideas','Idea'],['proj','项目'],['review','复盘'],['week','周报'],['travel','旅行'],['setup','设置']];
+const TABS=[['today','今天'],['focus','番茄钟'],['tl','时间轴'],['gal','星系'],['job','打工'],['money','记账'],['cook','做饭'],['ideas','Idea'],['proj','项目'],['review','复盘'],['week','周报'],['travel','旅行'],['setup','设置']];
 /* 有些页面不是每个人都用（打工、记账、做饭、项目追踪、旅行），在"设置 → 页面和货币"里打开才显示 */
 const OPT_TABS={job:'打工',money:'记账',cook:'做饭',proj:'项目追踪',travel:'旅行'};
 const showTab=id=>!OPT_TABS[id]||!!(S.settings&&S.settings.show&&S.settings.show[id]);
@@ -1972,10 +2036,10 @@ function render(){
  $id("nav").innerHTML=visTabs().map(([id,n])=>`<a href="#${id}" class="${S.tab===id?'on':''}" ${S.tab===id?'aria-current="page"':''}>${n}</a>`).join('');
  const fl=S.ui.flash&&Date.now()<S.ui.flash.until?`<p class="flash" id="flashbox" role="status">${esc(S.ui.flash.msg)}</p>`:'';
  const ban=S.tab==='today'?pjBanner():'';
- const V={today:vToday,focus:vFocus,tl:vTL,travel:vTravel,job:vJob,money:vMoney,cook:vCook,proj:vProj,ideas:vIdeas,review:vReview,week:vWeek,setup:vSetup}[S.tab]||vToday;
+ const V={today:vToday,focus:vFocus,tl:vTL,travel:vTravel,job:vJob,money:vMoney,cook:vCook,proj:vProj,gal:vGal,ideas:vIdeas,review:vReview,week:vWeek,setup:vSetup}[S.tab]||vToday;
  const aw=['today','focus','tl'].includes(S.tab)?vAway():'',dzc=P.dz?vDzCard():'';
  const tc=S.tab==='today'||S.tab==='focus'?vTripCard(S.tab):'';
- $id('app').innerHTML=ban+fl+dzc+tc+aw+V();gMount();
+ $id('app').innerHTML=ban+fl+dzc+tc+aw+V();gMount();gxMount();
  if(S.tab==='focus'){P.lastClock='';P.lastKey='';renderTips()}
  ptick(true)}
 function vError(){return`<section class="card"><h2>读不到记录</h2><p>${esc(S.err)}</p><div class="row"><button class="btn pri" data-act="retry">再试一次</button></div></section>`}
@@ -2852,7 +2916,7 @@ Object.assign(ACT,{
 'act-del':b=>{if(S.settings.acts.length<=1)return;S.settings.acts.splice(+b.dataset.i,1);saveSet();render()},
  'tk-add':()=>{const el=$id('tknew');if(!el)return;const v=el.value.trim();if(!v){el.focus();return}newTask(v);saveTasks();render();setTimeout(()=>$id('tknew')?.focus(),0)},
  'tk-del':b=>{const id=b.dataset.id,key='tk'+id;if(S.ui.delKey!==key){S.ui.delKey=key;render();return}S.ui.delKey=null;S.tasks.items=S.tasks.items.filter(x=>x.id!==id);S.curio.items.forEach(c=>{if(c.task===id){delete c.task;save('curio',S.curio)}});saveTasks();render()},
- 'want-add':()=>{const el=$id('wantnew');if(!el)return;const v=el.value.trim();if(!v){el.focus();return}const t=newTask(v);curDay().want.push({id:uid(),t:v,est:0,done:false,tid:t.id});saveTasks();saveDay(today());render();setTimeout(()=>$id('wantnew')?.focus(),0)},
+ 'want-add':()=>{const el=$id('wantnew');if(!el)return;const v=el.value.trim();if(!v){el.focus();return}const t=newTask(v);curDay().want.push({id:uid(),t:v,est:+t.est||0,sub:t.sub||'',done:false,tid:t.id});saveTasks();saveDay(today());render();setTimeout(()=>$id('wantnew')?.focus(),0)},
  'want-back':b=>moveTask({src:'want',i:b.dataset.i},{dst:'pool'}),
  'pool-tog':()=>{S.meta.poolOpen=S.meta.poolOpen===false;save('meta',S.meta);render()},
  'tk-to':b=>{const m=S.ui.tkMenu;if(!m)return;const[dst,i]=b.dataset.v.split(':');S.ui.tkMenu=null;moveTask({src:m.src,i:m.i,id:m.id},{dst,i:i===''?undefined:i})},
@@ -3477,7 +3541,7 @@ Object.assign(CH,{
   render();const bx=$id('impbox')||$id('dataset');if(bx)bx.scrollIntoView({block:'start'})}});
 async function safeLoadWeek(){try{await loadWeek(S.ui.weekOf||monday(today()))}catch(e){S.err=errMsg(e);syncUI()}}
 async function route(){const h=location.hash.slice(1);S.tab=visTabs().some(t=>t[0]===h)?h:"today";if(S.tab!=='job')S.ui.jobDay=null;if(S.ui.fc)ckClose();if(S.ui.lf)lClose();S.ui.delKey=null;if(S.tab!=='focus'){S.ui.segPre=null;S.ui.dzF=null}S.ui.custT=null;S.ui.pick=null;S.ui.pickTid=null;S.ui.pickFac=null;S.ui.tg=null;S.ui.conv=null;S.ui.tkMenu=null;S.ui.tkEdit=null;closeRing();S.ui.bkMsg='';S.ui.bfOpen=false;S.ui.bfWarn='';S.ui.tlFill=null;S.ui.tlSel=null;S.ui.editDay=S.ui.editDay&&S.tab==='today';
- if(S.mode==='cloud'||S.mode==='local'){try{if(S.tab==='review')await loadDay(addDays(today(),1));if(S.tab==='week')await loadWeek(S.ui.weekOf||monday(today()));if(S.tab==='tl')await loadDay(tlDayKey())}catch(e){S.err=errMsg(e)}}
+ if(S.mode==='cloud'||S.mode==='local'){try{if(S.tab==='review')await loadDay(addDays(today(),1));if(S.tab==='week')await loadWeek(S.ui.weekOf||monday(today()));if(S.tab==='tl')await loadDay(tlDayKey());if(S.tab==='gal')await Promise.all([loadWeek(monday(today())),...[...Array(14)].map((_,i)=>loadDay(addDays(today(),-i)))])}catch(e){S.err=errMsg(e)}}
  render();if(S.ui.scrollTo){const el=$id(S.ui.scrollTo);S.ui.scrollTo=null;if(el)el.scrollIntoView({block:'start'})}else window.scrollTo(0,0)}
 const isEditing=()=>{if(DRG)return true;const a=document.activeElement;return!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
 function tick(){if(S.mode!=='cloud'&&S.mode!=='local')return;
@@ -3497,6 +3561,258 @@ async function init(){S.mode='loading';S.err='';render();S.mode='local';
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
  try{await loadCore();lRunFixed()}catch(e){S.mode='error';S.err='读取记录失败（'+(e&&(e.code||e.message)||'未知')+'）';render();return}
  checkTz();S.lastDay=today();await route();try{const m=sessionStorage.getItem('belay:impDone');if(m){sessionStorage.removeItem('belay:impDone');flash(m)}}catch(e){}setTimeout(dailySnap,4000);if(!S.ticking){S.ticking=true;setInterval(tick,1000);setInterval(()=>ptick(),250)}}
+/* ============ 星系页：大类 = 星系（中间的恒星就是大类本身，本周花的时间越多越亮），小类 = 行星，工厂在行星表面，
+   今天没做完的必做/想做 = 小飞船（停在它的工厂上，没有工厂就绕着行星飞），项目 = 战舰（绕着它针对的工厂所在的行星）。
+   画在一块 canvas 上（2.5D）：行星贴图用噪声现算（一帧算一张，不卡），球体逐像素按恒星方向打光。
+   GX.el 是常驻的一块（canvas + 按钮层），render() 时由 gxMount() 放回页面；只有在"星系"页、页面可见时才跑动画。 */
+const GX={el:null,g:'',view:'gal',pl:null,fac:'',t:0,cam:null,tr:null,hits:[],raf:0,W:0,H:0,DPR:1,G:300,sunR:30,bg:null,pat:null,TWK:[],cache:{},fly:{},tipT:0,toastT:0,last:0,cardT:0,dataT:0,data:null,del:'',down:null};
+const GX_TYPES=['ocean','jungle','gas','violet','lava','ice','desert'];
+const GX_ATM={ocean:[110,170,255],jungle:[120,220,190],gas:[255,205,150],violet:[205,160,255],lava:[255,130,70],ice:[180,220,255],desert:[255,195,140]};
+const gxRnd=seed=>{let s=seed%2147483647;if(s<=0)s+=2147483646;return()=>(s=s*16807%2147483647)/2147483647};
+const gxHash=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))%2147483647;return h};
+const gxL=(a,b,t)=>a+(b-a)*t,gxC=(v,a,b)=>Math.max(a,Math.min(b,v));
+const gxMix=(a,b,t)=>[gxL(a[0],b[0],t),gxL(a[1],b[1],t),gxL(a[2],b[2],t)];
+const gxRamp=(st,t)=>{if(t<=st[0][0])return st[0][1];for(let i=1;i<st.length;i++)if(t<=st[i][0])return gxMix(st[i-1][1],st[i][1],(t-st[i-1][0])/(st[i][0]-st[i-1][0]));return st[st.length-1][1]};
+const GX_RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const GX_PERM=new Uint8Array(512),GX_VAL=new Float32Array(256);
+{const r=gxRnd(7),p=[...Array(256).keys()];for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1));[p[i],p[j]]=[p[j],p[i]]}for(let i=0;i<512;i++)GX_PERM[i]=p[i&255];const r2=gxRnd(11);for(let i=0;i<256;i++)GX_VAL[i]=r2()}
+const gxFade=t=>t*t*(3-2*t);
+function gxVn(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),u=gxFade(x-X),v=gxFade(y-Y),w=gxFade(z-Z),P=GX_PERM,V=GX_VAL;
+ const h=(i,j,k)=>V[P[P[P[(X+i)&255]+((Y+j)&255)]+((Z+k)&255)]];
+ const a=gxL(h(0,0,0),h(1,0,0),u),b=gxL(h(0,1,0),h(1,1,0),u),c=gxL(h(0,0,1),h(1,0,1),u),d=gxL(h(0,1,1),h(1,1,1),u);
+ return gxL(gxL(a,b,v),gxL(c,d,v),w)}
+function gxFbm(x,y,z,o){let s=0,a=.5,f=1,n=0;for(let i=0;i<o;i++){s+=a*gxVn(x*f,y*f,z*f);n+=a;f*=2.03;a*=.5}return s/n}
+const gxCloud=(c,x,y,z)=>{const q=gxFbm(x*3+20,y*3,z*3,4);return q>.56?gxMix(c,[250,252,255],Math.min(.9,(q-.56)*4)):c};
+const GX_TEX={
+ ocean:(x,y,z,lat)=>{const h=gxFbm(x*2.2+5,y*2.2,z*2.2,5);let c=h<.52?gxRamp([[.3,[8,28,68]],[.52,[28,92,150]]],h):gxRamp([[.52,[190,175,125]],[.56,[72,122,62]],[.66,[48,88,44]],[.76,[118,108,88]],[.84,[232,234,240]]],h);if(Math.abs(lat)>1.22-h*.35)c=[232,238,246];return gxCloud(c,x,y,z)},
+ jungle:(x,y,z)=>{const h=gxFbm(x*2.4+1,y*2.4,z*2.4,5);const c=h<.45?gxRamp([[.2,[10,40,62]],[.45,[22,100,112]]],h):gxRamp([[.45,[64,112,42]],[.58,[30,80,32]],[.72,[88,118,50]],[1,[150,146,96]]],h);return gxCloud(c,x,y,z)},
+ gas:(x,y,z)=>{const n=gxFbm(x*1.5,y*1.5+3,z*1.5,4);return gxRamp([[-1,[150,95,60]],[-.3,[215,170,120]],[.3,[240,222,188]],[1,[188,118,70]]],Math.sin(y*11+n*5))},
+ violet:(x,y,z)=>{const n=gxFbm(x*1.6+4,y*1.6,z*1.6,4);return gxRamp([[-1,[70,40,110]],[-.2,[150,92,172]],[.4,[216,172,222]],[1,[108,60,140]]],Math.sin(y*9+n*6))},
+ lava:(x,y,z)=>{const n=gxFbm(x*2,y*2,z*2,5),rid=1-Math.abs(gxFbm(x*4+9,y*4,z*4,4)*2-1);let c=gxRamp([[.3,[22,16,16]],[.7,[88,62,52]]],n);if(rid>.84)c=gxMix(c,[255,128,36],Math.min(1,(rid-.84)/.12));return c},
+ ice:(x,y,z)=>{const n=gxFbm(x*2.5,y*2.5,z*2.5,5),rid=1-Math.abs(gxFbm(x*5+3,y*5,z*5,3)*2-1);let c=gxRamp([[.3,[150,180,210]],[.5,[205,225,240]],[.7,[246,250,255]]],n);if(rid>.9)c=gxMix(c,[86,138,190],Math.min(1,(rid-.9)*7));return c},
+ desert:(x,y,z)=>{const n=gxFbm(x*2.2+2,y*2.2,z*2.2,5)+Math.sin(x*28+y*9)*.015;return gxRamp([[.3,[118,58,30]],[.45,[188,108,58]],[.58,[222,160,100]],[.72,[240,212,160]]],n)}};
+const GX_TW=512,GX_TH=256;
+function gxMakeTex(p){const TW=GX_TW,TH=GX_TH,d=new Uint8ClampedArray(TW*TH*3),f=GX_TEX[p.type],o=(gxHash(p.id)%97)*1.37;
+ for(let j=0;j<TH;j++){const lat=(.5-(j+.5)/TH)*Math.PI,cl=Math.cos(lat),sl=Math.sin(lat);
+  for(let i=0;i<TW;i++){const lon=(i+.5)/TW*Math.PI*2,c=f(cl*Math.cos(lon)+o,sl,cl*Math.sin(lon),lat),k=(j*TW+i)*3;d[k]=c[0];d[k+1]=c[1];d[k+2]=c[2]}}
+ return d}
+const GX_LUTS=new Map();
+function gxLut(n){if(GX_LUTS.has(n))return GX_LUTS.get(n);const TW=GX_TW,TH=GX_TH,N=n*n,o={row:new Float32Array(N).fill(-1),col:new Float32Array(N),nx:new Float32Array(N),ny:new Float32Array(N),nz:new Float32Array(N),ed:new Float32Array(N)};
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=(i+.5)/n*2-1,y=(j+.5)/n*2-1,r2=x*x+y*y,k=j*n+i;if(r2>1)continue;const z=Math.sqrt(1-r2),lat=Math.asin(-y);
+  o.row[k]=gxC((.5-lat/Math.PI)*TH-.5,0,TH-1.001);o.col[k]=Math.atan2(x,z)/(Math.PI*2)*TW-.5;o.nx[k]=x;o.ny[k]=y;o.nz[k]=z;o.ed[k]=Math.min(1,(1-Math.sqrt(r2))*n*.5)}
+ GX_LUTS.set(n,o);return o}
+function gxSphere(p,n){const TW=GX_TW,TH=GX_TH,L=gxLut(n);if(!p.cv||p.cv.width!==n){p.cv=document.createElement('canvas');p.cv.width=p.cv.height=n;p.cx=p.cv.getContext('2d');p.img=p.cx.createImageData(n,n)}
+ const D=p.img.data,T=p.tex,sh=p.rot/(Math.PI*2)*TW,l=p.L,at=p.atm;
+ for(let k=0;k<n*n;k++){const q=k*4,r=L.row[k];if(r<0){D[q+3]=0;continue}
+  let cf=(L.col[k]+sh)%TW;if(cf<0)cf+=TW;const c0=cf|0,c1=(c0+1)%TW,fx=cf-c0,r0=r|0,r1=Math.min(TH-1,r0+1),fy=r-r0,nz=L.nz[k];
+  const A=(r0*TW+c0)*3,B=(r0*TW+c1)*3,C=(r1*TW+c0)*3,E=(r1*TW+c1)*3,w0=(1-fx)*(1-fy),w1=fx*(1-fy),w2=(1-fx)*fy,w3=fx*fy;
+  const dif=L.nx[k]*l[0]+L.ny[k]*l[1]+nz*l[2],li=(.035+Math.max(0,dif)*1.08)*(.78+.22*nz),rim=Math.pow(1-nz,2.4)*Math.max(0,dif+.35)*.85;
+  for(let ch=0;ch<3;ch++)D[q+ch]=(T[A+ch]*w0+T[B+ch]*w1+T[C+ch]*w2+T[E+ch]*w3)*li+at[ch]*rim;D[q+3]=255*L.ed[k]}
+ p.cx.putImageData(p.img,0,0);p.cn=n;p.crot=p.rot}
+
+/* ---------- 真实数据 → 画面用的对象（行星对象按小类名缓存，贴图、角度、自转都留着） ---------- */
+function gxWeek(){const mon=monday(today()),A={},F={},C={};
+ for(let i=0;i<7;i++){const d=S.days[addDays(mon,i)];if(!d)continue;(d.segs||[]).forEach(x=>{if(x.distr||x.cat==='break')return;const m=Math.max(0,x.e-x.s)/6e4;A[x.act]=(A[x.act]||0)+m;C[x.cat]=(C[x.cat]||0)+m;if(x.fac)F[x.fac]=(F[x.fac]||0)+m})}
+ const c=P.cur;if(c&&c.kind==='act'){const m=(Date.now()-c.s)/6e4;A[c.act]=(A[c.act]||0)+m;C[c.cat]=(C[c.cat]||0)+m;if(c.fac)F[c.fac]=(F[c.fac]||0)+m}
+ return{A,F,C}}
+const gxHex=h=>{const m=/^#?([0-9a-f]{6})$/i.exec(h||'');const n=m?parseInt(m[1],16):0x9aa0aa;return[n>>16&255,n>>8&255,n&255]};
+const gxH=m=>{const h=m/60;return h<10?(Math.round(h*10)/10):Math.round(h)};
+function gxBuild(){const acts=S.settings.acts||[],cats=acats().filter(([c])=>acts.some(a=>a.c===c));if(!cats.length)return null;if(!cats.some(([c])=>c===GX.g))GX.g=cats[0][0];
+ const wm=gxWeek(),d=S.days[today()],cur=P.cur&&P.cur.kind==='act'?P.cur:null,c=GX.g,L=acts.filter(a=>a.c===c),n=L.length;
+ const slots=d?[...d.three.map((x,i)=>({x,src:'must',i})),...(d.want||[]).map((x,i)=>({x,src:'want',i}))]:[];
+ const planets=L.map((a,i)=>{const id='p:'+a.n,o=GX.cache[id]||(GX.cache[id]={}),h=gxHash(a.n);
+  o.id=id;o.n=a.n;if(!o.type){o.type=GX_TYPES[h%7];o.atm=GX_ATM[o.type]}o.d=n===1?.5:.3+.5*i/(n-1);if(o.a==null)o.a=(h%628)/100+i*2.4;if(o.rot==null)o.rot=h%6;o.min=wm.A[a.n]||0;o.h=o.min/60;
+  o.fac=facsOf(a.n).map((f,j)=>{const hh=gxHash(f.id);return{id:f.id,n:f.n,u:f.u||'',done:f.done||'',lat:((hh%100)/100-.5)*1.1,lon:j*2.39+(hh%17)/10,wk:wm.F[f.id]||0}});
+  o.ships=[];slots.forEach(({x,src})=>{if(!x.t||!x.t.trim()||x.done)return;const t=slotTask(x);if((t?t.sub:x.sub)!==a.n)return;const fid=t&&facById(t.fac)?t.fac:'';const w=!!(cur&&cur.tid&&cur.tid===x.tid);o.ships.push({f:fid,tid:x.tid||'',t:x.t.trim(),est:+(t?t.est:x.est)||0,src,work:w?(Date.now()-cur.s)/6e4:null})});
+  if(cur&&cur.act===a.n&&!o.ships.some(s=>s.work!=null)){const t=cur.tid&&taskById(cur.tid);o.ships.push({f:facById(cur.fac)?cur.fac:'',tid:cur.tid||'',t:t?t.t:cur.label||'不挑任务',est:t?+t.est||0:0,src:'cur',work:(Date.now()-cur.s)/6e4})}
+  o.ships.forEach(s=>{if(s.tid&&GX.fly[s.tid])s.fly=GX.fly[s.tid]});
+  o.proj=pjUse()?pjOn().filter(p=>(p.facs||[]).some(fid=>o.fac.some(f=>f.id===fid))).map(p=>({id:p.id,n:p.name,days:pjLeft(p),f:p.facs.filter(fid=>o.fac.some(f=>f.id===fid))})):[];
+  return o});
+ const col=gxHex(catCol(c));
+ return{c,n:(cats.find(x=>x[0]===c)||['',''])[1],sun:gxMix(col,[255,241,214],.55).map(Math.round),min:wm.C[c]||0,h:(wm.C[c]||0)/60,planets,cats}}
+function gxRefresh(){GX.data=gxBuild();GX.dataT=GX.t;const D=GX.data;if(!D){GX.pl=null;return}if(GX.pl&&!D.planets.includes(GX.pl)){GX.pl=null;GX.view='gal';GX.fac=''}
+ if(GX.fac&&GX.fac!=='__new'&&!(GX.pl&&GX.pl.fac.some(f=>f.id===GX.fac)))GX.fac='';
+ if(GX.W)gxLayoutPlanets()}
+
+/* ---------- 尺寸和镜头 ---------- */
+function gxResize(){const el=GX.el;if(!el||!el.isConnected)return;const top=el.getBoundingClientRect().top+scrollY,H=Math.max(440,Math.round(innerHeight-top-10));el.style.height=H+'px';
+ const cv=el.querySelector('canvas');GX.W=el.clientWidth;GX.H=H;GX.DPR=Math.min(devicePixelRatio||1,2);cv.width=Math.round(GX.W*GX.DPR);cv.height=Math.round(GX.H*GX.DPR);GX.ctx=cv.getContext('2d');
+ el.classList.toggle('nar',GX.W<900);gxLayoutPlanets();gxBg();GX.tr=null;GX.cam=gxCamTarget()}
+function gxLayoutPlanets(){const D=GX.data;if(!D||!GX.W)return;const W=GX.W,H=GX.H;GX.G=Math.max(120,Math.min((W/2-64)/.8,(H-150)/.93));GX.sunR=GX.G*(.045+.0025*Math.min(D.h,20));
+ const q8=v=>Math.max(16,Math.round(v/8)*8),fr=gxFrame(false);
+ D.planets.forEach(p=>{p.pr=GX.G*(.034+.013*Math.sqrt(Math.min(p.h,16)));p.ng=q8(2*p.pr*GX.DPR);p.nb=Math.min(520,q8(2*fr.R*Math.min(GX.DPR,1.5)));gxPos(p)})}
+function gxPos(p){p.wx=Math.cos(p.a)*p.d*GX.G;p.wy=Math.sin(p.a)*p.d*GX.G*.58;const dx=-p.wx,dy=-p.wy,l=Math.hypot(dx,dy)||1,v=[dx/l*.72,dy/l*.72,.69],m=Math.hypot(...v);p.L=v.map(x=>x/m)}
+function gxBg(){const W=GX.W,H=GX.H,b0=document.createElement('canvas');b0.width=W;b0.height=H;const b=b0.getContext('2d'),M=Math.max(W,H);
+ [[.18,.28,.7,[90,70,160],.10],[.85,.78,.6,[40,120,140],.08],[.6,.1,.35,[160,80,110],.06]].forEach(([x,y,r,c,a])=>{const g=b.createRadialGradient(x*W,y*H,0,x*W,y*H,r*M);g.addColorStop(0,`rgba(${c},${a})`);g.addColorStop(1,`rgba(${c},0)`);b.fillStyle=g;b.fillRect(0,0,W,H)});
+ const t=document.createElement('canvas');t.width=t.height=512;const tc=t.getContext('2d'),r=gxRnd(42);
+ for(let i=0;i<300;i++){const a=.25+r()*.75,c=r()<.2?'200,215,255':r()<.3?'255,230,200':'255,255,255';tc.fillStyle=`rgba(${c},${a})`;tc.beginPath();tc.arc(r()*512,r()*512,.3+r()*r()*1.3,0,7);tc.fill()}
+ GX.bg=b0;GX.pat=GX.ctx.createPattern(t,'repeat');GX.TWK=[...Array(45)].map(()=>[r()*W,r()*H,r()*6,.8+r()*1.2])}
+function gxFrame(open){const W=GX.W,H=GX.H;if(W>=900){const cw=open?W-412:W;return{sx:cw/2,sy:(H+60)/2,R:Math.min(cw*.32,(H-180)*.36)}}
+ const t0=(GX.topH||60)+6,b0=open?H*.42:H-74,ch=Math.max(120,b0-t0);return{sx:W/2,sy:t0+ch/2-(open?0:14),R:Math.min(W*.33,(ch-(open?36:70))*.42)}}
+function gxCamTarget(){if(GX.view==='pl'&&GX.pl){const f=gxFrame(!!GX.fac);return{fx:GX.pl.wx,fy:GX.pl.wy,sx:f.sx,sy:f.sy,z:f.R/GX.pl.pr}}return{fx:0,fy:0,sx:GX.W/2,sy:GX.H/2+26,z:1}}
+function gxGo(d){GX.tr={a:{...GX.cam},t0:GX.t,d:GX_RM?.25:d}}
+const gxEase=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+const gxTs=(x,y)=>[(x-GX.cam.fx)*GX.cam.z+GX.cam.sx,(y-GX.cam.fy)*GX.cam.z+GX.cam.sy];
+
+/* ---------- 画 ---------- */
+function gxTxt(s,x,y,size,col,w,al){const ctx=GX.ctx;ctx.font=`${w||400} ${size}px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif`;const tw=ctx.measureText(s).width;x=gxC(x,tw/2+10,GX.W-tw/2-10);ctx.lineWidth=4;ctx.strokeStyle=`rgba(4,5,10,${.8*al})`;ctx.globalAlpha=al;ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y);ctx.globalAlpha=1}
+function gxShip(x,y,a,s,al){const ctx=GX.ctx;ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=al;const fl=.75+.25*Math.sin(GX.t*31+x);
+ const e=ctx.createRadialGradient(-s*.7,0,0,-s*.7,0,s*.8*fl);e.addColorStop(0,'rgba(150,212,255,.95)');e.addColorStop(1,'rgba(150,212,255,0)');ctx.fillStyle=e;ctx.beginPath();ctx.arc(-s*.7,0,s*.8,0,7);ctx.fill();
+ ctx.beginPath();ctx.moveTo(s,0);ctx.lineTo(-s*.6,-s*.62);ctx.lineTo(-s*.35,0);ctx.lineTo(-s*.6,s*.62);ctx.closePath();const g=ctx.createLinearGradient(0,-s*.6,0,s*.6);g.addColorStop(0,'#eef2f8');g.addColorStop(1,'#646e80');ctx.fillStyle=g;ctx.fill();
+ ctx.fillStyle='#7fd4ff';ctx.beginPath();ctx.ellipse(s*.22,0,s*.22,s*.12,0,0,7);ctx.fill();ctx.restore()}
+function gxCruiser(x,y,a,s,al){const ctx=GX.ctx;ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=al;
+ const e=ctx.createRadialGradient(-s*.6,0,0,-s*.6,0,s*.4);e.addColorStop(0,'rgba(150,212,255,.9)');e.addColorStop(1,'rgba(150,212,255,0)');ctx.fillStyle=e;ctx.beginPath();ctx.arc(-s*.6,0,s*.4,0,7);ctx.fill();
+ const P=[[.6,0],[.2,-.12],[-.15,-.14],[-.3,-.27],[-.5,-.27],[-.45,-.1],[-.56,-.08],[-.56,.08],[-.45,.1],[-.5,.27],[-.3,.27],[-.15,.14],[.2,.12]];
+ ctx.beginPath();P.forEach(([u,v],i)=>i?ctx.lineTo(u*s,v*s):ctx.moveTo(u*s,v*s));ctx.closePath();const g=ctx.createLinearGradient(0,-s*.27,0,s*.27);g.addColorStop(0,'#d2d8e3');g.addColorStop(.5,'#7d8696');g.addColorStop(1,'#353b47');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;ctx.stroke();
+ ctx.fillStyle='#4a5160';ctx.fillRect(-s*.2,-s*.05,s*.24,s*.1);for(let i=0;i<5;i++){ctx.fillStyle=(Math.floor(GX.t*2)+i)%5?'rgba(255,210,122,.45)':'#ffd27a';ctx.fillRect(-s*.36+i*s*.12,-s*.016,s*.04,s*.032)}ctx.restore()}
+function gxFac(x,y,s,f,al,lit,lights,work){const ctx=GX.ctx;ctx.save();ctx.globalAlpha=al;const sh=v=>Math.round(v*(.32+.68*lit));
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y,s*1.25,s*.42,0,0,7);ctx.fill();
+ if(f.done){ctx.fillStyle=`rgb(${sh(160)},${sh(160)},${sh(170)})`;ctx.beginPath();ctx.moveTo(x-s*.3,y);ctx.lineTo(x-s*.15,y-s*1.7);ctx.lineTo(x,y-s*1.95);ctx.lineTo(x+s*.15,y-s*1.7);ctx.lineTo(x+s*.3,y);ctx.closePath();ctx.fill();ctx.restore();return}
+ ctx.fillStyle=`rgb(${sh(118)},${sh(126)},${sh(140)})`;ctx.fillRect(x-s,y-s*.75,s*1.15,s*.75);
+ ctx.fillStyle=`rgb(${sh(150)},${sh(158)},${sh(172)})`;ctx.fillRect(x+s*.15,y-s*1.25,s*.75,s*1.25);
+ ctx.fillStyle=`rgb(${sh(92)},${sh(98)},${sh(110)})`;ctx.fillRect(x-s*.8,y-s*1.45,s*.22,s*.7);
+ ctx.fillStyle=lights?'#ffd27a':'rgba(255,210,122,.22)';for(let i=0;i<3;i++)ctx.fillRect(x-s*.85+i*s*.32,y-s*.5,s*.16,s*.16);
+ for(let j=0;j<3;j++){ctx.fillRect(x+s*.32,y-s*1.05+j*s*.32,s*.15,s*.14);ctx.fillRect(x+s*.6,y-s*1.05+j*s*.32,s*.15,s*.14)}
+ if(lights&&Math.floor(GX.t*1.5)%2===0){ctx.fillStyle='#ff5a4a';ctx.beginPath();ctx.arc(x+s*.52,y-s*1.36,s*.09,0,7);ctx.fill()}
+ if(work)for(let i=0;i<4;i++){const ph=(GX.t*.45+i/4)%1;ctx.fillStyle=`rgba(205,210,220,${.45*(1-ph)})`;ctx.beginPath();ctx.arc(x-s*.69+ph*s*.4,y-s*1.5-ph*s*1.3,s*(.12+ph*.3),0,7);ctx.fill()}
+ ctx.restore()}
+function gxSun(k){const ctx=GX.ctx,D=GX.data,[x,y]=gxTs(0,0),r=GX.sunR*GX.cam.z,c=D.sun.join(','),br=.5+Math.min(D.h,16)/30,fl=1+.03*Math.sin(GX.t*2.1),M=Math.max(GX.W,GX.H);
+ if(x<-r*6||x>GX.W+r*6||y<-r*6||y>GX.H+r*6)return;
+ let gr=ctx.createRadialGradient(x,y,0,x,y,Math.min(r*6*fl,M*2.5));gr.addColorStop(0,`rgba(${c},${.4*br})`);gr.addColorStop(.25,`rgba(${c},${.12*br})`);gr.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=gr;ctx.fillRect(0,0,GX.W,GX.H);
+ gr=ctx.createRadialGradient(x,y,r*.2,x,y,r*1.5);gr.addColorStop(0,'rgba(255,255,250,1)');gr.addColorStop(.55,`rgba(${c},.95)`);gr.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=gr;ctx.beginPath();ctx.arc(x,y,r*1.5,0,7);ctx.fill();
+ const a=1-k*1.6;if(a>0){gxTxt(D.n,x,y+r*1.5+20,17,'#fff1d6',700,a);gxTxt(`本周 ${gxH(D.min)} 小时`,x,y+r*1.5+40,13,'#d8c8a8',400,a);GX.hits.push({x,y,r:Math.max(30,r*1.3),fn:()=>gxTip(x,y+r,`恒星就是「${D.n}」本身`,`本周 ${gxH(D.min)} 小时，花的时间越多它越亮`)})}}
+function gxPlanet(p){const ctx=GX.ctx,[x,y]=gxTs(p.wx,p.wy),r=p.pr*GX.cam.z;if(x+r*1.6<0||x-r*1.6>GX.W||y+r*1.6<0||y-r*1.6>GX.H)return null;
+ const at=p.atm.join(','),g=ctx.createRadialGradient(x,y,r*.92,x,y,r*1.2);g.addColorStop(0,`rgba(${at},.3)`);g.addColorStop(1,`rgba(${at},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*1.2,0,7);ctx.fill();
+ if(!p.tex){/* 贴图还没算好：先画一个按恒星方向打光的色球 */const sg=ctx.createRadialGradient(x+p.L[0]*r*.5,y+p.L[1]*r*.5,r*.1,x,y,r);sg.addColorStop(0,`rgb(${at})`);sg.addColorStop(1,'rgb(10,12,20)');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();return[x,y,r]}
+ const n=r>p.pr*2.5?p.nb:p.ng;if(p.cn!==n||Math.abs(p.rot-p.crot)>.004)gxSphere(p,n);
+ ctx.drawImage(p.cv,x-r,y-r,2*r,2*r);return[x,y,r]}
+function gxSurf(p,f,cx,cy,R){const lr=f.lon-p.rot,cl=Math.cos(f.lat),nx=cl*Math.sin(lr),ny=-Math.sin(f.lat),nz=cl*Math.cos(lr);return{x:cx+nx*R,y:cy+ny*R,nx,ny,nz,lit:Math.max(0,nx*p.L[0]+ny*p.L[1]+nz*p.L[2])}}
+function gxCruiserPos(cx,cy,R,j){const b=GX.t*.07+j*Math.PI,ex=R*(1.3+.12*j),ey=R*(.3+.06*j);return{x:cx+Math.cos(b)*ex,y:cy+Math.sin(b)*ey-R*.05,a:Math.atan2(Math.cos(b)*ey,-Math.sin(b)*ex),front:Math.sin(b)>0,sc:1+.15*Math.sin(b)}}
+function gxDraw(){const ctx=GX.ctx,D=GX.data,W=GX.W,H=GX.H;ctx.setTransform(GX.DPR,0,0,GX.DPR,0,0);GX.hits=[];ctx.fillStyle='#04050a';ctx.fillRect(0,0,W,H);ctx.drawImage(GX.bg,0,0,W,H);
+ const par=Math.log2(1+GX.cam.z)*.06,ox=-(GX.cam.fx*par)%512,oy=-(GX.cam.fy*par)%512;ctx.save();ctx.translate(ox,oy);ctx.fillStyle=GX.pat;ctx.fillRect(-512,-512,W+1024,H+1024);ctx.restore();
+ GX.TWK.forEach(([x,y,ph,s])=>{ctx.fillStyle=`rgba(255,255,255,${.3+.5*(.5+.5*Math.sin(GX.t*1.7+ph))})`;ctx.fillRect(x,y,s,s)});
+ if(!D)return;ctx.textAlign='center';
+ const P0=GX.pl,k=P0?gxC(Math.log(GX.cam.z)/Math.log(gxFrame(!!GX.fac).R/P0.pr),0,1):0;
+ gxSun(k);
+ const ord=[...D.planets].sort((a,b)=>a.wy-b.wy);let pv=null;
+ ord.forEach(p=>{const crs=[];if(p===P0&&k>.5){const[x,y]=gxTs(p.wx,p.wy);p.proj.forEach((pj,j)=>{const c=gxCruiserPos(x,y,p.pr*GX.cam.z,j);c.pj=pj;crs.push(c);if(!c.front)gxCruiser(c.x,c.y,c.a,p.pr*GX.cam.z*.5*c.sc,(k-.5)*2*.8)})}
+  const d=gxPlanet(p);if(!d)return;const[x,y,r]=d,a=1-k*1.6;
+  if(a>0){const ns=p.ships.length;gxTxt(p.n,x,y+r+20,15,'#eef2fb',700,a);gxTxt(`${gxH(p.min)} 小时${ns?` · ${ns} 艘飞船`:''}`,x,y+r+38,13,'#a9b4d4',400,a);
+   p.ships.forEach((s,i)=>{const an=GX.t*.7+i*2.4,rr=r+8+i*3;gxShip(x+Math.cos(an)*rr,y+Math.sin(an)*rr*.55,an+Math.PI/2,3.6,a)});
+   p.proj.forEach((pj,j)=>{const an=-GX.t*.35+j*Math.PI,rr=r+16+j*6;gxCruiser(x+Math.cos(an)*rr,y+Math.sin(an)*rr*.5,an-Math.PI/2,11,a)});
+   if(GX.view==='gal')GX.hits.push({x,y,r:r+24,fn:()=>gxEnter(p)})}
+  if(p===P0&&k>.5)pv=[x,y,r,crs]});
+ if(pv)gxSurface(P0,pv,(k-.5)*2)}
+function gxSurface(p,[cx,cy,R,crs],al){const ctx=GX.ctx;ctx.textAlign='center';
+ const fs=p.fac.map(f=>({f,...gxSurf(p,f,cx,cy,R)})).filter(o=>o.nz>.04).sort((a,b)=>a.nz-b.nz);
+ fs.forEach(o=>{const{f}=o,s=R*.11*(.55+.45*o.nz),sh=p.ships.filter(x=>x.f===f.id&&!x.fly),work=sh.some(x=>x.work!=null),a=al*gxC(o.nz*4,0,1);
+  gxFac(o.x,o.y,s,f,a,o.lit,sh.length>0,work);
+  sh.forEach((ship,i)=>{const off=(i-(sh.length-1)/2)*s*1.9,sx=o.x+o.nx*s*1.1+off,sy=o.y-s*2.7+o.ny*s*.8+Math.sin(GX.t*2+i)*s*.12,ang=Math.atan2(o.y-sy,o.x-sx);
+   if(ship.work!=null){ctx.save();ctx.globalAlpha=a*(.18+.12*Math.sin(GX.t*4));const bm=ctx.createLinearGradient(sx,sy,o.x,o.y);bm.addColorStop(0,'rgba(255,220,150,.9)');bm.addColorStop(1,'rgba(255,220,150,.1)');ctx.fillStyle=bm;ctx.beginPath();ctx.moveTo(sx-s*.15,sy);ctx.lineTo(sx+s*.15,sy);ctx.lineTo(o.x+s*.7,o.y-s*.6);ctx.lineTo(o.x-s*.7,o.y-s*.6);ctx.closePath();ctx.fill();ctx.restore()}
+   gxShip(sx,sy,ang,s*.85,a);GX.hits.push({x:sx,y:sy,r:Math.max(22,s*1.2),fn:()=>gxTip(sx,sy,`${f.n} · ${ship.t}`,ship.work!=null?`正在工作 ${Math.floor(ship.work)} 分钟${ship.est?` / 预计 ${ship.est} 分钟`:''}`:`今天要做${ship.est?` · 预计 ${ship.est} 分钟`:''}`)})});
+  gxTxt(f.n,o.x,o.y+s*.6+16,14,f.done?'#9aa5c6':'#eef2fb',600,a);if(f.done)gxTxt('已完工',o.x,o.y+s*.6+33,13,'#9aa5c6',400,a);
+  GX.hits.push({x:o.x,y:o.y-s*.6,r:Math.max(28,s*1.5),fn:()=>gxOpenFac(f.id)})});
+ /* 没有工厂的任务：绕着行星飞的小飞船 */
+ p.ships.filter(s=>!s.f).forEach((s,i)=>{const an=GX.t*.25+i*2.1,sx=cx+Math.cos(an)*R*1.12,sy=cy+Math.sin(an)*R*.3-R*.02,front=Math.sin(an)>0;if(!front&&Math.hypot(sx-cx,sy-cy)<R)return;const sz=R*.07;
+  gxShip(sx,sy,an+Math.PI/2,sz,al*(front?1:.55));GX.hits.push({x:sx,y:sy,r:Math.max(22,sz*1.6),fn:()=>gxTip(sx,sy,`${p.n} · ${s.t}`,s.work!=null?`正在工作 ${Math.floor(s.work)} 分钟（没有归到工厂）`:'今天要做 · 没有归到工厂')})});
+ p.ships.filter(s=>s.fly&&s.f).forEach(s=>{const f=p.fac.find(x=>x.id===s.f);if(!f)return;const o=gxSurf(p,f,cx,cy,R),sz=R*.11,tx=o.x,ty=o.y-sz*2.7,k=gxC((GX.t-s.fly.t0)/1.8,0,1),e=gxEase(k),
+  qx=(1-e)*(1-e)*s.fly.x+2*(1-e)*e*(tx+R*.8)+e*e*tx,qy=(1-e)*(1-e)*s.fly.y+2*(1-e)*e*(ty-R*.9)+e*e*ty;s.fly.trail=(s.fly.trail||[]).concat([[qx,qy]]).slice(-14);
+  s.fly.trail.forEach(([x,y],i)=>{ctx.fillStyle=`rgba(150,212,255,${i/14*.5})`;ctx.beginPath();ctx.arc(x,y,1+i/7,0,7);ctx.fill()});const pr=s.fly.trail[s.fly.trail.length-2]||[qx-1,qy];gxShip(qx,qy,Math.atan2(qy-pr[1],qx-pr[0]),sz*.85,al);if(k>=1){delete GX.fly[s.tid];delete s.fly}});
+ crs.forEach(c=>{if(c.front)gxCruiser(c.x,c.y,c.a,R*.5*c.sc,al);const pj=c.pj;if(c.front||Math.hypot(c.x-cx,c.y-cy)>R){gxTxt(`⚔ ${pj.n} · ${pj.days>0?`还剩 ${pj.days} 天`:'今天截止'}`,c.x,c.y-R*.17-6,14,'#d6c8ff',600,al*(c.front?1:.6));
+  GX.hits.push({x:c.x,y:c.y,r:Math.max(34,R*.22),fn:()=>gxTip(c.x,c.y,`战舰 · 项目「${pj.n}」`,`${pj.days>0?`还剩 ${pj.days} 天`:'今天截止'} · 支援：${pj.f.map(id=>(p.fac.find(f=>f.id===id)||{}).n).filter(Boolean).join('、')}`)})}});
+ if(!GX.fac){gxTxt(`${p.n} · 本周 ${gxH(p.min)} 小时 · ${p.fac.length} 座工厂`,cx,cy+R+40,15,'#c4cce6',600,al);if(!p.fac.length)gxTxt('还没有工厂：点下面「＋ 建工厂」',cx,cy+R+62,13,'#9aa5c6',400,al)}}
+
+/* ---------- 按钮层 ---------- */
+const gxQ=s=>GX.el&&GX.el.querySelector(s);
+function gxUI(){const D=GX.data,el=GX.el;if(!el)return;const top=gxQ('.gl-top'),ch=gxQ('.gl-chips'),hint=gxQ('.gl-hint');
+ if(!D){top.innerHTML='';ch.hidden=true;hint.hidden=false;hint.textContent='还没有小类别。先在"设置 → 类别"里加几个，它们就是这里的行星。';return}
+ const P0=GX.view==='pl'?GX.pl:null,nTask=P0?P0.ships.filter(s=>!s.f).length:0;
+ top.innerHTML=`${P0?`<button class="gl-btn gl-back" data-gx="back">‹ ${esc(D.n)}星系</button>`:''}${P0&&GX.W<900?'':`<div class="gl-tabs" role="group" aria-label="切换星系">${D.cats.map(([c,n])=>`<button class="gl-btn" data-gx="gal" data-c="${esc(c)}" aria-pressed="${c===D.c}">${esc(n)}</button>`).join('')}</div>`}<span class="gl-crumb">${P0?`${esc(D.n)} › ${esc(P0.n)} · 本周 ${gxH(P0.min)} 小时${nTask?` · ${nTask} 件任务没归到工厂`:''}`:`${esc(D.n)}星系 · ${D.planets.length} 颗行星 · 本周 ${gxH(D.min)} 小时`}</span>`;
+ GX.topH=top.offsetHeight;hint.hidden=GX.view!=='gal';hint.textContent='点一颗行星，飞过去看看';ch.hidden=!P0||!!GX.fac;
+ if(P0)ch.innerHTML=P0.fac.map(f=>{const sh=P0.ships.filter(s=>s.f===f.id),w=sh.some(s=>s.work!=null);return`<button class="gl-chip" data-gx="fac" data-f="${esc(f.id)}"><i class="gl-dot ${w?'on':sh.length?'today':''}"></i>${esc(f.n)}<span>${f.done?'已完工':w?'工作中':sh.length?'今天要做':'空闲'}</span></button>`}).join('')+`<button class="gl-chip gl-new" data-gx="fac" data-f="__new">＋ 建工厂</button>`}
+function gxNextName(fid){const L=S.tasks.items.filter(t=>t.fac===fid).sort((a,b)=>(b.ct||0)-(a.ct||0)),f=facById(fid),last=L[0];if(!last)return f?f.n+' ':'';
+ const m=/(\d+)(?!.*\d)/.exec(last.t);if(!m)return last.t;const step=+last.q>=1&&Number.isInteger(+last.q)?+last.q:1;return last.t.slice(0,m.index)+(+m[1]+step)+last.t.slice(m.index+m[1].length)}
+function gxGrid(fid){const m=[...Array(14)].map(()=>Array(18).fill(0)),t0=today(),add=(row,h0,min)=>{let t=h0;const e=h0+min/60;while(t<e){const hh=Math.floor(t),nx=Math.min(e,hh+1);if(hh>=6&&hh<24)m[row][hh-6]+=(nx-t)*60;t=nx}};
+ for(let r=0;r<14;r++){const k=addDays(t0,r-13),d=S.days[k];if(!d)continue;const s0=dayStart(k);(d.segs||[]).forEach(x=>{if(x.fac===fid&&!x.distr)add(r,(x.s-s0)/36e5,(x.e-x.s)/6e4)})}
+ const c=P.cur;if(c&&c.kind==='act'&&c.fac===fid)add(13,(c.s-dayStart(t0))/36e5,(Date.now()-c.s)/6e4);
+ const col=Array(18).fill(0);m.forEach(r=>r.forEach((v,i)=>col[i]+=v));let pk=-1,best=0;for(let i=0;i<17;i++){const v=col[i]+col[i+1];if(v>best){best=v;pk=i}}
+ const rl=i=>i===13?'今天':i===6?'7天前':i===0?'13天前':'';
+ return{pk,html:`<div class="gl-grid">${m.map((r,i)=>`<em>${rl(i)}</em>`+r.map(v=>`<i style="${v?`background:rgba(255,181,71,${(.25+.75*Math.min(1,v/60)).toFixed(2)})`:''}"></i>`).join('')).join('')}</div><div class="gl-hrs"><span></span>${[...Array(18)].map((_,i)=>`<span>${(i+6)%3===0?i+6:''}</span>`).join('')}</div>`}}
+const gxDay=ts=>{const k=dayOf(ts);return k?md(k):''};
+function gxCard(){const p=GX.pl,D=GX.data;if(!p)return'';
+ if(GX.fac==='__new')return`<button class="gl-x" data-gx="close" aria-label="关闭">×</button><p class="gl-path">${esc(D.n)} › ${esc(p.n)}</p><h2>建一座工厂</h2><p class="gl-sm">工厂是「${esc(p.n)}」里长期做的一条线，比如一本书、一门课、一个系列。以后打字提到它的名字，任务会自动归进来。</p>
+ <label class="gl-lab">名字<input type="text" id="gxnn" maxlength="24" placeholder="比如：数学分析"></label><label class="gl-lab">量的单位（可不填）<input type="text" id="gxnu" maxlength="8" placeholder="章、页、题、集"></label><button class="gl-go" data-gx="fnew">建好</button>`;
+ const f=facById(GX.fac);if(!f)return'';const u=f.u||'次',Hs=facHist(f.id),I=facInfer(f.id),sh=p.ships.filter(s=>s.f===f.id),pj=p.proj.filter(x=>x.f.includes(f.id)),pf=p.fac.find(x=>x.id===f.id)||{wk:0};
+ let tot=0;for(const k in S.stats.days){const x=S.stats.days[k]&&S.stats.days[k].fk;if(x&&x[f.id])tot+=x[f.id]}const c=P.cur;if(c&&c.kind==='act'&&c.fac===f.id)tot+=(Date.now()-c.s)/6e4;
+ const G2=gxGrid(f.id),bp=I&&I.bias?Math.round((I.bias-1)*100):null,qd=Hs.filter(o=>+o.t.q>0).reduce((a,o)=>a+(+o.t.q),0);
+ const stats=I?`<div class="gl-stats"><div><b>${I.perU||I.avg}</b><span>分钟 / ${I.perU?'每'+esc(u):'每次'}<br>最近 ${I.n} 次</span></div><div><b>${bp==null?'–':(bp>0?'+':'')+bp+'%'}</b><span>${bp==null?'还没填过预计':`实际通常比预计${bp>=0?'多':'少'}`}</span></div><div><b>${I.sugg(1)}</b><span>下次${I.perU?` 1 ${esc(u)}`:''}<br>建议预计（分钟）</span></div></div>`
+  :`<p class="gl-sm">做完几件、番茄钟记过时间以后，这里会算出${f.u?`每${esc(u)}`:'每次'}大概要多久，下次派飞船时自动帮你估预计时间。</p>`;
+ const rows=Hs.slice(-12).reverse().map(o=>{const t=o.t,e=+t.est||0,d=o.sp-e;return`<tr><td>${gxDay(t.doneAt||t.ct)}</td><td class="gl-tn">${esc(t.t)}</td><td class="n">${+t.q||''}</td><td class="n">${e||''}</td><td class="n">${o.sp}</td><td class="n ${e?(d>0?'up':'dn'):''}">${e&&t.done?(d>0?'+':'')+d:t.done?'':'进行中'}</td></tr>`}).join('');
+ const now=sh.map(s=>`<p class="gl-now ${s.work!=null?'':'td'}">${s.work!=null?'正在工作':'今天要做'}：${esc(s.t)}${s.est?` · 预计 ${s.est} 分钟`:''}${s.work!=null?` · 已 ${Math.floor(s.work)} 分钟`:''}${s.work==null&&s.tid?` <button class="gl-mini" data-gx="start" data-tid="${esc(s.tid)}">开工</button>`:''}</p>`).join('');
+ const nm=gxNextName(f.id),cf=GX.del===f.id;
+ return`<button class="gl-x" data-gx="close" aria-label="关闭">×</button><p class="gl-path">${esc(D.n)} › ${esc(p.n)}</p><h2>${esc(f.n)}${f.done?' <span class="gl-tag">已完工</span>':''}</h2>
+ <p class="gl-sm">本周 ${gxH(pf.wk)} 小时 · 一共 ${gxH(tot)} 小时${qd?` · 记过的量 ${Math.round(qd*100)/100} ${esc(u)}`:''}</p>${now}${pj.map(x=>`<p class="gl-pj">⚔ 战舰「${esc(x.n)}」在支援这里 · ${x.days>0?`还剩 ${x.days} 天`:'今天截止'}</p>`).join('')}
+ ${stats}
+ <h3>什么时候在做 <span>${G2.pk<0?'最近 14 天还没有记录':`多半在 ${G2.pk+6}–${G2.pk+8} 点`}</span></h3>${G2.html}
+ <h3>历史 <span>${Hs.length?`最近 ${Math.min(12,Hs.length)} 件 · 分钟`:'还没有'}</span></h3>${rows?`<div class="gl-scroll"><table><thead><tr><th>日期</th><th>任务</th><th class="n">量</th><th class="n">预计</th><th class="n">实际</th><th class="n">差</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="gl-sm">归到这座工厂的任务做完以后，会一行行出现在这里：预计多久、实际多久、差多少。</p>'}
+ ${f.done?'':`<h3>派一艘飞船去 <span>预计按历史自动估</span></h3><div class="gl-send"><input type="text" id="gxdn" value="${esc(nm)}" aria-label="任务名" placeholder="任务名"><label class="gl-q"><input type="text" id="gxdq" inputmode="decimal" placeholder="量" aria-label="这次的量">${f.u?esc(f.u):''}</label></div>
+ <div class="gl-row"><button class="gl-go" data-gx="send" data-v="must">放进今天必做</button><button class="gl-go2" data-gx="send" data-v="want">今天想做</button><button class="gl-go2" data-gx="send" data-v="pool">总任务栏</button></div>
+ <button class="gl-go2 gl-wide" data-gx="start">不建任务，现在就去这座工厂开工（番茄钟）</button>`}
+ <details class="gl-man" ${GX.man?'open':''}><summary>管理这座工厂</summary><label class="gl-lab">名字<input type="text" id="gxfn" maxlength="24" value="${esc(f.n)}"></label><label class="gl-lab">单位<input type="text" id="gxfu" maxlength="8" value="${esc(f.u||'')}" placeholder="章、页、题"></label>
+ <div class="gl-row"><button class="gl-go2" data-gx="fsave">保存</button><button class="gl-go2" data-gx="fdone">${f.done?'重新开工':'完工了（变成纪念碑）'}</button><button class="gl-go2 ${cf?'gl-warn':''}" data-gx="fdel">${cf?'再点一次：真的拆掉':'拆掉'}</button></div><p class="gl-sm">拆掉不会删任务，只是任务不再归到这座工厂。</p></details>`}
+function gxCardShow(){const c=gxQ('.gl-card');if(!c)return;if(!GX.fac||!GX.pl){c.hidden=true;return}const st=c.scrollTop;c.innerHTML=gxCard();c.hidden=false;c.scrollTop=st}
+function gxTip(x,y,a,b){const t=gxQ('.gl-tip');t.innerHTML=`${esc(a)}<small>${esc(b)}</small>`;t.hidden=false;const w=t.offsetWidth,h=t.offsetHeight;t.style.left=gxC(x-w/2,8,GX.W-w-8)+'px';t.style.top=gxC(y-h-18,60,GX.H-h-8)+'px';GX.tipT=GX.t+3.5}
+function gxToast(s){const t=gxQ('.gl-toast');t.textContent=s;t.hidden=false;GX.toastT=GX.t+3.5}
+function gxEnter(p){GX.pl=p;GX.view='pl';GX.fac='';GX.del='';
+ /* 把最该看的工厂（在工作的 > 今天要去的 > 没完工的）转到正面偏右一点，它会慢慢转到中间 */
+ const by=id=>p.fac.find(f=>f.id===id),w=p.ships.find(s=>s.work!=null&&by(s.f)),t=p.ships.find(s=>by(s.f)),f=w?by(w.f):t?by(t.f):p.fac.find(f=>!f.done)||p.fac[0];if(f)p.rot=f.lon-.45;
+ gxUI();gxGo(1.1);gxCardShow()}
+function gxToGal(){GX.view='gal';GX.fac='';gxGo(1);gxUI();gxCardShow()}
+function gxOpenFac(id){GX.fac=id;GX.del='';GX.man=false;const c=gxQ('.gl-card');gxCardShow();if(c)c.scrollTop=0;gxGo(.7);gxUI()}
+function gxCloseFac(){GX.fac='';gxCardShow();gxGo(.6);gxUI()}
+function gxSetGal(c){if(c===GX.g){if(GX.view==='pl')gxToGal();return}GX.g=c;GX.view='gal';GX.pl=null;GX.fac='';gxRefresh();gxLayoutPlanets();GX.tr=null;GX.cam=gxCamTarget();gxUI();gxCardShow()}
+function gxPlace(t,dst){const k=today(),d=S.days[k];if(!d||dst==='pool')return'总任务栏';
+ if(dst==='must'){const i=d.three.findIndex(x=>!x.t||!x.t.trim());if(i>=0){d.three[i]={t:t.t,est:+t.est||0,sub:t.sub||'',done:false,tid:t.id};saveDay(k);return'今天必做'}}
+ d.want.push({id:uid(),t:t.t,est:+t.est||0,sub:t.sub||'',done:false,tid:t.id});saveDay(k);return dst==='must'?'今天想做（必做已经满了）':'今天想做'}
+const GXA={
+ gal:b=>gxSetGal(b.dataset.c),back:()=>gxToGal(),fac:b=>gxOpenFac(b.dataset.f),close:()=>gxCloseFac(),
+ send:b=>{const f=facById(GX.fac),nEl=gxQ('#gxdn'),v=nEl&&nEl.value.trim();if(!f)return;if(!v){nEl&&nEl.focus();return}
+  const t=newTask(v,0,f.a,f.id),q=parseFloat(String((gxQ('#gxdq')||{}).value||'').replace(/[^\d.]/g,''));if(q>0)t.q=Math.round(q*100)/100;autoEst(t,true);saveTasks();const where=gxPlace(t,b.dataset.v);
+  GX.fly[t.id]={t0:GX.t,x:GX.W+30,y:-30};gxRefresh();gxUI();gxCardShow();gxToast(`派出飞船：${t.t}${t.est?`（预计 ${t.est} 分钟）`:''}，放进了${where}`)},
+ start:b=>{const f=facById(GX.fac),tid=b.dataset.tid||null;if(!f)return;startAct(f.a,tid,tid?null:f.id);location.hash='focus'},
+ fnew:()=>{const p=GX.pl,n=(gxQ('#gxnn')||{}).value||'';if(!p)return;if(!n.trim()){gxQ('#gxnn').focus();return}const f=newFac(n,p.n,(gxQ('#gxnu')||{}).value);gxRefresh();gxOpenFac(f.id);gxToast(`在「${p.n}」上建好了「${f.n}」`)},
+ fsave:()=>{const f=facById(GX.fac);if(!f)return;const n=((gxQ('#gxfn')||{}).value||'').trim(),u=((gxQ('#gxfu')||{}).value||'').trim();if(n)f.n=n.slice(0,24);f.u=u.slice(0,8);saveSet();gxRefresh();gxUI();gxCardShow();gxToast('改好了')},
+ fdone:()=>{const f=facById(GX.fac);if(!f)return;f.done=f.done?'':today();saveSet();gxRefresh();gxUI();gxCardShow();gxToast(f.done?`「${f.n}」完工了，留下一座纪念碑`:`「${f.n}」重新开工`)},
+ fdel:()=>{const f=facById(GX.fac);if(!f)return;if(GX.del!==f.id){GX.del=f.id;gxCardShow();return}GX.del='';S.settings.facs=FACS().filter(x=>x.id!==f.id);S.tasks.items.forEach(t=>{if(t.fac===f.id)delete t.fac});
+  if(S.proj)S.proj.items.forEach(p=>{if(p.facs)p.facs=p.facs.filter(x=>x!==f.id)});saveSet();saveTasks();if(S.proj)saveProj();GX.fac='';gxRefresh();gxUI();gxCardShow();gxGo(.6);gxToast(`拆掉了「${f.n}」`)}};
+function gxBuildEl(){const el=document.createElement('div');el.className='gal3';
+ el.innerHTML=`<canvas aria-label="星系画面：中间是恒星，周围的行星可以点"></canvas><header class="gl-top"></header><p class="gl-hint"></p><div class="gl-chips" hidden></div><aside class="gl-card" hidden aria-live="polite"></aside><div class="gl-tip" hidden></div><div class="gl-toast" hidden></div>`;
+ el.addEventListener('click',e=>{const b=e.target.closest('[data-gx]');if(!b||!el.contains(b))return;e.preventDefault();const f=GXA[b.dataset.gx];if(f)f(b)});
+ el.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const id=e.target.id;if(id==='gxnn'||id==='gxnu'){e.preventDefault();GXA.fnew()}else if(id==='gxdn'||id==='gxdq'){e.preventDefault();GXA.send({dataset:{v:'want'}})}});
+ el.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('gl-man'))GX.man=e.target.open},true);
+ const cv=el.querySelector('canvas');
+ cv.addEventListener('pointerdown',e=>{GX.down=[e.clientX,e.clientY]});
+ cv.addEventListener('pointerup',e=>{const d=GX.down;GX.down=null;if(!d||Math.hypot(e.clientX-d[0],e.clientY-d[1])>12)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;gxQ('.gl-tip').hidden=true;
+  for(let i=GX.hits.length-1;i>=0;i--){const h=GX.hits[i];if(Math.hypot(x-h.x,y-h.y)<h.r){h.fn();return}}
+  if(GX.view==='pl'&&GX.pl){const[px,py]=gxTs(GX.pl.wx,GX.pl.wy);if(Math.hypot(x-px,y-py)<GX.pl.pr*GX.cam.z)return;if(GX.fac)gxCloseFac();else gxToGal()}});
+ GX.el=el;return el}
+function vGal(){return`<div id="gxslot"></div>`}
+function gxMount(){const s=$id('gxslot');if(!s)return;const el=GX.el||gxBuildEl();s.replaceWith(el);gxRefresh();gxResize();gxUI();gxCardShow();gxKick()}
+function gxKick(){if(!GX.raf&&GX.el&&GX.el.isConnected&&!document.hidden){GX.last=performance.now();GX.raf=requestAnimationFrame(gxStep)}}
+function gxStep(now){GX.raf=0;if(!GX.el||!GX.el.isConnected||S.tab!=='gal'||document.hidden)return;
+ const dt=Math.min(.05,(now-GX.last)/1000);GX.last=now;GX.t+=dt;const D=GX.data,sp=GX_RM?.3:1;
+ if(D){if(GX.t-GX.dataT>20){gxRefresh();gxUI()}
+  const todo=D.planets.find(p=>!p.tex);if(todo)todo.tex=gxMakeTex(todo);
+  if(GX.view==='gal'&&!GX.tr)D.planets.forEach(p=>{p.a+=dt*.012*sp/Math.pow(p.d,1.5);gxPos(p)});
+  D.planets.forEach(p=>{const fo=GX.fac&&p===GX.pl&&p.fac.find(f=>f.id===GX.fac);if(fo){let t=fo.lon;while(t-p.rot>Math.PI)t-=Math.PI*2;while(t-p.rot<-Math.PI)t+=Math.PI*2;p.rot+=(t-p.rot)*Math.min(1,dt*3)}else p.rot+=dt*sp*Math.PI*2/(p===GX.pl?150:90)});
+  if(GX.tr){const k=(GX.t-GX.tr.t0)/GX.tr.d,b=gxCamTarget();if(k>=1){GX.tr=null;GX.cam=b}else{const e=gxEase(k),a=GX.tr.a;GX.cam={fx:gxL(a.fx,b.fx,e),fy:gxL(a.fy,b.fy,e),sx:gxL(a.sx,b.sx,e),sy:gxL(a.sy,b.sy,e),z:Math.exp(gxL(Math.log(a.z),Math.log(b.z),e))}}}else GX.cam=gxCamTarget();
+  if(GX.view==='gal'&&!GX.tr&&GX.pl&&GX.cam.z===1)GX.pl=null}
+ if(GX.toastT&&GX.t>GX.toastT){gxQ('.gl-toast').hidden=true;GX.toastT=0}if(GX.tipT&&GX.t>GX.tipT){gxQ('.gl-tip').hidden=true;GX.tipT=0}
+ if(GX.fac&&GX.fac!=='__new'&&GX.t-GX.cardT>60){GX.cardT=GX.t;const a=document.activeElement,c=gxQ('.gl-card');if(!(c&&a&&c.contains(a)&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)))gxCardShow()}
+ gxDraw();GX.raf=requestAnimationFrame(gxStep)}
+addEventListener('resize',()=>{if(GX.el&&GX.el.isConnected)gxResize()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.tab==='gal')gxKick()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.tab==='gal'){if(GX.fac)gxCloseFac();else if(GX.view==='pl')gxToGal()}});
 /* 离线和更新：service worker 把应用存在设备上；发现新版本时显示提示条，点了才换 */
 function showUpdate(w){if($id('updbar'))return;const b=document.createElement('button');b.id='updbar';b.className='updbar';b.textContent='有新版本，点一下刷新';
  b.onclick=async()=>{b.textContent='正在更新…';b.disabled=true;try{await flushSaves()}catch(e){}w.postMessage('skipWaiting')};document.body.appendChild(b)}
