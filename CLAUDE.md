@@ -44,6 +44,14 @@
 - 推算 `facInfer`：最近 6 件做完且有用时的；有量按每单位分钟数，否则平均；`bias` 是实际÷预计的中位数。
 - 番茄钟和时间轴的段带 `fac`（`P.cur.fac`、`seg.fac`），`calcStats` 出 `stats.days[k].fk = {工厂id: 分钟}`。圆环（`showRing`）底下有一排"只记工厂"。
 
+## 历史卡
+
+- 代码在 index.html"历史卡"一段（`hg*` / `hist*` / `HIST`）。点一件事 → `histOpen(g)`，卡片是 body 上的 `#hov`（不在 `#app` 里）。
+- 组 `g`：工厂 `{k:'fac',id}`；没工厂的任务按词干 `{k:'stem',st,sub,n}`；小类 `{k:'sub',n}`；大类 `{k:'cat',c}`。任务 → `hgOfTask`，段 → `hgOfSeg`；顶上的路径（`hgPath`）能往上一层看。
+- "一次" = 同一天同一组、断开不超过 `HIST_JOIN`（15）分钟的段合起来（`hgSits`）。最显眼的是平均每次；趋势是每周平均每次（点）+ 每周一共（柱）；格子是星期 × 6–24 点。范围 4 周 / 3 个月 / 全部，按 `stats.days` 有记录的天 `loadDay`。
+- 入口：复盘和时间轴的类别合计（`.ctb`）、时间条上的段、"每一段的明细"、任务详情（`tmeta`）、时间轴"改这一段"、星系工厂卡。按钮统一 `data-act="hist"`，带 `data-tid` / `data-k`+`data-seg` / `data-fac` / `data-sub` / `data-cat`。
+- 同一类任务可以"建成工厂"（`histMkFac`）：新工厂挂在小类下，这类任务和它们记过的段都改成这个工厂。
+
 ## 复盘 → 明天计划
 
 - 复盘页顶上两个按钮：今天复盘 / 明天计划（`S.ui.revTab==='tm'`，离开复盘页就复位）。明天计划复用 `vMust` / `vWant` / `vPool`，没有固定流程和分心预案。
