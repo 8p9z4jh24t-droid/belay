@@ -15,6 +15,16 @@
 - 备份格式：`{app:'belay', format:1, exportedAt, docs:{<id>:{updatedAt, data}}}`。
 - 自动快照存在 IndexedDB `belay-snap`（meta / data 两个表，id 是日期或 `undo`），留 14 天。
 
+## 分层（重要：加新功能也照这个放）
+
+- 原则：表面最简单，细节"恰好的时候"才出现。自动做好的（归类、预计）默默做，不摆出来；说明文字尽量不放。
+- 上面一排（`navHTML()`）：今天、番茄钟、时间轴一直在；第四个位置按当地钟点换（`slotNow()`：4–11 点星系，11–17 点没有，17–20 点打工和做饭，其余时间复盘）；其他页面在"全部"（`S.ui.allOpen`）里；设置是齿轮。不在这一排的当前页会临时出现在第四个位置后面。换时段时 `tick()` 只重写 `#nav`。
+- 复盘组 `HUB = review / week / ideas / proj`：这些页顶上是 `vRevTabs()`（今天 · 明天 · 周报 · Idea · 项目），按钮 `data-act="hub"`。
+- 今天页：任务详情（`tmeta`）只在 `tkOpenK(src,i)` 为真时渲染（`S.ui.tkOpen = 'must:0'` 之类，或归类面板开着）；行尾的 `TMORE()` 小箭头开关，没归类的带小点。总任务栏用 `S.ui.tkEdit`，平时只显示"已排进明天 / 今天的"小标（`pBadge`）。必做只露出第一个空格（其余 `li.ex` 隐藏，拖动时出现；`tx-c` 写完一件就改 class 露出下一个）。计时条 `vNowBar` 只在计时中出现；分心预案 12 点后没写就不出现；打工那一块 15 点后才出现。
+- 番茄钟：`fm-idle / fm-run / fm-brk` 三种。idle 只有"现在做什么？"（`vFTasks`，点一下 `f-task` 直接开始；没归类的设 `S.ui.nsTid`，选小类时顺手 `setTag`）和"别的事"；run 时换事要点"换一件事"（`S.ui.swOpen`）；休息建议只在 brk 渲染。补记表单只在 `S.ui.segPre` 时出现，外观选择在 `S.ui.skinOpen`。
+- 复盘：一句话总结 + 时间条，其余在"更多"里；晚上回顾问题每天轮换露一个（写过的一直显示，`S.ui.revMore` 全部展开）；备份卡只在 `bkAgo().red` 时出现。周报的明细在 `data-fold="wdet"` 里。
+- 风格"白纸"（`paper`）：卡片无框，只有上方细线；总任务栏是浅色底块；任务行是一行字加细线。
+
 ## 工厂与归类（星系的数据层）
 
 - 层级：大类（`CATS`）→ 小类（`settings.acts`，用名字 `n` 认）→ 工厂（`settings.facs = [{id,n,a,u,done,ct,alias}]`，`a` 是所属小类的名字，`u` 是量的单位，`done` 是完工日期）。小类改名时要同步改 `facs[].a` 和 `tasks.items[].sub`（`actn` 里做了）。
