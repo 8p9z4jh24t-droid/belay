@@ -85,6 +85,11 @@ nav .nb.on{color:var(--acc);font-weight:600;border:0}.nbi{display:flex}.nbi svg{
 .ph .tlist li.hintli{min-height:0}
 .ph details.tlsum>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;cursor:pointer;min-height:40px;list-style:none}.ph details.tlsum>summary::-webkit-details-marker{display:none}.ph details.tlsum>summary::after{content:'›';margin-left:auto;color:var(--mut)}.ph details.tlsum[open]>summary::after{transform:rotate(90deg)}
 .ph .tlnav .btn{padding:6px 10px;min-height:40px;font-size:14px}.ph details.tlsum{padding-top:8px;padding-bottom:8px;margin-bottom:4px}
+.intro{position:fixed;inset:0;z-index:90;background:rgba(20,14,10,.42);display:flex;align-items:center;justify-content:center;padding:20px calc(16px + env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
+.introbox{width:min(420px,100%);background:var(--bg);color:var(--ink);border-radius:24px;padding:30px 24px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.introic{width:64px;height:64px;display:block;margin:0 auto 10px}.introbox h2{margin:0 0 10px;font-size:22px}.introbox p{margin:0;color:var(--mut);line-height:1.7}
+.introdots{display:flex;justify-content:center;gap:6px;margin:20px 0 16px}.introdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.introdots i.on{background:var(--acc);width:18px;border-radius:4px}
+.introbtns{display:flex;gap:10px;justify-content:flex-end;align-items:center}.introbtns .link{margin-right:auto}
 .ph .ftask{min-height:52px;padding-top:8px;padding-bottom:8px}.ph .gl-chips{padding-right:70px}.ph .wmore{min-height:36px}
 .ph .poolbg{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:57}
 .ph .pool.sheet{position:fixed;left:0;right:0;bottom:0;z-index:58;max-height:80vh;overflow:auto;overscroll-behavior:contain;margin:0;border-radius:22px 22px 0 0!important;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))!important;box-shadow:0 -10px 40px rgba(0,0,0,.2)}
@@ -999,6 +1004,18 @@ const TAB_IC={today:SV('<rect x="4" y="3.5" width="16" height="17" rx="3"/><path
 const isTyping=e=>e&&(e.tagName==='TEXTAREA'||(e.tagName==='INPUT'&&!/^(checkbox|radio|button|submit|range|color|file)$/.test(e.type))||e.isContentEditable);
 document.addEventListener('focusin',e=>{if(isTyping(e.target))document.body.classList.add('kbd')});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!isTyping(document.activeElement))document.body.classList.remove('kbd')},60));
+/* ---------- 第一次打开：几页使用说明（语气轻一点，不催） ---------- */
+const INTRO=[
+ ['你好，欢迎来到 Belay','一个陪你过好每一天的小本子。<br>不用注册，记下的东西只存在这台设备上，不会上传到任何地方。','<circle cx="32" cy="35" r="19" style="fill:var(--acc)"/><path d="M32 16c-3-6-9-6-11-4 4 1 7 3 9 6M32 16c2-5 7-7 10-5-3 1-6 3-8 6" style="fill:none;stroke:var(--sup);stroke-width:3;stroke-linecap:round"/>'],
+ ['每天挑几件事就好','在「今天」页写下最多 3 件必做，再随手记几件想做的。<br>做完点一下圆圈。没做完也没关系，明天再来。','<rect x="14" y="12" width="36" height="42" rx="7" style="fill:none;stroke:var(--acc);stroke-width:3"/><path d="M21 26l4 4 7-8M21 42h22" style="fill:none;stroke:var(--acc);stroke-width:3;stroke-linecap:round;stroke-linejoin:round"/>'],
+ ['开始做事的时候，点一下番茄钟','它会帮你记下这段时间做了什么，一天下来在「时间轴」里都看得到。<br>忘了点也不要紧，之后可以在时间轴补上。','<circle cx="32" cy="36" r="18" style="fill:none;stroke:var(--acc);stroke-width:3"/><path d="M32 27v9l6 4M26 12h12M32 12v6" style="fill:none;stroke:var(--acc);stroke-width:3;stroke-linecap:round"/>'],
+ ['懒得点的时候，说一句','右下角的圆按钮，打一句话就行，比如「开始背单词」「我要睡觉了」「记一笔 午饭 25」。<br>用键盘上的 🎤 说出来也可以。','<path d="M12 16h40v26H28l-10 9v-9h-6z" style="fill:none;stroke:var(--acc);stroke-width:3;stroke-linejoin:round"/><circle cx="24" cy="29" r="2.4" style="fill:var(--acc)"/><circle cx="32" cy="29" r="2.4" style="fill:var(--acc)"/><circle cx="40" cy="29" r="2.4" style="fill:var(--acc)"/>'],
+ ['慢慢来','别的页面都在「全部」里，用到了再去看看。<br>如果是在 Safari 里打开的，可以点分享按钮 →「添加到主屏幕」，以后像 App 一样打开，没网也能用。','<path d="M32 50s-17-10-17-22a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 12-17 22-17 22z" style="fill:none;stroke:var(--acc);stroke-width:3;stroke-linejoin:round"/>']];
+function introShow(i){let el=$id('intro');if(i==null||i>=INTRO.length){if(el)el.remove();if(S.meta.intro!==1){S.meta.intro=1;save('meta',S.meta)}return}
+ if(!el){el=document.createElement('div');el.id='intro';el.className='intro';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','使用说明');document.body.appendChild(el)}
+ const[h,p,ic]=INTRO[i],last=i===INTRO.length-1;
+ el.innerHTML=`<div class="introbox"><svg class="introic" viewBox="0 0 64 64" aria-hidden="true">${ic}</svg><h2>${h}</h2><p>${p}</p><div class="introdots" aria-hidden="true">${INTRO.map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="introbtns">${last?'':'<button class="link" data-act="intro-skip">跳过</button>'}${i?`<button class="btn" data-act="intro-go" data-i="${i-1}">上一页</button>`:''}<button class="btn pri" data-act="intro-go" data-i="${i+1}">${last?'开始吧':'下一页'}</button></div></div>`;
+ const b=el.querySelector('.btn.pri');if(b)try{b.focus({preventScroll:true})}catch(e){}}
 const NAV_IC={sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>',dusk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 19h18M6 15a6 6 0 0 1 12 0M12 4v3M4.6 8.6l2 2M19.4 8.6l-2 2"/></svg>',moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>'};
 function slotNow(){const h=LD(Date.now()).getHours();if(h>=4&&h<11)return{k:'am',ic:'sun',tabs:['gal']};if(h>=11&&h<17)return{k:'day',ic:'',tabs:[]};if(h>=17&&h<20)return{k:'eve',ic:'dusk',tabs:['job','cook']};return{k:'night',ic:'moon',tabs:['review']}}
 const tabName=id=>(TABS.find(t=>t[0]===id)||['',''])[1];
@@ -1102,6 +1119,8 @@ async function loadCore(){
  if(!st2.mig.tgt){st2.mig.tgt=1;if(st)for(const m in LEGACY_TARGETS)if(st2.targets[m]==null)st2.targets[m]=LEGACY_TARGETS[m];S._migSave=true}
  /* 岩壁风格删掉了，原来用它的换成夜读 */
  if(st2.theme==='crag'){st2.theme='night';S._migSave=true}
+ /* 第一次用（还没有设置）：默认白纸风格，打开后放一遍使用说明 */
+ if(!st){st2.theme='paper';S.meta.intro=0;S._migSave=true}
  if(!Array.isArray(st2.trips))st2.trips=[];if(!Array.isArray(st2.tzh)||!st2.tzh.length){st2.tzh=[{at:0,tz:devTz()}];S._migSave=true}
  if(!Array.isArray(st2.facs))st2.facs=[];if(!st2.mig.fac){st2.mig.fac=1;S.tasks.items.forEach(t=>{if(t.sub)t.man=1});S._migSave=true;setTimeout(()=>saveTasks(),1600)}
  if(S._migSave)setTimeout(()=>{if(S._migSave&&S.settings){S._migSave=false;saveSet()}},1500);
@@ -2659,7 +2678,8 @@ const SETPG=[
  {g:'每天',id:'acts',n:'类别和事项',ic:SI('<path d="M4 6.5h3M4 12h3M4 17.5h3M10 6.5h10M10 12h10M10 17.5h10"/>'),c:'#3b82f6',sum:()=>`${acats().length} 个类别 · ${(S.settings.acts||[]).length} 件事`,v:()=>vCatSet()+vActSet()},
  {g:'每天',id:'routine',n:'固定流程',ic:SI('<path d="M5 12.5l3 3 6-7"/><path d="M13.5 17.5H20M16 12.5h4M17.5 7.5H20"/>'),c:'#a855f7',sum:()=>`${(S.settings.routine||[]).length} 项`,v:()=>vRoutineSet()},
  {g:'每天',id:'target',n:'学习目标',ic:SI('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2"/>'),c:'#d94f0c',sum:()=>{const r=S.settings.ramp;return`本周每天 ${weekTgt(monday(today()))} 小时${r?` · 逐周加到 ${r.goal}`:''}`},v:()=>vTargetSet()},
- {g:'数据',id:'data',n:'数据与备份',ic:SI('<ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>'),c:'#5b6270',sum:()=>bkAgo().txt,warn:()=>bkAgo().red,v:()=>vDataSet()}];
+ {g:'数据',id:'data',n:'数据与备份',ic:SI('<ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>'),c:'#5b6270',sum:()=>bkAgo().txt,warn:()=>bkAgo().red,v:()=>vDataSet()},
+ {g:'数据',id:'help',n:'使用说明',ic:SI('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.7M12 16.8v.2"/>'),c:'#e0803a',sum:()=>'第一次打开时的那几页',v:()=>`<section class="card"><h2>使用说明</h2><p class="mut">第一次打开时的那几页，想再看就点这里。</p><button class="btn pri" data-act="intro-open">再看一遍</button></section>`}];
 const PAGE_DESC={travel:'记下飞行的行程：算到达时是当地几点，出发前后提醒你怎么倒时差；飞行时整个应用换成天空的样子。',money:'记收支、每个账户还剩多少钱、每月预算、存钱目标，房租订阅这类固定账到日子自动记。一个月一棵随季节变化的钱树，年底看 12 棵树的小森林。',proj:'有截止日的项目：每个项目一只怪物在夜攀里追你，没推进就逼近、连着两天没推进就咬你一口；完成时回头把它打倒。',cook:'菜谱本：一道菜可以分几种口味记食材和做法；想做时对着冰箱一样一样确认，缺的进购物清单；记下每次做了什么。',job:'打工的价目、每天要做的活、每月收入。关掉后，"今天"页、复盘和周报里的打工收入也一起藏起来。'};
 function vPagesSet(){return`<section class="card"><h2>显示哪些页面</h2><p class="mut small" style="margin-top:0">不是每个人都用得上。关掉只是藏起来，里面的数据都还在，再打开就回来了。</p>${Object.entries(OPT_TABS).map(([id,n])=>`<label class="tog"><span><b>${n}</b><br><span class="mut small">${PAGE_DESC[id]||''}</span></span><input type="checkbox" data-ch="show-tab" data-id="${id}" ${showTab(id)?'checked':''}></label>`).join('')}</section>
  <section class="card" style="margin-top:16px"><h2>货币</h2><p class="mut small" style="margin-top:0">打工、记账里的钱用哪种货币显示。只换符号，不做汇率换算，数字保持不变。</p><select data-ch="cur" aria-label="货币" style="max-width:320px">${CURS.map(([c,s,n])=>`<option value="${c}" ${curOf()[0]===c?'selected':''}>${n}（${s.trim()}）</option>`).join('')}</select><p class="small">显示出来是这样：<b>${money(128.5)}</b></p></section>`}
@@ -3098,6 +3118,9 @@ Object.assign(ACT,{
  'want-back':b=>moveTask({src:'want',i:b.dataset.i},{dst:'pool'}),
  'pool-tog':()=>{if(isPh()){S.ui.poolSheet=!S.ui.poolSheet;render();return}S.meta.poolOpen=S.meta.poolOpen===false;save('meta',S.meta);render()},
  'want-all':()=>{S.ui.wantAll=true;render()},
+ 'intro-go':b=>introShow(+b.dataset.i),
+ 'intro-skip':()=>introShow(null),
+ 'intro-open':()=>introShow(0),
  'ft-all':()=>{S.ui.ftAll=true;render()},
  'want-plus':()=>{S.ui.wantAdd=true;render();const i=$id('wantnew');if(i)try{i.focus({preventScroll:true})}catch(e){i.focus()}},
  'tk-to':b=>{const m=S.ui.tkMenu;if(!m)return;const[dst,i]=b.dataset.v.split(':');S.ui.tkMenu=null;moveTask({src:m.src,i:m.i,id:m.id},{dst,i:i===''?undefined:i})},
@@ -3801,7 +3824,7 @@ window.addEventListener('pageshow',()=>ptick(true));
 window.addEventListener('hashchange',route);
 async function init(){S.mode='loading';S.err='';render();S.mode='local';
  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
- try{await loadCore();lRunFixed()}catch(e){S.mode='error';S.err='读取记录失败（'+(e&&(e.code||e.message)||'未知')+'）';render();return}
+ try{await loadCore();lRunFixed();if(S.meta.intro===0)setTimeout(()=>introShow(0),700)}catch(e){S.mode='error';S.err='读取记录失败（'+(e&&(e.code||e.message)||'未知')+'）';render();return}
  checkTz();S.lastDay=today();await route();try{const m=sessionStorage.getItem('belay:impDone');if(m){sessionStorage.removeItem('belay:impDone');flash(m)}}catch(e){}setTimeout(dailySnap,4000);if(!S.ticking){S.ticking=true;setInterval(tick,1000);setInterval(()=>ptick(),250)}}
 /* ============ 说一句（聊天框） ============
    右下角的圆按钮，每页都有。打字，或者用 iPad 键盘上的麦克风说；按固定的规则听懂（不联网、不用 AI），直接做，回一张结果卡（撤销 / 改）。
