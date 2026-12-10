@@ -585,6 +585,8 @@ body[data-cool=club][data-st=ringing] .pomo{animation-duration:.4s}
 .tmeta .spent{font-size:12.5px}
 .ttag{min-height:30px;padding:0 10px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--mut);font:inherit;font-size:13px;display:inline-flex;align-items:center;gap:2px;cursor:pointer;max-width:100%;text-align:left}
 .ttag.set{border-style:solid;color:var(--ink);background:var(--acc2,rgba(0,0,0,.04))}
+.pjfacs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 8px}.pjfacs .chip{min-height:40px;font-size:14px}.pjfacs .chip.on{background:#ede7ff;border-color:#6d4fd0;color:#3b2a85}.pjfa{font-size:12.5px;color:var(--mut);margin-left:4px}
+.pjfnew select{flex:0 0 auto;width:auto;max-width:9em}
 .tpj{font-size:12px;color:#6d4fd0;margin-left:6px;white-space:nowrap}
 .tgpick{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;padding:10px;border:1.5px solid var(--ink);border-radius:12px;background:var(--card);margin:4px 0 6px}
 .tgpick .row{gap:6px}.tgpick .chip{min-height:40px;font-size:14px}.tgpick .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -3244,15 +3246,22 @@ const MON_PIX={
  wolf:[['.S........S.','.SS......SS.','.SSSSSSSSSS.','SSSRSSSSRSSS','SSSSSSSSSSSS','.SSSSNNSSSS.','..SWSWSWSS..','..SSSSSSSS..','.SS.SS.SS.SS','.S..S..S..S.'],{S:'#5b4785',R:'#ff2d55',N:'#1a1530',W:'#ffffff'}]};
 const defProj=()=>({items:[],settled:''});
 function normProj(x){const o=Object.assign(defProj(),x&&typeof x==='object'?x:{});if(!Array.isArray(o.items))o.items=[];
- o.items.forEach(p=>{if(!p.tick||typeof p.tick!=='object')p.tick={};if(!Array.isArray(p.tids))p.tids=[];if(!Array.isArray(p.ev))p.ev=[];p.miss=+p.miss||0;p.pct=Math.max(0,Math.min(100,+p.pct||0));
+ o.items.forEach(p=>{if(!p.tick||typeof p.tick!=='object')p.tick={};if(!Array.isArray(p.tids))p.tids=[];if(!Array.isArray(p.facs))p.facs=[];if(!Array.isArray(p.ev))p.ev=[];p.miss=+p.miss||0;p.pct=Math.max(0,Math.min(100,+p.pct||0));
   if(!p.st)p.st='on';if(!MONS.some(m=>m[0]===p.mon)||(p.mon==='img'&&!p.img))p.mon='slime';if(!WPNS.some(w=>w[0]===p.wpn))p.wpn='gun';p.early=Math.max(0,+p.early||0);p.min=Math.max(1,+p.min||15)});return o}
 const saveProj=d=>save('proj',S.proj,d==null?300:d);
 const pjUse=()=>!!S.proj&&showTab('proj');
 const pjOn=()=>S.proj?S.proj.items.filter(p=>p.st==='on'):[];
 const pjById=id=>S.proj.items.find(p=>p.id===id);
 const pjLeft=p=>Math.round((parseD(p.deadline)-parseD(today()))/864e5);
-function pjMin(p,k){const tk=S.stats.days[k]&&S.stats.days[k].tk;return tk?p.tids.reduce((a,id)=>a+(+tk[id]||0),0):0}
-const pjDoneTask=(p,k)=>p.tids.some(id=>{const t=taskById(id);return!!(t&&t.done&&t.doneAt&&dayOf(t.doneAt)===k)});
+/* 项目的分钟 = 它的工厂（facs）那天的分钟 + 项目任务里不属于这些工厂的那部分（不重复算） */
+function pjMin(p,k){const s=S.stats.days[k];if(!s)return 0;const F=p.facs||[],tk=s.tk||{},fk=s.fk||{};let m=F.reduce((a,id)=>a+(+fk[id]||0),0);(p.tids||[]).forEach(id=>{const t=taskById(id);if(!(t&&t.fac&&F.includes(t.fac)))m+=+tk[id]||0});return m}
+const pjHas=(p,t)=>(p.tids||[]).includes(t.id)||!!(t.fac&&(p.facs||[]).includes(t.fac));
+const pjDoneTask=(p,k)=>S.tasks.items.some(t=>t.done&&t.doneAt&&pjHas(p,t)&&dayOf(t.doneAt)===k);
+const tkMinOn=(id,k)=>{const s=S.stats.days[k];return s&&s.tk?+s.tk[id]||0:0};
+function pjFacUI(sel,id){const L=FACS().filter(f=>!f.done||sel.includes(f.id)),by={},t=today(),fk=(S.stats.days[t]||{}).fk||{};L.forEach(f=>(by[f.a]=by[f.a]||[]).push(f));
+ const acts=S.settings.acts||[];
+ return`<div class="pjfacs">${L.length?Object.keys(by).map(a=>`<span class="pjfa"><span class="cdot" style="background:${esc(catCol(actCat(a)))}"></span>${esc(a)}</span>${by[a].map(f=>`<button class="chip ${sel.includes(f.id)?'on':''}" data-act="pj-fac" data-id="${id}" data-f="${esc(f.id)}" aria-pressed="${sel.includes(f.id)}">${sel.includes(f.id)?'✓ ':''}${esc(f.n)}${sel.includes(f.id)&&fk[f.id]&&id!=='new'?` · 今天 ${fk[f.id]} 分`:''}</button>`).join('')}`).join(''):'<span class="mut small">还没有工厂。在下面建一个，或者在"今天"页给任务归类时建。</span>'}</div>
+ <div class="add2 pjfnew"><select id="pjfa-${id}" aria-label="工厂在哪个小类">${acts.map(a=>`<option value="${esc(a.n)}">${esc(a.n)}</option>`).join('')}</select><input type="text" id="pjfn-${id}" maxlength="24" placeholder="新工厂，比如：物理期末复习" aria-label="新工厂的名字"><button class="btn" data-act="pj-fnew" data-id="${id}">建工厂</button></div>`}
 const pjWorked=(p,k)=>!!p.tick[k]||pjMin(p,k)>=p.min||pjDoneTask(p,k);
 const pjProt=k=>gFlight(k)||!!(G.st&&G.st.days[k]&&G.st.days[k].plan==='sick');
 const PJ_EV={near:'怪物逼近了一步',bite:'又没推进，怪物咬了你一口',d90:'截止前一天还没到 90%，怪物咬了你一口',fail:'过了截止日还没完成，怪物带着战利品走了',done:'完成了，打倒了怪物',quit:'放弃了，算失败'};
@@ -3333,19 +3342,20 @@ function vProj(){const on=pjOn(),arch=S.proj.items.filter(p=>p.st!=='on').sort((
 function pjMonPick(cur,img,id){return`<div class="lchips pjmons">${MONS.map(([v,n])=>v==='img'?`<label class="chip lchip ${cur==='img'?'on':''}"><input type="file" accept="image/*" data-ch="pj-img" data-id="${id}" hidden>${img?`<img class="pjmon sm" src="${esc(img)}" alt="">`:''}${img?'换一张贴图':'上传贴图'}</label>`:`<button class="chip lchip ${cur===v?'on':''}" data-act="pj-mon" data-id="${id}" data-v="${v}" aria-pressed="${cur===v}"><img class="pjmon sm" src="${pjMonURL({mon:v})}" alt="">${n}</button>`).join('')}</div>`}
 function pjCard(p){const t=today(),id=esc(p.id),dl=pjLeft(p),wk=pjWorked(p,t),mn=pjMin(p,t),ask=t===addDays(p.deadline,-1)&&p.pct<90,danger=(p.miss>=1&&!wk)||ask||dl<=0,cf=S.ui.delKey==='pjd'+p.id,cq=S.ui.delKey==='pjq'+p.id;
  const st=wk?`今天推进了${mn?`（番茄钟 ${mn} 分钟）`:''}，怪物离你远远的。`:p.miss>=2?`已经连着 ${p.miss} 天没推进，怪物贴在你脚下。今天再不推进，明早还会咬一口（−1 生命）。`:p.miss>=1?'昨天没推进，怪物就在身后。今天再不推进，明早会被咬一口（−1 生命）。':`今天还没推进${mn?`（番茄钟 ${mn} / ${p.min} 分钟）`:''}。今天不推进，怪物会逼近一步。`;
- const tasks=p.tids.map(taskById).filter(Boolean).map(x=>`<li class="${x.done?'done':''}"><span>${esc(x.t)}</span><span class="mut small">${x.done?'做完了':pjMin({tids:[x.id]},t)?`今天 ${pjMin({tids:[x.id]},t)} 分钟`:''}</span></li>`).join('');
+ const tasks=S.tasks.items.filter(x=>pjHas(p,x)&&(!x.done||(x.doneAt&&dayOf(x.doneAt)>=addDays(t,-6)))).sort((a,b)=>(a.done-b.done)||((b.ct||0)-(a.ct||0))).slice(0,10).map(x=>{const f=tkFac(x),m=tkMinOn(x.id,t);return`<li class="${x.done?'done':''}"><span>${esc(x.t)}${f?` <span class="mut small">· ${esc(f.n)}</span>`:''}</span><span class="mut small">${x.done?'做完了':m?`今天 ${m} 分钟`:''}</span></li>`}).join('');
  return`<section class="card pjcard ${danger?'pjdanger':''}"><div class="pjhead"><img class="pjmon" src="${pjMonURL(p)}" alt="${esc((MONS.find(m=>m[0]===p.mon)||['',''])[1])}"><div><h2>${esc(p.name)}</h2><span class="mut small">截止 ${mdy(p.deadline)} · ${dl>0?`还有 ${dl} 天`:'今天截止'}${p.early?` · 提前 ${p.early} 天完成有宝藏箱`:''}</span></div></div>
  <p class="pjstat ${wk?'lin':p.miss>=1?'warn':''}">${st}</p>
  ${ask?'<p class="pjask">明天就截止了：完成 90% 了吗？把下面的进度拖到实际的位置。今天结束时没到 90%，明早会被咬一口。</p>':dl<=0?'<p class="pjask">今天截止。做完了就点"完成了！"；过了今天还没完成，项目算失败（−1 生命）。</p>':''}
  <label class="lab" for="pjr-${id}">完成了多少：<b id="pjpv-${id}">${p.pct}%</b></label><input type="range" id="pjr-${id}" min="0" max="100" step="5" value="${p.pct}" data-in="pj-pctv" data-ch="pj-pct" data-id="${id}">
  <div class="row" style="margin-top:12px"><button class="btn ${p.tick[t]?'pri':''}" data-act="pj-tick" data-id="${id}" aria-pressed="${!!p.tick[t]}">${p.tick[t]?'✓ 今天推进了':'今天推进了'}</button><button class="btn pri" data-act="pj-done" data-id="${id}">${cf?'再点一次：真的完成了':'完成了！'}</button></div>
- <p class="lab">这个项目的任务 <span class="small">（会放进"今天"页的总任务栏。番茄钟给它们计满 ${p.min} 分钟、或者勾掉一件，就算今天推进了）</span></p>${tasks?`<ul class="pjtasks">${tasks}</ul>`:''}
+ <p class="lab">⚔ 这艘战舰去哪些工厂 <span class="small">（番茄钟记到这些工厂计满 ${p.min} 分钟，或者勾掉一件归到这些工厂的任务，就自动算今天推进了，不用手点）</span></p>${pjFacUI(p.facs,id)}
+ <p class="lab">这个项目的任务 <span class="small">（归到上面工厂的任务会自动出现在这里；在这里加的会放进"今天"页的总任务栏）</span></p>${tasks?`<ul class="pjtasks">${tasks}</ul>`:''}
  <div class="add2"><input type="text" id="pjtk-${id}" placeholder="写一件这个项目要做的事" aria-label="新任务"><button class="btn" data-act="pj-tk" data-id="${id}">加任务</button></div>
  <details class="pjset" ${S.ui.pjOpen===p.id?'open':''}><summary>改项目</summary><div class="lxg"><label>名字<input type="text" maxlength="30" value="${esc(p.name)}" data-ch="pje" data-id="${id}" data-f="name"></label><label>截止日<input type="date" value="${esc(p.deadline)}" data-ch="pje" data-id="${id}" data-f="deadline"></label><label>提前几天完成给宝藏箱<input type="text" inputmode="numeric" value="${p.early}" data-ch="pje" data-id="${id}" data-f="early"></label><label>番茄钟计满几分钟算推进<input type="text" inputmode="numeric" value="${p.min}" data-ch="pje" data-id="${id}" data-f="min"></label></div>
  <p class="lab">怪物的样子</p>${pjMonPick(p.mon,p.img,id)}<button class="link small ${cq?'warn':''}" data-act="pj-quit" data-id="${id}" style="margin-top:10px">${cq?'再点一次：放弃（算失败，明早扣 1 点生命）':'放弃这个项目'}</button></details></section>`}
-const pjDraft=()=>S.ui.pjf||(S.ui.pjf={name:'',deadline:addDays(today(),14),early:3,min:15,mon:'slime',img:''});
+const pjDraft=()=>S.ui.pjf||(S.ui.pjf={name:'',deadline:addDays(today(),14),early:3,min:15,mon:'slime',img:'',facs:[]});
 function pjForm(){const F=pjDraft();return`<section class="card pjnew"><h2>加一个项目</h2><div class="lxg"><label>项目名<input type="text" maxlength="30" value="${esc(F.name)}" data-in="pjf" data-f="name" placeholder="物理期末复习、申请文书"></label><label>截止日<input type="date" value="${esc(F.deadline)}" data-in="pjf" data-ch="pjf" data-f="deadline"></label><label>提前几天完成给宝藏箱<input type="text" inputmode="numeric" value="${esc(F.early)}" data-in="pjf" data-f="early"></label><label>番茄钟计满几分钟算推进<input type="text" inputmode="numeric" value="${esc(F.min)}" data-in="pjf" data-f="min"></label></div>
- <p class="lab">追你的怪物</p>${pjMonPick(F.mon,F.img,'new')}<p class="mut small">接受不了吓人的，就选可爱的，或者上传一张自己的图（会缩成小小的像素图）。打倒它的武器是随机的。</p>
+ <p class="lab">⚔ 针对哪些工厂（可多选，也可以以后再加）</p>${pjFacUI(F.facs||[],'new')}<p class="lab">追你的怪物</p>${pjMonPick(F.mon,F.img,'new')}<p class="mut small">接受不了吓人的，就选可爱的，或者上传一张自己的图（会缩成小小的像素图）。打倒它的武器是随机的。</p>
  <div class="row"><button class="btn pri" data-act="pj-add">开始追踪</button></div><p class="err" id="pjerr"></p></section>`}
 /* "今天"页顶上：有危险的项目提醒一下 */
 function pjBanner(){if(!pjUse())return'';const t=today(),L=pjOn().map(p=>{const wk=pjWorked(p,t),dl=pjLeft(p);if(t===addDays(p.deadline,-1)&&p.pct<90)return`「${esc(p.name)}」明天截止，现在完成 ${p.pct}%：今天要推到 90%。`;if(dl<=0)return`「${esc(p.name)}」今天截止。`;if(p.miss>=1&&!wk)return`「${esc(p.name)}」昨天没推进，今天再不推进，明早怪物会咬你。`;return''}).filter(Boolean);
@@ -3356,10 +3366,12 @@ Object.assign(ACT,{
  'go-proj':()=>{gCloseOv&&$id('gov')&&gCloseOv();location.hash='proj'},
  'pj-mon':b=>{const v=b.dataset.v,id=b.dataset.id;if(id==='new'){pjDraft().mon=v}else{const p=pjById(id);if(!p)return;p.mon=v;S.ui.pjOpen=id;saveProj()}render()},
  'pj-add':()=>{const F=pjDraft(),e=$id('pjerr'),t=today();if(pjOn().length>=PJ_MAX)return;if(!F.name.trim()){e.textContent='写一下项目名';return}if(!/^\d{4}-\d{2}-\d{2}$/.test(F.deadline)||F.deadline<=t){e.textContent='截止日要在今天之后';return}
-  const p={id:uid(),name:F.name.trim().slice(0,30),start:t,deadline:F.deadline,early:Math.max(0,parseInt(F.early)||0),min:Math.max(1,parseInt(F.min)||15),pct:0,mon:F.mon==='img'&&!F.img?'slime':F.mon,img:F.mon==='img'?F.img:'',wpn:WPNS[Math.floor(gRand()*WPNS.length)][0],tick:{},tids:[],miss:0,st:'on',end:'',ev:[]};
+  const p={id:uid(),name:F.name.trim().slice(0,30),start:t,deadline:F.deadline,early:Math.max(0,parseInt(F.early)||0),min:Math.max(1,parseInt(F.min)||15),pct:0,mon:F.mon==='img'&&!F.img?'slime':F.mon,img:F.mon==='img'?F.img:'',wpn:WPNS[Math.floor(gRand()*WPNS.length)][0],tick:{},tids:[],facs:(F.facs||[]).filter(facById),miss:0,st:'on',end:'',ev:[]};
   if(!S.proj.settled||S.proj.settled<addDays(t,-1))S.proj.settled=addDays(t,-1);S.proj.items.push(p);S.ui.pjf=null;saveProj(0);flash(`开始追踪「${p.name}」。${(MONS.find(m=>m[0]===p.mon)||['',''])[1]}已经在岩壁下面了。`);render()},
+ 'pj-fac':b=>{const id=b.dataset.id,f=b.dataset.f,L=id==='new'?(pjDraft().facs=pjDraft().facs||[]):(pjById(id)||{}).facs;if(!L)return;const i=L.indexOf(f);if(i>=0)L.splice(i,1);else L.push(f);if(id!=='new')saveProj();render()},
+ 'pj-fnew':b=>{const id=b.dataset.id,el=$id('pjfn-'+id),a=($id('pjfa-'+id)||{}).value,v=el&&el.value.trim();if(!v||!a){el&&el.focus();return}const f=newFac(v,a,''),L=id==='new'?(pjDraft().facs=pjDraft().facs||[]):(pjById(id)||{}).facs;if(L)L.push(f.id);if(id!=='new')saveProj();flash(`在「${a}」上建好了工厂「${f.n}」。`);render()},
  'pj-tick':b=>{const p=pjById(b.dataset.id),t=today();if(!p)return;if(p.tick[t])delete p.tick[t];else p.tick[t]=1;saveProj();render()},
- 'pj-tk':b=>{const p=pjById(b.dataset.id),el=$id('pjtk-'+b.dataset.id),v=el&&el.value.trim();if(!p||!v){el&&el.focus();return}const x=newTask(v);x.proj=p.id;p.tids.push(x.id);saveTasks();saveProj();render();setTimeout(()=>$id('pjtk-'+p.id)?.focus(),0)},
+ 'pj-tk':b=>{const p=pjById(b.dataset.id),el=$id('pjtk-'+b.dataset.id),v=el&&el.value.trim();if(!p||!v){el&&el.focus();return}const f1=p.facs.length===1&&facById(p.facs[0]),x=f1?newTask(v,0,f1.a,f1.id):newTask(v);if(f1)autoEst(x);x.proj=p.id;p.tids.push(x.id);saveTasks();saveProj();render();setTimeout(()=>$id('pjtk-'+p.id)?.focus(),0)},
  'pj-done':b=>{const p=pjById(b.dataset.id),key='pjd'+b.dataset.id;if(!p)return;if(S.ui.delKey!==key){S.ui.delKey=key;render();return}S.ui.delKey=null;const t=today(),early=pjLeft(p),pos=G.monPos&&G.monPos[p.id];
   p.st='done';p.end=t;p.pct=100;p.ev.push({k:t,e:'done'});let bonus=false;if(early>=p.early&&p.early>0&&gOn()){gGiveBox('perfect',t);bonus=true}saveProj(0);
   if(pos&&gVisible()){G.kill={p:clone(p),x:pos.x,y:pos.y,w:p.wpn,t0:null};setTimeout(()=>{G.kill=null},5000)}
@@ -3374,7 +3386,7 @@ Object.assign(CH,{
  'pj-pct':el=>{const p=pjById(el.dataset.id);if(!p)return;p.pct=Math.max(0,Math.min(100,+el.value||0));saveProj();render()},
  'pje':el=>{const p=pjById(el.dataset.id);if(!p)return;const f=el.dataset.f,v=el.value.trim();if(f==='name'&&v)p.name=v.slice(0,30);else if(f==='deadline'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&v>=today())p.deadline=v;else if(f==='early')p.early=Math.max(0,parseInt(v)||0);else if(f==='min')p.min=Math.max(1,parseInt(v)||15);saveProj()},
  'pj-img':async el=>{const f=el.files&&el.files[0];if(!f)return;try{const url=await pjReadImg(f),id=el.dataset.id;if(id==='new'){const F=pjDraft();F.img=url;F.mon='img'}else{const p=pjById(id);if(!p)return;p.img=url;p.mon='img';S.ui.pjOpen=id;saveProj()}render()}catch(e){flash('这张图读不出来，换一张试试。')}}});
-document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const id=e.target&&e.target.id||'';if(id.startsWith('pjtk-')){e.preventDefault();ACT['pj-tk']({dataset:{id:id.slice(5)}})}});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const id=e.target&&e.target.id||'';if(id.startsWith('pjtk-')){e.preventDefault();ACT['pj-tk']({dataset:{id:id.slice(5)}})}else if(id.startsWith('pjfn-')){e.preventDefault();ACT['pj-fnew']({dataset:{id:id.slice(5)}})}});
 
 /* ============ 备份 / 导入 ============ */
 const BK_FORMAT=1,DOC_OK=/^(settings|stats|timer|job|kitchen|curio|tasks|game|ledger|proj|lt-\d{4}|d-\d{4}-\d{2}-\d{2}|w-\d{4}-\d{2}-\d{2})$/;
