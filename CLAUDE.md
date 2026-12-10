@@ -15,6 +15,14 @@
 - 备份格式：`{app:'belay', format:1, exportedAt, docs:{<id>:{updatedAt, data}}}`。
 - 自动快照存在 IndexedDB `belay-snap`（meta / data 两个表，id 是日期或 `undo`），留 14 天。
 
+## 工厂与归类（星系的数据层）
+
+- 层级：大类（`CATS`）→ 小类（`settings.acts`，用名字 `n` 认）→ 工厂（`settings.facs = [{id,n,a,u,done,ct,alias}]`，`a` 是所属小类的名字，`u` 是量的单位，`done` 是完工日期）。小类改名时要同步改 `facs[].a` 和 `tasks.items[].sub`（`actn` 里做了）。
+- 任务字段：`sub` 小类，`fac` 工厂，`q` 这次的量，`man` = 归类是手动定的（不再自动改），`estMan` = 预计是手动选的，`estA` = 预计是按历史自动估的。日子里的格子 `{t,est,sub,done,tid}` 只是副本，以任务为准（`tkSub`、`slotTask`、`syncSlots`）。
+- 自动归类 `guessTag`：工厂名/别名（最长的赢）→ 以前同"词干"（`stem` 去掉数字、章节页等）的任务 → 小类名。手动改归类会把词干记成工厂别名（`learnAlias`，最多 8 个）。旧任务在迁移 `mig.fac` 时凡有小类的都标 `man`。
+- 推算 `facInfer`：最近 6 件做完且有用时的；有量按每单位分钟数，否则平均；`bias` 是实际÷预计的中位数。
+- 番茄钟和时间轴的段带 `fac`（`P.cur.fac`、`seg.fac`），`calcStats` 出 `stats.days[k].fk = {工厂id: 分钟}`。圆环（`showRing`）底下有一排"只记工厂"。
+
 ## 夜攀（游戏层）
 
 - 设计在 `docs/game-design.md`，分四个阶段做；代码在 index.html 的"夜攀（游戏层）"一段，数值都在 `GAME_CFG`。
