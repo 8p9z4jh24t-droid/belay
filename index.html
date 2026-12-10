@@ -31,6 +31,10 @@
 :root[data-style=night]{color-scheme:dark}
 [data-style=min],[data-style=note]{--base:light-dark(#fff4ee,#f6d9cd);--ripe:light-dark(#e8452c,#f0583c);--leaf:light-dark(#3f8b4c,#6cbb7a);--face:light-dark(#3a1d16,#2a1613)}
 [data-style=min]{--bg:light-dark(#ffffff,#0f1115);--card:light-dark(#ffffff,#171a20);--ink:light-dark(#121418,#eceef1);--mut:light-dark(#5b6270,#9ba2ae);--line:light-dark(#e2e5ea,#2a2f38);--acc:light-dark(#1240e0,#86a2ff);--on:light-dark(#ffffff,#0b1020);--acc2:light-dark(#eef2ff,#1a2241);--sup:light-dark(#0f7f63,#4fd1a8);--warn:light-dark(#b42318,#ff8a80);--hl:light-dark(#eef2ff,#1a2241);--ff:Inter,"PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,sans-serif;--fh:var(--ff);--fn:Inter,system-ui,sans-serif;--r:10px;--paper:none}
+[data-style=paper]{--bg:light-dark(#fbf8f5,#17130f);--card:light-dark(#fbf8f5,#17130f);--ink:light-dark(#2b1f1b,#f1e9e4);--mut:light-dark(#76665f,#b3a39c);--line:light-dark(#ebe2db,#2f2723);--acc:light-dark(#d23f28,#f0674f);--on:light-dark(#ffffff,#17130f);--acc2:light-dark(#f3ede8,#241d19);--hl:light-dark(#f3ede8,#241d19);--sup:light-dark(#3f8b4c,#6cbb7a);--warn:light-dark(#b42318,#ff8a80);--base:light-dark(#fff4ee,#f6d9cd);--ripe:light-dark(#e8452c,#f0583c);--leaf:light-dark(#3f8b4c,#6cbb7a);--face:light-dark(#3a1d16,#2a1613);--ff:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,sans-serif;--fh:var(--ff);--fn:Fredoka,ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;--r:14px;--paper:none}
+[data-style=paper] .card{border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:22px 2px 20px}
+[data-style=paper] .card.pool{background:var(--acc2);border-top:0;border-radius:20px;padding:20px 22px}
+[data-style=paper] nav{border-bottom:0}[data-style=paper] h2{font-weight:700}[data-style=paper] .brand{font-family:Fredoka,var(--ff);font-size:26px}
 [data-style=note]{--bg:light-dark(#fbfaf5,#131726);--card:light-dark(#fffefa,#1a1f32);--ink:light-dark(#1d2944,#e1e6f4);--mut:light-dark(#646e88,#9ba4bf);--line:light-dark(#dcd8cc,#30374f);--acc:light-dark(#2347b5,#a8baff);--on:light-dark(#ffffff,#10152a);--acc2:light-dark(#e9eefb,#222a48);--sup:light-dark(#2d7a58,#82d4ae);--warn:light-dark(#c0392b,#ff8f84);--hl:light-dark(#fff2a3,#4a4320);--ff:"Noto Serif SC","Songti SC",serif;--fh:"Ma Shan Zheng","Noto Serif SC",serif;--fn:"Noto Serif SC","Songti SC",serif;--r:4px;--dot:light-dark(#cfc8b6,#353d5c);--paper:radial-gradient(circle,var(--dot) 1.3px,transparent 1.7px) 0 0/22px 22px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--paper) var(--bg);color:var(--ink);font:16px/1.55 var(--ff);-webkit-text-size-adjust:100%;transition:background-color .4s}
@@ -38,7 +42,7 @@ body{margin:0;background:var(--paper) var(--bg);color:var(--ink);font:16px/1.55 
 .top{display:flex;align-items:center;gap:12px;padding:20px 0 8px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:8px;font-family:var(--fh);font-size:30px;font-weight:600;line-height:1}
 .mini{width:30px;height:30px;display:none}.m-ripe{fill:var(--ripe)}.m-leaf{fill:none;stroke:var(--leaf);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-[data-style=tomato] .mini,[data-style=green] .mini,[data-style=berry] .mini,[data-style=night] .mini{display:block}
+[data-style=tomato] .mini,[data-style=green] .mini,[data-style=berry] .mini,[data-style=night] .mini,[data-style=paper] .mini{display:block}
 [data-style=note] .brand{font-weight:400;font-size:38px}
 .date{color:var(--mut);font-size:15px}
 .sync{margin-left:auto;font-size:13px;color:var(--mut)}
@@ -888,7 +892,7 @@ const KINDS=[['math','数学'],['eng','英语'],['phys','物理'],['study','其�
 const KN=Object.fromEntries(KINDS);
 const CK=[['idea','想法'],['learn','想学'],['skill','小技能']];const CKN=Object.fromEntries(CK);
 const TOMATO_STYLES=[['tomato','熟番茄','你原来番茄钟的样子'],['green','青番茄','清爽的叶子绿'],['berry','蓝莓味','安静的蓝紫色'],['night','夜读','一直是深色，晚上不刺眼']];
-const OTHER_STYLES=[['min','清晨','极简干净，一眼看清今天'],['note','手账','点阵纸、钢笔蓝、手写标题']];
+const OTHER_STYLES=[['paper','白纸','暖白底、几乎没有框线，最安静'],['min','清晨','极简干净，一眼看清今天'],['note','手账','点阵纸、钢笔蓝、手写标题']];
 const TABS=[['today','今天'],['focus','番茄钟'],['tl','时间轴'],['gal','星系'],['job','打工'],['money','记账'],['cook','做饭'],['ideas','Idea'],['proj','项目'],['review','复盘'],['week','周报'],['travel','旅行'],['setup','设置']];
 /* 有些页面不是每个人都用（打工、记账、做饭、项目追踪、旅行），在"设置 → 页面和货币"里打开才显示 */
 const OPT_TABS={job:'打工',money:'记账',cook:'做饭',proj:'项目追踪',travel:'旅行'};
