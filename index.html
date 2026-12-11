@@ -986,13 +986,13 @@ body[data-fly="2"]::before{animation-name:skyflow2}@keyframes skyflow2{to{backgr
 const LANG=(()=>{try{const s=JSON.parse(localStorage.getItem('belay:settings')||'null');if(s&&typeof s==='object')return s.lang==='en'?'en':'zh'}catch(e){}return/^zh/i.test(navigator.language||'')?'zh':'en'})(),EN=LANG==='en';
 const CJKR=/[\u3400-\u9fff\uff08\uff09\uff0c\u3002\uff1a\uff1b\u3001]/,CJK1=/[\u3400-\u9fff]/;
 const LX={x:new Map(),p:[],c:new Map()};
-if(EN){const D=window.BELAY_EN||{};LX.x=new Map(Object.entries(D.x||{}));for(const[k,v]of[...LX.x]){const k2=k.replace(/^[，。、：；·\s]+|[，。、：；\s]+$/g,'');if(k2&&k2!==k&&!LX.x.has(k2))LX.x.set(k2,v.replace(/^[\s,.;:·]+|[\s,.;:]+$/g,''))}const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+if(EN){const D=window.BELAY_EN||{};LX.x=new Map(Object.entries(D.x||{}));for(const[k,v]of[...LX.x]){const k2=k.replace(/^[，。、：；·\s]+|[，。、：；\s]+$/g,'');if(k2&&k2!==k&&!LX.x.has(k2))LX.x.set(k2,v.replace(/^[\s,.;:·]+|[\s,.;:]+$/g,''));if(/[：:]$/.test(k)&&!(D.p||[]).some(z=>z[0]===k+'{}'))(D.p=D.p||[]).push([k+'{}',v.replace(/\s*$/,' ')+'{}'])}const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
  LX.p=(D.p||[]).map(([k,v])=>{const parts=k.split('{}');return{re:new RegExp('^'+parts.map(rx).join('([\\s\\S]*?)')+'$'),v,tl:parts.join('').length,lit:parts.reduce((a,b)=>b.length>a.length?b:a,'')}}).sort((a,b)=>b.tl-a.tl||b.lit.length-a.lit.length)}
 const LX_PUN={'，':', ','。':'. ','：':': ','；':'; ','、':', ','（':' (','）':') ','！':'! ','？':'? ','“':'"','”':'"','…':'…'};
 function trCore(s){const x=LX.x.get(s);if(x!=null)return x;
  for(const P of LX.p){if(P.lit&&!s.includes(P.lit))continue;const m=P.re.exec(s);if(!m)continue;const g=m.slice(1).map(v=>tr(v));let i=0;return P.v.replace(/\{(\d*)\}/g,(_,d)=>d===''?(g[i++]??''):(g[+d]??''))}
  /* 整句认不得：按标点拆开，一段一段翻，标点换成英文的 */
- const parts=s.split(/([，。：；、（）！？“”]|\s*·\s*|\s+)/);if(parts.length>1){let hit=false;const out=parts.map(p=>{if(!p)return p;if(LX_PUN[p]!=null)return LX_PUN[p];if(!p.trim())return p;if(p.trim()==='·')return p;const t=CJK1.test(p)?trCore(p.trim()):null;if(t!=null){hit=true;return p.replace(p.trim(),t)}return p});if(hit)return out.join('').replace(/\s+([,.:;!?)])/g,'$1').replace(/\(\s+/g,'(').replace(/ {2,}/g,' ').trim()}
+ const parts=s.split(/([，。：；、（）！？“”]|\s*·\s*|\s+)/);if(parts.length>1){let hit=false;const out=parts.map(p=>{if(!p)return p;if(LX_PUN[p]!=null){hit=true;return LX_PUN[p]}if(!p.trim())return p;if(p.trim()==='·')return p;const t=CJK1.test(p)?trCore(p.trim()):null;if(t!=null){hit=true;return p.replace(p.trim(),t)}return p});if(hit)return out.join('').replace(/\s+([,.:;!?)])/g,'$1').replace(/\(\s+/g,'(').replace(/ {2,}/g,' ').trim()}
  return null}
 function tr(s){if(!EN||s==null)return s;s=String(s);if(!CJKR.test(s))return s;const c=LX.c.get(s);if(c!==undefined)return c;
  const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s),core=m[2].replace(/\s+/g,' ');let r=trCore(core);r=r==null?s:m[1]+r+m[3];if(LX.c.size>8000)LX.c.clear();LX.c.set(s,r);return r}
@@ -2390,7 +2390,7 @@ function vGaps(k){const G=dayGaps(k);if(!G.length)return'';const F=S.ui.gapFill,
    那天的状态 d.sch = {<id>: 'run' 自动开始了 | 'ask' 问过要不要切换 | 'no' 不切换 | 'rec' 事后按日程补上 | 'skip' 那段已经有别的记录 | 'done' 到点停了}；提醒 d.schR = {<id>:['prep','go']}；不要的路上推荐 d.sugNo = ['<id>|go']。
    只有日程本身自动计时（段带 sch = 日程 id）。准备和路上只提醒、只推荐：日程前后没记的空档会问"坐地铁去…？约 40 分"，点"是"补一段"路上"（段带 trv = '<id>|go' / '<id>|back'），以后推荐的时长用最近几次的中间值。 */
 const SCH=()=>(S.settings.sched||(S.settings.sched=[]));
-const SCH_HOW=['走路','骑车','公交','地铁','开车','打车'],SCH_WD=['一','二','三','四','五','六','日'];
+const SCH_HOW=['走路','骑车','公交','地铁','开车','打车'],SCH_WD=EN?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:['一','二','三','四','五','六','日'];
 const wdOf=k=>{const g=parseD(k).getDay();return g===0?7:g};
 const schById=id=>SCH().find(x=>x.id===id)||null;
 function schOn(x,k){if(!x||x.del)return false;if(x.kind==='once')return x.date===k;return(x.wd||[]).includes(wdOf(k))&&(!x.from||k>=x.from)&&(!x.to||k<=x.to)}
@@ -2398,7 +2398,7 @@ const schIsOff=(x,k)=>!!(S.settings.schOff||{})[x.id+'|'+k];
 function schOcc(k){return SCH().filter(x=>schOn(x,k)).map(x=>{const s=atDay(k,x.s),e=atDay(k,x.e);return{x,k,s,e,off:schIsOff(x,k)}}).filter(o=>o.s!=null&&o.e!=null&&o.e>o.s).sort((a,b)=>a.s-b.s)}
 const schBack=x=>x.back&&+x.back.min>0?x.back:x.go;
 const schGo=x=>x.go&&+x.go.min>0?+x.go.min:0;
-const schWhen=x=>x.kind==='once'?`${md(x.date)} ${WD[parseD(x.date).getDay()]} · 只这一次`:`每周${(x.wd||[]).slice().sort((a,b)=>a-b).map(i=>SCH_WD[i-1]).join('、')}`;
+const schWhen=x=>x.kind==='once'?`${md(x.date)} ${WD[parseD(x.date).getDay()]} · ${EN?'just once':'只这一次'}`:EN?((x.wd||[]).length===7?'Every day':'Every '+(x.wd||[]).slice().sort((a,b)=>a-b).map(i=>WD[i%7]).join(', ')):`每周${(x.wd||[]).slice().sort((a,b)=>a-b).map(i=>SCH_WD[i-1]).join('、')}`;
 const trvVerb=h=>EN?(h?tr(h):'Commute'):['地铁','公交'].includes(h)?'坐'+h:h||'路上';
 /* 路上推荐多久：这条日程这个方向最近 5 次补过的"路上"取中间值；不到 2 次就用设的 */
 function schTrv(x,dir){const set=dir==='go'?x.go:schBack(x);if(!set||!(+set.min>0))return null;const tag=x.id+'|'+dir,L=[];
@@ -2981,7 +2981,7 @@ function vTargetSet(){const m0=monday(today()),r=S.settings.ramp,off=S.ui.tgtOff
 /* ============ 打工 ============ */
 const CATN={kitchen:'厨房',clean:'房屋清洁',yard:'庭院',laundry:'洗衣',car:'洗车',extra:'额外项目',drive:'接送',other:'其他'};
 const FREQN=[['days','固定在每周几'],['week','每周几次'],['biweek','每两周几次'],['month','每月几次'],['none','想做就做']];
-const WD1=['日','一','二','三','四','五','六'];
+const WD1=EN?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['日','一','二','三','四','五','六'];
 const money=n=>curSym()+(Math.round((+n||0)*100)/100);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const J=(id,name,cat,price,min,freq,x={})=>Object.assign({id,name,cat,price,min,freq,status:'agreed',steps:null,cap:null,note:''},x);
@@ -4184,9 +4184,9 @@ function chDate(s){const t=today(),T=parseD(t);let k=null,rest=s,m;
  else if(cut(/(?:这个?)?月底/))k=chYmd(T.getFullYear(),T.getMonth()+1,new Date(T.getFullYear(),T.getMonth()+1,0).getDate());
  return k?{k,rest}:null}
 /* 找东西：今天的任务 / 工厂 / 小类 / 大类。名字完全一样 > 句子里包含名字 > 名字里包含这几个字 > 按顺序缩写（"数分" → "数学分析"） */
-function chMatch(q,o){q=chTrim(q);o=o||{};if(!q)return null;const hit=[];
+function chMatch(q,o){q=chTrim(q).toLowerCase();o=o||{};if(!q)return null;const hit=[];
  const subq=(a,b)=>{let i=0;for(const c of b){if(c===a[i])i++;if(i===a.length)return true}return false};
- const sc=n=>{n=String(n||'').trim();if(!n)return 0;if(q===n)return 100;if(q.includes(n))return 50+n.length;if(q.length>=2&&n.includes(q))return 40+q.length;if(q.length>=2&&subq(q,n))return 20+q.length;return 0};
+ const sc=n=>{n=String(n||'').trim().toLowerCase();if(!n)return 0;if(q===n)return 100;if(q.includes(n))return 50+n.length;if(q.length>=2&&n.includes(q))return 40+q.length;if(q.length>=2&&subq(q,n))return 20+q.length;return 0};
  if(o.tasks){const d=S.days[o.k||today()];if(d)[...d.three,...d.want].forEach(x=>{if(!x.t||!x.t.trim()||x.done)return;const s=sc(x.t);if(s)hit.push({s:s+3,kind:'slot',x,t:slotTask(x)})})}
  FACS().forEach(f=>{if(f.done)return;[f.n,...(f.alias||[])].forEach(n=>{const s=sc(n);if(s)hit.push({s:s+2,kind:'fac',f,n:f.n})})});
  (S.settings.acts||[]).forEach(a=>{const s=sc(a.n);if(s)hit.push({s:s+1,kind:'act',a:a.n,n:a.n})});
@@ -4194,7 +4194,7 @@ function chMatch(q,o){q=chTrim(q);o=o||{};if(!q)return null;const hit=[];
  if(!hit.length){const A=S.settings.acts||[];for(const[re,n]of CH_SYN)if(re.test(q)&&A.some(a=>a.n===n)){hit.push({s:10,kind:'act',a:n,n});break}}
  hit.sort((a,b)=>b.s-a.s);return hit[0]||null}
 /* 常见说法 → 默认的小类（那个小类存在才用） */
-const CH_SYN=[[/午饭|晚饭|早饭|早餐|午餐|晚餐|吃饭|夜宵/,'吃饭'],[/洗澡|洗漱|洗头/,'洗漱洗澡'],[/跑步|健身|锻炼|散步|打球|游泳|瑜伽/,'运动'],[/单词|口语|听力|雅思|托福/,'英语'],[/做菜|煮饭/,'做饭'],[/刷视频|b站|追剧|看剧/i,'视频'],[/打游戏|玩游戏/,'游戏']];
+const CH_SYN=[[/午饭|晚饭|早饭|早餐|午餐|晚餐|吃饭|夜宵/,'吃饭'],[/洗澡|洗漱|洗头/,'洗漱洗澡'],[/跑步|健身|锻炼|散步|打球|游泳|瑜伽/,'运动'],[/单词|口语|听力|雅思|托福/,'英语'],[/做菜|煮饭/,'做饭'],[/刷视频|b站|追剧|看剧/i,'视频'],[/打游戏|玩游戏/,'游戏'],[/\b(?:lunch|dinner|breakfast|meal|eat|eating|snack)\b/i,'Meals'],[/\b(?:shower|bath|wash)/i,'Wash and shower'],[/\b(?:run|running|gym|workout|exercise|swim|swimming|yoga|basketball|football|soccer|tennis|walk)\b/i,'Exercise'],[/\b(?:vocab|vocabulary|ielts|toefl|listening|speaking)\b/i,'English'],[/\b(?:cook|cooking)\b/i,'Cooking'],[/\b(?:video|videos|youtube|tiktok|netflix|series)\b/i,'Videos'],[/\b(?:game|games|gaming)\b/i,'Games']];
 const chActOpts=f=>(S.settings.acts||[]).map(a=>({l:a.n,f:()=>f(a.n)}));
 /* 快照：撤销时整份放回去 */
 function chSnap(o){const J=x=>x==null?x:JSON.parse(JSON.stringify(x)),b={};
@@ -4212,7 +4212,7 @@ function chStart(q){q=chTrim(q.replace(/番茄钟|番茄|计时|一下|一会儿
   return go(()=>startAct(t.sub,t.id),`${t.sub} · ${t.t}`)}
  if(m.kind==='fac')return go(()=>startAct(m.f.a,null,m.f.id),`${m.f.a} › ${m.f.n}`);
  return go(()=>startAct(m.a),m.a)}
-function chPlace(k,t,dst,idx){const d=S.days[k];if(dst==='pool'||!d)return'总任务栏';const sl={t:t.t,est:+t.est||0,sub:t.sub||'',done:false,tid:t.id},day=k===today()?'今天':'明天';
+function chPlace(k,t,dst,idx){const d=S.days[k];if(dst==='pool'||!d)return'总任务栏';const sl={t:t.t,est:+t.est||0,sub:t.sub||'',done:false,tid:t.id},day=k===today()?'今天':'明天';if(EN){const D=k===today()?'Today':'Tomorrow';if(dst==='must'){const e=x=>!x.t||!x.t.trim();let i=idx>=1&&idx<=3&&e(d.three[idx-1])?idx-1:d.three.findIndex(e);if(i>=0){d.three[i]=sl;return`${D}'s must-do #${i+1}`}d.want.push(Object.assign({id:uid()},sl));return`${D}'s could-do (must-do is full)`}d.want.push(Object.assign({id:uid()},sl));return`${D}'s could-do`}
  if(dst==='must'){const e=x=>!x.t||!x.t.trim();let i=idx>=1&&idx<=3&&e(d.three[idx-1])?idx-1:d.three.findIndex(e);if(i>=0){d.three[i]=sl;return`${day}必做${i+1}`}d.want.push(Object.assign({id:uid()},sl));return`${day}想做（必做满了）`}
  d.want.push(Object.assign({id:uid()},sl));return day+'想做'}
 function chMkTask(raw,min){const dd=chDur(raw);min=min||dd.min;const title=chTrim(dd.rest)||chTrim(raw);if(!title)return null;
@@ -4220,11 +4220,11 @@ function chMkTask(raw,min){const dd=chDur(raw);min=min||dd.min;const title=chTri
  const t=newTask(title.slice(0,60),min,sub,fac);if(min)t.estMan=1;const qm=chQty(title);if(qm&&fac){t.q=qm.n||0;if(!t.q)delete t.q;else if(!min)autoEst(t,true)}return t}
 /* 数量（30页、3题）："第二章""第3页"是序号不算，先把它们遮住再找 */
 function chQty(s){const m=s.replace(/第\s*[\d零〇一二两三四五六七八九十百]+/g,x=>'＿'.repeat(x.length));const r=new RegExp(CH_N+'\\s*(页|题|道|篇|章|节|集|课|个|单词|词|km|公里)').exec(m);return r?{n:cnInt(r[1]),u:r[2],i:r.index,s:s.substr(r.index,r[0].length)}:null}
-const chTk=(t,where)=>`${t.t}${t.est?`（${fmtMin(+t.est)}）`:''}`+(where?` → ${where}`:'');
+const chTk=(t,where)=>`${t.t}${t.est?(EN?` (${fmtMin(+t.est)})`:`（${fmtMin(+t.est)}）`):''}`+(where?` → ${where}`:'');
 async function chTasks(day,items){const k=day==='明天'?addDays(today(),1):today();await loadDay(k);const u=chSnap({days:[k],tasks:true}),out=[];
  items.forEach(it=>{const t=chMkTask(it.t,it.min);if(!t)return;out.push(chTk(t,chPlace(k,t,it.dst,it.idx)))});if(!out.length)return{txt:'没看出要做什么'};
  saveTasks();saveDay(k);return{txt:'✓ 记好了：<br>'+out.map(esc).join('<br>'),html:true,undo:u,link:[k===today()?'today':'review',k===today()?'去今天':'去明天计划',k===today()?null:()=>{S.ui.revTab='tm'}]}}
-function chMulti(day,list,cl){const items=list.split(/[、,，\s]+|和|跟/).map(chTrim).filter(Boolean).map(t=>({t,dst:'want',idx:0,min:0}));let last=null;
+function chMulti(day,list,cl){const items=list.split(/[、,，]/.test(list)?/[、,，]+|和|跟/:/[、,，\s]+|和|跟/).map(chTrim).filter(Boolean).map(t=>({t,dst:'want',idx:0,min:0}));let last=null;
  cl.split(/[，,；;。]/).map(s=>s.trim()).filter(Boolean).forEach(c=>{const m=/^(.+?)\s*(?:是|为|放|算|当|就)\s*(必做|想做)\s*(?:第?\s*([1-3一二三])\s*(?:个|件)?)?(.*)$/.exec(c);
   if(m){const n=chTrim(m[1]);let it=items.find(x=>x.t===n)||items.find(x=>x.t.includes(n)||n.includes(x.t));if(!it){it={t:n,dst:'want',idx:0,min:0};items.push(it)}it.dst=m[2]==='必做'?'must':'want';it.idx=m[3]?cnInt(m[3]):0;const d=chDur(m[4]||'');if(d.min)it.min=d.min;last=it}
   else{const d=chDur(c);if(d.min&&last)last.min=d.min}});
@@ -4253,14 +4253,14 @@ function chWeek(rep,rest){rest=chNorm(rest);let kind='manual',n=1,u='';const d=c
  const m=chMatch(name0,{cats:true}),tg=m?m.kind==='fac'?{lv:'fac',v:m.f.id}:m.kind==='act'?{lv:'sub',v:m.a}:{lv:'cat',v:m.c}:null;
  if(tg)return mk(tg,name0||m.n);if(kind==='manual')return mk(null,name0);
  return{txt:`「${name0||'这件事'}」算在哪一类？`,opts:chActOpts(a=>mk({lv:'sub',v:a},name0||a))}}
-const CH_LKW=[['food',/饭|餐|吃|奶茶|咖啡|外卖|早点|零食|夜宵|饮料|小吃/],['groc',/买菜|菜|超市|水果|米|鸡蛋|肉/],['traffic',/地铁|公交|打车|车费|车票|高铁|火车|油费|停车|单车|滴滴/],['fun',/电影|游戏|ktv|唱歌|演出|门票|娱乐|剧本杀/i],['home',/房租|水电|物业|电费|水费|燃气|网费|话费/],['sub',/会员|订阅|icloud|spotify|网盘|app/i],['gift',/礼物|红包|请客/],['trip',/机票|酒店|旅行|旅游|民宿/],['shop',/买|衣服|鞋|淘宝|京东|拼多多|日用/]];
+const CH_LKW=[['food',/饭|餐|吃|奶茶|咖啡|外卖|早点|零食|夜宵|饮料|小吃|\b(?:lunch|dinner|breakfast|brunch|coffee|tea|snacks?|meal|food|restaurant|takeout|pizza|burgers?|drinks?|boba)\b/i],['groc',/买菜|菜|超市|水果|米|鸡蛋|肉|\b(?:groceries|grocery|supermarket|fruit|vegetables?|eggs|milk|rice|meat)\b/i],['traffic',/地铁|公交|打车|车费|车票|高铁|火车|油费|停车|单车|滴滴|\b(?:subway|metro|bus|taxi|uber|lyft|gas|fuel|parking|train|fare|transit)\b/i],['fun',/电影|游戏|ktv|唱歌|演出|门票|娱乐|剧本杀|\b(?:movies?|games?|concert|show|karaoke|tickets?)\b/i],['home',/房租|水电|物业|电费|水费|燃气|网费|话费|\b(?:rent|utilities|electricity|water bill|internet|phone bill)\b/i],['sub',/会员|订阅|icloud|spotify|网盘|app|\b(?:subscription|netflix|membership)\b/i],['gift',/礼物|红包|请客|\b(?:gifts?|presents?|treat)\b/i],['trip',/机票|酒店|旅行|旅游|民宿|\b(?:flight|hotel|airbnb|travel|trip)\b/i],['shop',/买|衣服|鞋|淘宝|京东|拼多多|日用|\b(?:clothes|shoes|amazon|shopping)\b/i]];
 function chMoney(s){s=chNorm(s);const inc=/收入|工资|赚了|进账|收到|报销/.test(s);let k=today();if(/昨天/.test(s))k=addDays(k,-1);
  const nums=[...s.matchAll(/(\d+(?:\.\d+)?)\s*(块钱?|元|rmb|￥)?/gi)];if(!nums.length)return{txt:'多少钱？比如"记一笔 午饭 25"'};const a=nums.find(x=>x[2])||nums[nums.length-1],amt=Math.round(+a[1]*100)/100;if(!(amt>0))return{txt:'金额要大于 0'};
  const note=chTrim(s.replace(a[0],' ').replace(/记一笔|记个?账|记一下|帮我记|昨天|今天|花了|用了|付了|收入|收到|进账|赚了|块钱?|元|rmb|￥/gi,' ')).slice(0,60),dir=inc?'in':'out',cs=lcats(dir);if(!cs.length)return{txt:'记账还没有类别，先去记账页设置一下'};
  let cat=null;if(dir==='out'){const kw=CH_LKW.find(([id,re])=>re.test(note)&&cs.some(c=>c.id===id));if(kw)cat=kw[0]}
- if(!cat){const c=cs.find(c=>note.includes(c.n)||c.n&&s.includes(c.n));cat=c?c.id:(cs.find(c=>c.id==='other')||cs[cs.length-1]).id}
+ if(!cat){const lo=x=>String(x||'').toLowerCase(),c=cs.find(c=>c.n&&(lo(note).includes(lo(c.n))||lo(s).includes(lo(c.n))));cat=c?c.id:(cs.find(c=>c.id==='other')||cs[cs.length-1]).id}
  const y=k.slice(0,4),u=chSnap({ly:[y]}),t={id:uid(),dir,amt,cat,acct:'',date:k,note,ts:Date.now()};LY(y).tx.push(t);saveLY(y);
- return{txt:`✓ 记了一笔${dir==='in'?'收入':''}：${note||'（没写备注）'} ${dir==='in'?'+':''}${amt} · ${(cs.find(c=>c.id===cat)||{}).n||''}${k!==today()?' · 昨天':''}`,undo:u,link:showTab('money')?['money','去记账']:null}}
+ return{txt:EN?`✓ Logged${dir==='in'?' income':''}: ${note||'(no note)'} ${dir==='in'?'+':''}${amt} · ${tr((cs.find(c=>c.id===cat)||{}).n||'')}${k!==today()?' · yesterday':''}`:`✓ 记了一笔${dir==='in'?'收入':''}：${note||'（没写备注）'} ${dir==='in'?'+':''}${amt} · ${(cs.find(c=>c.id===cat)||{}).n||''}${k!==today()?' · 昨天':''}`,undo:u,link:showTab('money')?['money','去记账']:null}}
 async function chBack(m,s){const hm2=chHM(m[4]||m[1],m[5],m[6]),hm1=chHM(m[1]||m[4],m[2],m[3]);if(!hm1||!hm2)return{txt:'没看懂这个时间段'};
  const e=chPast(hm2),sc=chCands(hm1).filter(t=>t<e),st=sc.length?Math.max(...sc):null;if(st==null)return{txt:'开始要比结束早'};if(e>Date.now()+5*6e4)return{txt:'这段时间还没过完，结束以后再补'};if(e-st>16*36e5)return{txt:'一段最长 16 小时'};
  const q=chTrim((s.slice(0,m.index)+' '+s.slice(m.index+m[0].length)).replace(/补记|补一下|我|从|一直|做了|在做|在|干了|的时候|期间|这段|时间/g,' '));
@@ -4270,7 +4270,7 @@ async function chBack(m,s){const hm2=chHM(m[4]||m[1],m[5],m[6]),hm1=chHM(m[1]||m
  return{txt:`${hhmm(st)}–${hhmm(e)}${q?`「${q}」`:''}算在哪一类？`,opts:chActOpts(a=>put(a,'',q))}}
 function chRoutine(s){const R=S.settings.routine||[];if(!R.length)return null;const pm=+hhmm(Date.now()).slice(0,2)>=12;let L=[];
  if(/起床|起来了|醒了/.test(s)){const w=gWakeKey();L=R.filter(x=>rk(x)===w)}else if(/睡觉|去睡|要睡|睡了|晚安/.test(s))L=R.filter(x=>isSleepN(x.n)).concat(R.filter(x=>/睡/.test(x.n)&&x.n!=='睡觉'&&!/午/.test(x.n)));
- else L=R.filter(x=>x.n&&x.n.length>=2&&s.includes(x.n));if(!L.length)return null;
+ else L=R.filter(x=>x.n&&x.n.length>=2&&(s.includes(x.n)||!CJK1.test(x.n)&&enHit(x.n,s)));if(!L.length)return null;
  const d=curDay(),cand=L.filter(x=>!d.rt[rk(x)]),pool=cand.length?cand:L,it=pool.find(x=>(x.g==='am')!==pm)||pool[0],key=rk(it),tm=chTime(s),t=tm?tm.t:Date.now();
  if(t>Date.now()+5*6e4)return{txt:`${hhmm(t)} 还没到`};
  const u=chSnap({days:[today()],run:true}),again=!!d.rt[key];d.rt[key]=it.nt?true:t;saveDay(today());let extra='';
@@ -4289,7 +4289,71 @@ function chTimer(s){const c=P.cur,tw=/番茄|计时|钟/.test(s),short=s.replace
  if(/^(?:知道了|好的?|收到|别响了|关(?:掉|了)?铃声?|铃声关掉|静音)$/.test(s)){const ri=c&&ringInfo(c,Date.now());if(!ri)return{txt:'现在没有在响'};P.dismissed=ri.key;buildTrack();ptick(true);return{txt:'🔕 好，不响了'}}
  if(CH_STOP.test(s)&&(tw||short)&&!/开始|开启|启动/.test(s))return stop();
  return null}
-async function chRun(raw){const s=chNorm(raw);if(!s)return null;let m;
+/* 英文的说一句：先把英文句子改写成上面这些规则听得懂的中文说法（时间、日期、时长、怎么去、句式），再交给 chRun。
+   名字（自己的小类、任务）原样留着，chMatch 不分大小写去找。句子里有中文就不动。 */
+const EN_WD={mon:'一',tue:'二',wed:'三',thu:'四',fri:'五',sat:'六',sun:'日'},EN_WDR='(mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:r(?:s(?:day)?)?)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)';
+const EN_MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],EN_MONR='(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+const EN_NUM={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,thirty:30,forty:40,fifty:50,sixty:60,ninety:90};
+const EN_TRV={subway:'坐地铁',metro:'坐地铁',tube:'坐地铁',underground:'坐地铁',train:'坐地铁',bus:'坐公交',drive:'开车',driving:'开车',car:'开车',walk:'走路',walking:'走路','on foot':'走路',bike:'骑车',biking:'骑车',cycle:'骑车',cycling:'骑车',taxi:'打车',cab:'打车',uber:'打车'};
+const enStem=w=>w.toLowerCase().replace(/(?:ing|ed|es|s)$/,'').replace(/([b-df-hj-np-tv-z])\1$/,'$1');
+const EN_STOPW=new Set(['have','go','for','the','make','take','get','do','a','an','to','my','and']);
+function enHit(name,s){const W=new Set((s.match(/[a-z]+/gi)||[]).map(enStem)),N=(String(name).match(/[a-z]+/gi)||[]).filter(w=>w.length>=3&&!EN_STOPW.has(w.toLowerCase())).map(enStem);return N.length>0&&N.every(w=>W.has(w))}
+function chEn(raw){let s=String(raw||'').trim();if(!s||CJK1.test(s)||!/[a-z]/i.test(s))return raw;
+ s=s.replace(/[’‘]/g,"'").replace(/[.!?]+$/,'').replace(/\s+/g,' ').trim();let m;
+ /* 数字、时长 */
+ s=s.replace(/\bhalf an? hour\b/gi,'半小时').replace(/\ban hour and a half\b/gi,'1.5 hours').replace(/\b(?:an|one) hour\b/gi,'1 hour').replace(/\bnoon\b/gi,'12pm').replace(/\bmidnight\b/gi,'12am')
+  .replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|ninety)\b/gi,w=>EN_NUM[w.toLowerCase()]);
+ /* 钟点：3pm → 下午3:00，7am → 上午7:00，7:30 → 7:30；"3-5pm" 前面跟着后面的上下午 */
+ const AP=x=>x?(/^a/i.test(x)?'am':'pm'):'',TT=(h,mi,ap)=>{h=+h;const mm=String(mi?+mi:0).padStart(2,'0');if(ap==='am')return h===12?`0:${mm}`:`上午${h}:${mm}`;if(ap==='pm')return h===12?`中午12:${mm}`:`下午${h}:${mm}`;return`${h}:${mm}`};
+ const TR='(\\d{1,2})(?::(\\d{2}))?(?:\\s*(a\\.?m\\.?|p\\.?m\\.?)(?![a-z]))?(?![\\d:])';
+ s=s.replace(new RegExp('(\\bfrom\\s+|\\bbetween\\s+)?(?<![\\d/.:$])'+TR+'\\s*(?:-|–|—|~|\\bto\\b|\\buntil\\b|\\btill\\b|\\band\\b)\\s*'+TR+'(?!\\s*(?:min|hour|hr|h\\b|page|time|chapter|km|dollar|buck|%|\\.\\d))','gi'),(all,pre,h1,m1,a1,h2,m2,a2)=>{
+  if(/\band\b/i.test(all)&&!/between/i.test(pre||''))return all;if(!(pre||m1||a1||m2||a2))return all;let p1=AP(a1);const p2=AP(a2);
+  if(!p1&&p2)p1=p2==='am'?'am':(+h1===12||+h1<=+h2||+h2===12)?'pm':'am';return TT(h1,m1,p1)+'到'+TT(h2,m2,p2)});
+ s=s.replace(new RegExp('(\\b(?:at|around|about|by)\\s+)?(?<![\\d/.:$到])'+TR+"(\\s*o'?clock)?",'gi'),(all,pre,h,mi,ap,oc)=>{if(!(mi||ap||oc||pre))return all;if(+h>24||mi&&+mi>59)return all;if(pre&&!mi&&!ap&&!oc&&/\s*(?:min|hour|h\b|page|time)/i.test(s.slice(s.indexOf(all)+all.length,s.indexOf(all)+all.length+6)))return all;return TT(h,mi,AP(ap))});
+ s=s.replace(/(\d+(?:\.\d+)?)\s*(?:hours?|hrs?|h)\b/gi,'$1小时').replace(/(\d+)\s*(?:minutes?|mins?)\b/gi,'$1分钟');
+ /* 怎么去 */
+ const TV='(subway|metro|tube|underground|train|bus|driving|drive|car|walking|walk|on foot|biking|bike|cycling|cycle|taxi|cab|uber)',DU='(\\d+(?:\\.\\d+)?(?:小时|分钟)|半小时)';
+ s=s.replace(new RegExp('\\b(?:by\\s+|take\\s+(?:the\\s+|a\\s+)?)?'+TV+'\\b\\s*,?\\s*(?:for\\s+|about\\s+|~)?'+DU,'gi'),(_,t,d)=>' '+EN_TRV[t.toLowerCase()]+d+' ')
+  .replace(new RegExp(DU+'\\s+(?:by|on the|on|with the)\\s+'+TV+'\\b','gi'),(_,d,t)=>' '+EN_TRV[t.toLowerCase()]+d+' ');
+ /* 每周几 */
+ s=s.replace(/\bevery weekday\b|\bweekdays\b/gi,'每周一、二、三、四、五').replace(/\bevery\s*day\b|\bdaily\b/gi,'每周一、二、三、四、五、六、日').replace(/\bevery weekend\b|\bweekends\b/gi,'每周六、日')
+  .replace(new RegExp('\\b(?:every|each)\\s+('+EN_WDR+'\\.?(?:\\s*(?:,|and|&|/|\\+)\\s*'+EN_WDR+'\\.?)*)','gi'),(_,l)=>'每周'+(l.match(new RegExp(EN_WDR,'gi'))||[]).map(w=>EN_WD[w.slice(0,3).toLowerCase()]).join('、'))
+  .replace(new RegExp('\\b(?:on\\s+)?('+EN_WDR+'s(?:\\s*(?:,|and|&)\\s*'+EN_WDR+'s)*)\\b','gi'),(_,l)=>'每周'+(l.match(new RegExp(EN_WDR,'gi'))||[]).map(w=>EN_WD[w.slice(0,3).toLowerCase()]).join('、'));
+ /* 日期 */
+ s=s.replace(/\b(?:the\s+)?day after tomorrow\b/gi,'后天').replace(/\btomorrow\b/gi,'明天').replace(/\btonight\b/gi,'今晚').replace(/\btoday'?s?\b/gi,'今天').replace(/\byesterday\b/gi,'昨天')
+  .replace(new RegExp('\\b(next|this)\\s+'+EN_WDR+'\\b','gi'),(_,n,w)=>(n.toLowerCase()==='next'?'下周':'这周')+EN_WD[w.slice(0,3).toLowerCase()])
+  .replace(new RegExp('\\bon\\s+'+EN_WDR+'\\b|\\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\\b','gi'),(all,w,w2)=>'周'+EN_WD[(w||w2).slice(0,3).toLowerCase()])
+  .replace(new RegExp('\\b'+EN_MONR+'\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b','gi'),(_,mo,d)=>`${EN_MON.indexOf(mo.slice(0,3).toLowerCase())+1}月${+d}号`)
+  .replace(new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?'+EN_MONR+'\\b','gi'),(_,d,mo)=>`${EN_MON.indexOf(mo.slice(0,3).toLowerCase())+1}月${+d}号`)
+  .replace(/\bin\s+(\d+)\s+days?\b/gi,'$1天后').replace(/\bin\s+(?:a|1)\s+week\b/gi,'1周后').replace(/\bin\s+(\d+)\s+weeks?\b/gi,'$1周后').replace(/\bin\s+(?:a|1)\s+month\b/gi,'1个月后').replace(/\bin\s+(\d+)\s+months?\b/gi,'$1个月后').replace(/\b(?:by\s+)?(?:the\s+)?end of (?:the |this )?month\b/gi,'月底');
+ s=s.replace(/\s+/g,' ').trim();const L=s.toLowerCase(),tm=(s.match(/(?:上午|下午|中午)?\d{1,2}:\d{2}/)||[''])[0];
+ /* 句式 */
+ if(/^(?:undo(?: that)?|cancel that|never ?mind|scratch that)$/.test(L))return'撤销';
+ if(m=/^(今天|明天)?\s*,?\s*(?:i(?:'ll| will| want to| wanna|'m going to| am going to| plan to| need to)\s+do|to ?do|plan)\s*:?\s*(.+?)\s*(?:;|\.|,?\s*where|,?\s*with)\s*(.+\bis\s+(?:a\s+)?(?:must|could|want).*)$/i.exec(s)){
+  const cl=m[3].split(/\s*[,;]\s*/).map(c=>c.replace(/\s+is\s+(?:a\s+)?must[- ]?do\s*#?\s*([1-3])?/i,(_,n)=>'是必做'+(n||'')).replace(/\s+is\s+(?:a\s+)?(?:could|want)[- ]?(?:to[- ])?do/i,'是想做')).join('，');
+  return`${m[1]||'今天'}要做 ${m[2].split(/\s*(?:,|\band\b)\s*/).filter(Boolean).join('、')} 其中 ${cl}`}
+ if(m=/^(?:(今天|明天)\s*)?(must[- ]?dos?|could[- ]?dos?|want to do|to[- ]?dos?)\s*(?:(今天|明天)\s*)?(?:#?([1-3])\s+)?:?\s*(.+)$/i.exec(s))return`${m[1]||m[3]||'今天'}${/^must/i.test(m[2])?'必做':'想做'}${m[4]||''} ${m[5].split(/\s*[;,]\s*/).join('；')}`;
+ if(m=/^(今天|明天)\s*,?\s*(?:i\s+)?(want to|wanna|could|might|would like to|should|need to|have to|must)\s+(?:do\s+)?(.+)$/i.exec(s))return`${m[1]}${/need|have|must/i.test(m[2])?'必做':'想做'} ${m[3]}`;
+ if(m=/^(?:add\s+(?:a\s+)?|new\s+)?task\s*:?\s+(.+)$/i.exec(s)||/^add\s+(.+?)\s+to\s+(?:the\s+|my\s+)?(?:task ?bar|tasks|list|to-?do list)$/i.exec(s))return'任务 '+m[1];
+ if(m=/^(?:new|add|create|start)\s+(?:a\s+)?project\s*:?\s*(.*)$/i.exec(s))return'新项目 '+m[1].replace(/\b(?:due|deadline)\s*(?:by|on|is|:)?\s*/gi,'截止 ').replace(/\b(?:linked to|link(?:ed)? with|link to|related to|for)\s+/i,'关联 ');
+ if(/\b(?:this|every|each|per|a)\s+week\b|\bweekly\b/i.test(s)&&!/每周[一二三四五六日]/.test(s)){const rep=/\b(?:every|each|per|a)\s+week\b|\bweekly\b/i.test(s);
+  const r=s.replace(/\b(?:this|every|each|per|a)\s+week\b|\bweekly\b/gi,' ').replace(/\b(\d+(?:\.\d+)?)\s*times?\b/gi,'$1次').replace(/\b(\d+)\s*pages?\b/gi,'$1页').replace(/\b(\d+)\s*(?:problems?|questions?|exercises?)\b/gi,'$1题').replace(/\b(\d+)\s*chapters?\b/gi,'$1章').replace(/\b(\d+)\s*episodes?\b/gi,'$1集').replace(/\b(\d+)\s*lessons?\b/gi,'$1课').replace(/\b(\d+)\s*sections?\b/gi,'$1节').replace(/\b(\d+)\s*(?:articles?|essays?)\b/gi,'$1篇').replace(/\b(\d+)\s*words?\b/gi,'$1词').replace(/^(?:i\s+)?(?:want to|will|need to|should)\s+/i,'');
+  return(rep?'每周 ':'这周 ')+r.replace(/\s+/g,' ').trim()}
+ if(/^(?:i\s+)?(?:spent|spend|paid|pay|bought|buy)\b|\$\s*\d|\d\s*(?:dollars?|bucks|usd|yuan|rmb|euros?|pounds?)\b/i.test(s)||/^(?:i\s+)?(?:earned|got paid|received|income|salary)\b.*\d/i.test(s)){
+  const inc=/^(?:i\s+)?(?:earned|got paid|received|income|salary)\b/i.test(s);const salary=/salary/i.test(s);
+  return(inc?'收入 ':'记一笔 ')+s.replace(/^(?:i\s+)?(?:spent|spend|paid|pay|bought|buy|earned|got paid|received|income)\b/i,' ').replace(/\$\s*(\d)/g,'$1').replace(/(\d)\s*(?:dollars?|bucks|usd|yuan|rmb|euros?|pounds?)\b/gi,'$1').replace(/^\s*(?:on|for)\s+|\s+(?:on|for)\s+/gi,' ').replace(/\s+/g,' ').trim()+(salary&&!/salary/i.test(s.replace(/^(?:i\s+)?salary/i,''))?' salary':'')}
+ if(/^(?:i'?m\s+|i\s+am\s+|let'?s\s+)?(?:take\s+a\s+|taking\s+a\s+|time\s+for\s+a\s+|have\s+a\s+)?(?:short\s+)?(?:break|rest)(?:\s+(?:time|now))?$/i.test(s))return'休息';
+ if(/^(?:i'?m |i am )?back$/i.test(s))return'回来了';
+ if(/^(?:continue|resume|keep going|carry on|go on|back to work|break'?s? over|done resting|end (?:the |my )?break)$/i.test(s))return/break|rest/i.test(s)?'休息好了':'继续';
+ if(/^(?:ok|okay|got it|mute|silence|stop ringing|quiet|shh+|stop the (?:bell|alarm|ringing))$/i.test(s))return'知道了';
+ if(/^(?:stop|pause|end|done|finished|i'?m done|i am done|i'?m finished|that'?s it|stop (?:the )?(?:pomodoro|timer|timing|clock)|end (?:the )?(?:pomodoro|timer|session)|(?:stop|done with|finished?)\s+\w+)$/i.test(s))return'停止番茄钟';
+ if(m=/^(?:switch|change)\s+to\s+(.+)$/i.exec(s))return'换成'+m[1];
+ if(/\b(?:got up|get up|getting up|woke up|wake up|waking up|i'?m up|i am up|i'?m awake|good morning)\b/i.test(s))return'起床 '+tm;
+ if(/\b(?:going to bed|go to bed|going to sleep|go to sleep|off to bed|bedtime|good ?night|heading to bed|gonna sleep|went to bed|time to sleep|sleep now)\b/i.test(s))return'睡觉 '+tm;
+ if(/到/.test(s)&&/:\d\d/.test(s)&&/\b(?:did|was|were|had|spent|log|logged|fill in|filled in|record|recorded|have been)\b/i.test(s))return'补记 '+s.replace(/\b(?:i|did|was|were|had|spent|have been|doing|log|logged|fill in|filled in|record|recorded)\b/gi,' ').replace(/\s+/g,' ').trim();
+ if(m=/^(?:let'?s\s+|lets\s+|i(?:'m| am)?\s+(?:going to\s+|gonna\s+)?|time to\s+)?(?:start|begin|starting|beginning|work on|working on)\b\s*(?:on\s+|with\s+|doing\s+|working on\s+|to\s+)?(.*)$/i.exec(s))return'开始 '+m[1];
+ return s}
+async function chRun(raw){const s=chNorm(chEn(raw));if(!s)return null;let m;
  if(CHT.pend&&CHT.pend.date){const dt=chDate(s);const p=CHT.pend;CHT.pend=null;if(dt)return p.date(dt.k)}CHT.pend=null;
  if(/^(撤销|撤回|取消|刚才那个不要了?)$/.test(s)){const i=CHT.msgs.map(x=>!!(x.undo&&!x.undone)).lastIndexOf(true);if(i<0)return{txt:'没有能撤销的'};chUndo(i);return{txt:'撤销了上一条'}}
  if(m=/^(?:我)?(今天|明天)?\s*(?:要做|想做|打算做|计划做|要)\s*(.+?)\s*[，,。；;]?\s*其中\s*(.+)$/.exec(s))return chMulti(m[1],m[2],m[3]);
@@ -4311,7 +4375,7 @@ async function chRun(raw){const s=chNorm(raw);if(!s)return null;let m;
 /* 日程：要有钟点，再加上"每周X"或一个日子（今天要带"课 / 上班 / 约…"这类字），说过去的（补记、做了）不算 */
 const CH_TRV=/(走路|步行|骑自行车|骑车|坐公交|公交车?|坐地铁|地铁|开车|打车)\s*(?:过去|去|要|大概|大约|约)*\s*([0-9]+|[零一二两三四五六七八九十]+|半)\s*(个)?\s*(半)?\s*(分钟|分|小时|钟头)/;
 function chSch(s){if(!new RegExp(CH_T1).test(s)||/补记|做了|刚才|刚刚/.test(s))return null;
- const kw=/日程|课|上班|开会|会议|约|见面|聚|训练|社团|值班|排练|面试|预约|门诊|活动/.test(s);let rest=s,kind='once',wd=[],date=null;
+ const kw=/日程|课|上班|开会|会议|约|见面|聚|训练|社团|值班|排练|面试|预约|门诊|活动|\b(?:class|lecture|work|shift|meeting|appointment|meet|interview|practice|training|club|party|event|lesson|seminar|lab)\b/i.test(s);let rest=s,kind='once',wd=[],date=null;
  const rp=/每\s*(?:周|个?星期|礼拜)\s*([一二三四五六日天、和及,，\s]+)/.exec(rest);
  if(rp){wd=[...new Set([...rp[1]].map(c=>'一二三四五六日天'.indexOf(c)).filter(i=>i>=0).map(i=>i>=6?7:i+1))].sort((a,b)=>a-b);if(!wd.length)return null;kind='rep';rest=rest.replace(rp[0],' ')}
  else{const dt=chDate(rest);if(dt){date=dt.k;rest=dt.rest}else if(/今天|今晚/.test(rest)&&kw){date=today();rest=rest.replace(/今天|今晚/,' ')}else return null}
@@ -4322,17 +4386,18 @@ function chSch(s){if(!new RegExp(CH_T1).test(s)||/补记|做了|刚才|刚刚/.t
  if(m&&(m[0]===''||/[点:时]/.test(m[0]))){a=fx(chHM(m[1],m[2],m[3]));b=chHM(m[4]||m[1],m[5],m[6]);if(b&&!m[4]&&a&&b.h<a.h&&b.h<12)b={...b,h:b.h+12};b=b&&!b.fix&&a&&b.h<a.h?{...b,h:b.h+12}:b;if(m[0])rest=rest.replace(m[0],' ')}
  else{m=new RegExp(CH_T1).exec(rest);if(!m)return null;a=fx(chHM(m[1],m[2],m[3]));rest=rest.replace(m[0],' ');const du=chDur(rest);let min=du.min;if(min>0)rest=du.rest;else{min=60;guess=true}if(a){const t=a.h*60+a.m+min;b={h:Math.floor(t/60),m:t%60}}}
  if(!a||!b||b.h*60+b.m<=a.h*60+a.m||b.h>=24)return{txt:'这个日程的时间没看懂，试试"每周二 下午2点到3点40 高数课"'};
- const name=chTrim(rest.replace(/日程|帮我|加一?个|记一?个|有一?个|我要|我得|我|要去|开始|从|[，,。；;：:]/g,' ').replace(/\s+/g,' '))||'日程';
+ const name=chTrim(rest.replace(/日程|帮我|加一?个|记一?个|有一?个|我要|我得|我|要去|开始|从|[，,。；;：:]/g,' ').replace(/^\s*(?:i\s+have|i've\s+got|i\s+got|there's|there\s+is|add(?:\s+a)?(?:\s+schedule)?|schedule|a|an)\s+/i,' ').replace(/\s+(?:at|on|from|until|till|by)\s*$/i,' ').replace(/^\s*(?:at|on|from)\s+/i,' ').replace(/\s+/g,' '))||(EN?'Schedule':'日程');
  const A=S.settings.acts||[],first=c=>(A.find(x=>x.c===c)||{}).n,g=guessTag(name);
- const sub=g&&g.sub||(/课|学|自习|作业|考试|复习|讲座/.test(name)&&first('study'))||(/上班|打工|兼职|值班|面试/.test(name)&&first('job'))||(/约|玩|聚|见面|电影|逛|唱|游戏/.test(name)&&first('fun'))||'';
+ const sub=g&&g.sub||(/课|学|自习|作业|考试|复习|讲座|\b(?:class|lecture|study|exam|test|homework|review|seminar|lab|lesson|tutor)/i.test(name)&&first('study'))||(/上班|打工|兼职|值班|面试|\b(?:work|shift|job|interview)\b/i.test(name)&&first('job'))||(/约|玩|聚|见面|电影|逛|唱|游戏|\b(?:meet|party|movie|hang|game|with)\b/i.test(name)&&first('fun'))||'';
  if(!A.length)return{txt:'先在设置里加一个小类，日程要算在一个小类里'};
  const mk=sub=>{const u=chSnap({set:true}),o={id:uid(),n:name.slice(0,24),sub,kind,s:H(a),e:H(b),prep:0,go,back:null,ct:Date.now()};if(kind==='rep'){o.wd=wd;o.from=today();o.to=''}else o.date=date;SCH().push(o);saveSet();
- return{txt:`✓ 日程「${o.n}」：${schWhen(o)} ${o.s}–${o.e}，算在${o.sub}${go?`，${trvVerb(go.how)} ${go.min} 分`:''}。${guess?'没说几点结束，先按 1 小时。':''}到点会自动开始计时，要改去时间轴 → 日程。`,undo:u,link:['tl','去时间轴']}};
+ return{txt:EN?`✓ Schedule "${o.n}": ${tr(schWhen(o))} ${o.s}–${o.e}, under ${tr(o.sub)}${go?`, ${trvVerb(go.how)} ${go.min} min`:''}. ${guess?'No end time given, using 1 hour for now. ':''}The timer starts automatically at that time; to change it go to Timeline → Schedule.`:`✓ 日程「${o.n}」：${schWhen(o)} ${o.s}–${o.e}，算在${o.sub}${go?`，${trvVerb(go.how)} ${go.min} 分`:''}。${guess?'没说几点结束，先按 1 小时。':''}到点会自动开始计时，要改去时间轴 → 日程。`,undo:u,link:['tl','去时间轴']}};
  return sub?mk(sub):{txt:`「${name.slice(0,24)}」算在哪个小类？`,opts:A.slice(0,14).map(x=>({l:x.n,f:()=>mk(x.n)}))}}
 /* ---- 画面 ---- */
-const CH_EX=['开始数学分析','今天必做 读书 30页','明天想做 整理笔记','我7点起床了','我洗漱好了','我要睡觉了','停止番茄钟','下午3点到5点做了数学','记一笔 午饭 25','这周数学 6 小时','每周二、四 下午2点到3点40 高数课 坐地铁40分钟','新项目 期末复习 12月20号截止 关联数学','我今天要做 背单词 读论文 跑步，其中背单词是必做1，1小时，读论文是想做'];
+const CH_EX=EN?['start math','must do today read 30 pages','tomorrow could do tidy notes','I got up at 7','I washed up','going to bed','stop the pomodoro','did math from 3pm to 5pm','spent 25 on lunch','math 6 hours this week','every Tue, Thu 2pm to 3:40pm calculus class, subway 40 min','new project final review due Dec 20 linked to math',"today I'll do vocab, read paper, run; vocab is must-do 1, 1 hour, read paper is could-do"]:['开始数学分析','今天必做 读书 30页','明天想做 整理笔记','我7点起床了','我洗漱好了','我要睡觉了','停止番茄钟','下午3点到5点做了数学','记一笔 午饭 25','这周数学 6 小时','每周二、四 下午2点到3点40 高数课 坐地铁40分钟','新项目 期末复习 12月20号截止 关联数学','我今天要做 背单词 读论文 跑步，其中背单词是必做1，1小时，读论文是想做'];
 /* 这个钟点最可能说的三句（第一件没做完的必做用真名字） */
-function chEx3(){const h=LD(Date.now()).getHours();let st='开始数学分析';try{const m=(curDay().three||[]).find(x=>x&&x.t&&!x.done);if(m)st='开始'+m.t}catch(e){}
+function chEx3(){const h=LD(Date.now()).getHours();let st=EN?'start math':'开始数学分析';try{const m=(curDay().three||[]).find(x=>x&&x.t&&!x.done);if(m)st=(EN?'start ':'开始')+m.t}catch(e){}
+ if(EN)return h>=4&&h<11?['I got up at 7',st,'must do today read 30 pages']:h>=11&&h<17?[st,'did math from 3pm to 5pm','spent 25 on lunch']:h>=17&&h<20?[st,'spent 30 on dinner','tomorrow could do tidy notes']:['I washed up','going to bed','tomorrow could do tidy notes'];
  return h>=4&&h<11?['我7点起床了',st,'今天必做 读书 30页']:h>=11&&h<17?[st,'下午3点到5点做了数学','记一笔 午饭 25']:h>=17&&h<20?[st,'记一笔 晚饭 30','明天想做 整理笔记']:['我洗漱好了','我要睡觉了','明天想做 整理笔记']}
 function chDraw(){const lg=$id('chlog');if(!lg)return;const ph=isPh(),e3=chEx3(),rest=CH_EX.filter(x=>!e3.includes(x)),C=x=>`<button class="chip" data-act="ch-ex" data-v="${esc(x)}">${esc(x)}</button>`;
  const ex=`<div class="chex">${e3.map(C).join('')}${CHT.exAll?rest.map(C).join(''):`<button class="chip chmore" data-act="ch-exall">更多说法…</button>`}</div>`;
