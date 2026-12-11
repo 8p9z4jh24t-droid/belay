@@ -44,6 +44,14 @@
 - 推算 `facInfer`：最近 6 件做完且有用时的；有量按每单位分钟数，否则平均；`bias` 是实际÷预计的中位数。
 - 番茄钟和时间轴的段带 `fac`（`P.cur.fac`、`seg.fac`），`calcStats` 出 `stats.days[k].fk = {工厂id: 分钟}`。圆环（`showRing`）底下有一排"只记工厂"。
 
+## 语言（中文 / English）
+
+- 代码里的界面文字照旧写中文。英文靠 `en.js`（`window.BELAY_EN`，在 index.html 主脚本前面用 `<script src="en.js">` 载入，sw.js 的 SHELL 里也有它）：`x` 是整段对照，`p` 是带 `{}` 的句型（英文里 `{}` 按顺序填，`{0}` `{1}` 指定第几个，填进去的那段也会再翻一遍）。
+- 英文时（`EN`），页面画好以后 MutationObserver 调 `lxNode`，把文字节点和 placeholder / aria-label / title 里认得的中文换成英文；认不得的（多半是自己输入的内容）按标点和空格拆开一段段再试，还不认得就原样留着。`data-nolx` 的元素和 textarea 里面不翻。canvas 上画的字、标签页标题、`durTxt` / `fmtMin` 这些用 `tr()` 或 `EN` 分支自己处理。
+- 中文和英文拼在一起很乱的句子（比如复盘第一行、番茄钟下面"从几点开始"），直接写 `EN?英文:中文` 两份，英文那份包 `data-nolx`。
+- 语言存在 `settings.lang`；没有的老用户是中文；新用户按 `navigator.language`（zh 开头才中文），英文新用户的默认类别、小类、固定流程、记账类别、打工项目在创建时就用英文名字。设置 → 语言，换了会重新载入。
+- **加新的界面文字时**：在 en.js 里加一行对照（带变量的加进 `p`）。日期英文写 月/日。判断固定流程里的"起床""睡觉"用 `isWakeN` / `isSleepN`（中英文都认）。
+
 ## 日程
 
 - 代码在 index.html"日程"一段（`sch*` / `SCH` / `gapSugs` / `tlSchCol`），数据结构写在那段开头的注释里：日程在 `settings.sched`，请假 / 没去在 `settings.schOff`（`id|日期`），那天的状态在 `d.sch`、提醒在 `d.schR`、不要的推荐在 `d.sugNo`。

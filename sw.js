@@ -1,9 +1,9 @@
 /* Belay 的 service worker：把应用存在 iPad 上，没网也能打开。
    每次发布新版本都要改 VERSION（随便改成新的日期加序号），iPad 才会发现有更新。 */
-const VERSION = '2026-12-10-20';
+const VERSION = '2026-12-10-21';
 const CACHE = 'belay-' + VERSION;
 const FONTS = 'belay-fonts';
-const SHELL = ['./', './index.html', './manifest.json', './icons/icon.svg', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
+const SHELL = ['./', './index.html', './en.js', './manifest.json', './icons/icon.svg', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Orbitron:wght@600;700&family=Rajdhani:wght@600&family=Press+Start+2P&family=Inter:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600&display=swap';
 // 中文字体被切成上百个小文件，太大，不预先下载；用到哪几块，打开时顺手存哪几块
 const BIG_FONTS = /Noto Serif SC|Ma Shan Zheng/;

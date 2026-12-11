@@ -975,8 +975,37 @@ body[data-fly="2"]::before{animation-name:skyflow2}@keyframes skyflow2{to{backgr
 <input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.aac" hidden>
 <button class="chfab" id="chfab" data-act="ch-open" aria-label="说一句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/></svg></button>
 <section class="chpanel" id="chpanel" role="dialog" aria-label="说一句" hidden><div class="chhd"><b>说一句</b><button class="link" data-act="ch-close" aria-label="关上">关上</button></div><div class="chlog" id="chlog" aria-live="polite"></div><form class="chf" id="chf" autocomplete="off"><input id="chin" type="text" enterkeyhint="send" autocomplete="off" placeholder="比如：开始数学分析" aria-label="说一句"><button class="btn pri" type="submit">发送</button></form></section>
+<script src="en.js"></script>
 <script>
 {
+/* ===== 语言 =====
+   LANG 一开始从 settings 文档读（老用户没写过就是中文；还没有 settings = 新用户 → 按系统语言）。换语言要重新载入页面。
+   英文不改代码里的中文：页面画好以后（MutationObserver），lx 把认得的中文换成英文。词典 window.BELAY_EN 在 en.js：
+   x = {中文: English} 完全一样的一段字；p = [[带 {} 的中文句型, 英文]]，英文里 {} 按顺序填、{0} {1} 指定第几个；填进去的那块也会再翻译。
+   认不得的（多半是自己输入的内容）保持原样。canvas 上画的字、标签页标题用 tr() 自己翻。中文时 tr() 原样返回、lx 不启动。 */
+const LANG=(()=>{try{const s=JSON.parse(localStorage.getItem('belay:settings')||'null');if(s&&typeof s==='object')return s.lang==='en'?'en':'zh'}catch(e){}return/^zh/i.test(navigator.language||'')?'zh':'en'})(),EN=LANG==='en';
+const CJKR=/[\u3400-\u9fff\uff08\uff09\uff0c\u3002\uff1a\uff1b\u3001]/,CJK1=/[\u3400-\u9fff]/;
+const LX={x:new Map(),p:[],c:new Map()};
+if(EN){const D=window.BELAY_EN||{};LX.x=new Map(Object.entries(D.x||{}));for(const[k,v]of[...LX.x]){const k2=k.replace(/^[，。、：；·\s]+|[，。、：；\s]+$/g,'');if(k2&&k2!==k&&!LX.x.has(k2))LX.x.set(k2,v.replace(/^[\s,.;:·]+|[\s,.;:]+$/g,''))}const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ LX.p=(D.p||[]).map(([k,v])=>{const parts=k.split('{}');return{re:new RegExp('^'+parts.map(rx).join('([\\s\\S]*?)')+'$'),v,tl:parts.join('').length,lit:parts.reduce((a,b)=>b.length>a.length?b:a,'')}}).sort((a,b)=>b.tl-a.tl||b.lit.length-a.lit.length)}
+const LX_PUN={'，':', ','。':'. ','：':': ','；':'; ','、':', ','（':' (','）':') ','！':'! ','？':'? ','“':'"','”':'"','…':'…'};
+function trCore(s){const x=LX.x.get(s);if(x!=null)return x;
+ for(const P of LX.p){if(P.lit&&!s.includes(P.lit))continue;const m=P.re.exec(s);if(!m)continue;const g=m.slice(1).map(v=>tr(v));let i=0;return P.v.replace(/\{(\d*)\}/g,(_,d)=>d===''?(g[i++]??''):(g[+d]??''))}
+ /* 整句认不得：按标点拆开，一段一段翻，标点换成英文的 */
+ const parts=s.split(/([，。：；、（）！？“”]|\s*·\s*|\s+)/);if(parts.length>1){let hit=false;const out=parts.map(p=>{if(!p)return p;if(LX_PUN[p]!=null)return LX_PUN[p];if(!p.trim())return p;if(p.trim()==='·')return p;const t=CJK1.test(p)?trCore(p.trim()):null;if(t!=null){hit=true;return p.replace(p.trim(),t)}return p});if(hit)return out.join('').replace(/\s+([,.:;!?)])/g,'$1').replace(/\(\s+/g,'(').replace(/ {2,}/g,' ').trim()}
+ return null}
+function tr(s){if(!EN||s==null)return s;s=String(s);if(!CJKR.test(s))return s;const c=LX.c.get(s);if(c!==undefined)return c;
+ const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s),core=m[2].replace(/\s+/g,' ');let r=trCore(core);r=r==null?s:m[1]+r+m[3];if(LX.c.size>8000)LX.c.clear();LX.c.set(s,r);return r}
+const LX_ATTR=['placeholder','aria-label','title','alt'];
+function lxText(t){const v=t.data;if(v&&CJKR.test(v)){const r=tr(v);if(r!==v)t.data=r}}
+function lxAttrs(e){for(const a of LX_ATTR){const v=e.getAttribute(a);if(v&&CJKR.test(v)){const r=tr(v);if(r!==v)e.setAttribute(a,r)}}}
+const LX_SKIP=n=>n.nodeType===1&&(n.tagName==='SCRIPT'||n.tagName==='STYLE'||n.tagName==='TEXTAREA'&&(lxAttrs(n),1)||n.hasAttribute('data-nolx'));
+function lxNode(root){if(root.nodeType===3){if(!(root.parentNode&&root.parentNode.closest&&root.parentNode.closest('[data-nolx],textarea')))lxText(root);return}if(root.nodeType!==1||LX_SKIP(root))return;
+ const tw=document.createTreeWalker(root,5,{acceptNode:n=>LX_SKIP(n)?2:1});let n=root;do{if(n.nodeType===3)lxText(n);else lxAttrs(n)}while(n=tw.nextNode())}
+const setTx=(el,t)=>{if(el&&el._tx!==t){el._tx=t;el.textContent=t}};
+const WD=EN?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['周日','周一','周二','周三','周四','周五','周六'];
+const isSleepN=n=>/睡觉|sleep|bed/i.test(String(n||'')),isWakeN=n=>/起床|wake|get up/i.test(String(n||''));
+if(EN){document.documentElement.lang='en';lxNode(document.body);new MutationObserver(recs=>{for(const r of recs){if(r.type==='childList')r.addedNodes.forEach(lxNode);else if(r.type==='characterData'){const p=r.target.parentNode;if(!(p&&p.closest&&p.closest('[data-nolx],textarea')))lxText(r.target)}else if(r.type==='attributes')lxAttrs(r.target)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:LX_ATTR})}
 const $=s=>document.querySelector(s);
 const $id=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -1017,10 +1046,9 @@ const md=k=>{const d=parseD(k);return`${d.getMonth()+1}/${d.getDate()}`};
 /* 不是今年的日期前面带上年份 */
 const mdy=k=>{const y=+k.slice(0,4);return(y!==new Date().getFullYear()?y+' ':'')+md(k)};
 const fmtH=h=>(Math.round(h*10)/10).toString();
-const fmtMin=m=>m<60?`${m} 分钟`:`${fmtH(m/60)} 小时`;
+const fmtMin=m=>EN?(m<60?`${m} min`:`${fmtH(m/60)} h`):m<60?`${m} 分钟`:`${fmtH(m/60)} 小时`;
 const clone=o=>JSON.parse(JSON.stringify(o));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const WD=['周日','周一','周二','周三','周四','周五','周六'];
 const KINDS=[['math','数学'],['eng','英语'],['phys','物理'],['study','其他学习'],['work','打工'],['life','生活'],['flex','弹性'],['fun','娱乐']];
 const KN=Object.fromEntries(KINDS);
 const CK=[['idea','想法'],['learn','想学'],['skill','小技能']];const CKN=Object.fromEntries(CK);
@@ -1161,7 +1189,7 @@ function parseHM(v){let t=String(v==null?'':v).trim().replace(/[：.．。,，;�
 const TIN=(attrs,val,ph)=>`<input type="text" class="tin" inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" placeholder="${ph||'21:05'}" value="${esc(val||'')}" ${attrs}>`;
 async function loadCore(){
  const[st,sa,cu,ti,jb,kc,mt,tk,gm,lg,pjd]=await withTimeout(Promise.all(['settings','stats','curio','timer','job','kitchen','meta','tasks','game','ledger','proj'].map(getDoc)),10000);
- S.ledger=normLedger(lg);loadLt();S.proj=normProj(pjd);
+ S.ledger=normLedger(lg);if(!lg&&EN){['out','in'].forEach(d=>(S.ledger.cats[d]||[]).forEach(c=>c.n=tr(c.n)));(S.ledger.accts||[]).forEach(a=>a.n=tr(a.n))}loadLt();S.proj=normProj(pjd);
  S.meta=mt&&typeof mt==='object'?mt:{};
  const d=defSettings();S.settings=Object.assign(d,st||{});S.settings.tpl=Object.assign(clone(DEF_TPL),(st&&st.tpl)||{});S.settings.targets=Object.assign({},(st&&st.targets)||{});
  S.settings.pomo=Object.assign(clone(DEF_POMO),(st&&st.pomo)||{});const pm=S.settings.pomo;if(!(pm.focusMin>=5&&pm.focusMin<=120))pm.focusMin=25;
@@ -1173,7 +1201,7 @@ async function loadCore(){
  const st2=S.settings;if(!Array.isArray(st2.acts)||!st2.acts.length)st2.acts=[...(st2.subjects||[]).filter(x=>x!=='其他').map(n=>({n,c:'study'})),{n:'其他学习',c:'study'},...clone(DEF_ACTS)];
  if(!Array.isArray(st2.routine)||!st2.routine.length)st2.routine=clone(DEF_ROUTINE);
  {const seen=new Set();st2.routine.forEach(x=>{if(!x.id){let id=x.n;while(seen.has(id))id=x.n+'-'+uid();x.id=id;S._migSave=true}seen.add(x.id)})}
- st2.mig=st2.mig||{};if(!st2.mig.pmWash){st2.mig.pmWash=1;const has=n=>st2.routine.some(x=>x.g!=='am'&&x.n===n);const add=['洗漱','洗澡'].filter(n=>!has(n)).map(n=>({id:'pm-'+n,n,g:'pm',at:'',nt:true}));if(add.length){const i=st2.routine.findIndex(x=>x.n==='睡觉');st2.routine.splice(i<0?st2.routine.length:i,0,...add)}S._migSave=true}
+ st2.mig=st2.mig||{};if(!st2.mig.pmWash){st2.mig.pmWash=1;const has=n=>st2.routine.some(x=>x.g!=='am'&&x.n===n);const add=['洗漱','洗澡'].filter(n=>!has(n)).map(n=>({id:'pm-'+n,n,g:'pm',at:'',nt:true}));if(add.length){const i=st2.routine.findIndex(x=>isSleepN(x.n));st2.routine.splice(i<0?st2.routine.length:i,0,...add)}S._migSave=true}
  /* 做饭默认换成厨房番茄（只跑一次；之后你在设置里改成别的，不会再被改回来） */
  if(!st2.mig.chef){st2.mig.chef=1;st2.acts.forEach(x=>{if(x.n==='做饭'&&!x.sk)x.sk='chef'});S._migSave=true}
  if(!Array.isArray(st2.cats))st2.cats=[];BASE_CATS.forEach((b,i)=>{if(!st2.cats.some(x=>x.id===b.id)){st2.cats.splice(i,0,clone(b));S._migSave=true}});st2.cats.forEach(x=>{if(BASE_CATS.some(b=>b.id===x.id))x.as=x.id;else if(x.as){delete x.as;S._migSave=true}if(!x.col)x.col='#9aa0aa';if(!x.n)x.n='未命名'});
@@ -1183,7 +1211,7 @@ async function loadCore(){
  /* 岩壁风格删掉了，原来用它的换成夜读 */
  if(st2.theme==='crag'){st2.theme='night';S._migSave=true}
  /* 第一次用（还没有设置）：默认白纸风格，打开后放一遍使用说明 */
- if(!st){st2.theme='paper';S.meta.intro=0;S._migSave=true}
+ if(!st){st2.theme='paper';S.meta.intro=0;S._migSave=true;st2.lang=LANG;if(EN){st2.cur='USD';st2.acts.forEach(a=>a.n=tr(a.n));st2.subjects=(st2.subjects||[]).map(tr);st2.routine.forEach(x=>x.n=tr(x.n));st2.cats.forEach(c=>c.n=tr(c.n))}}
  if(!Array.isArray(st2.trips))st2.trips=[];if(!Array.isArray(st2.tzh)||!st2.tzh.length){st2.tzh=[{at:0,tz:devTz()}];S._migSave=true}
  if(!Array.isArray(st2.facs))st2.facs=[];if(!st2.mig.fac){st2.mig.fac=1;S.tasks.items.forEach(t=>{if(t.sub)t.man=1});S._migSave=true;setTimeout(()=>saveTasks(),1600)}
  if(S._migSave)setTimeout(()=>{if(S._migSave&&S.settings){S._migSave=false;saveSet()}},1500);
@@ -1344,7 +1372,7 @@ function ringInfo(c,now){if(!c||!c.rung)return null;const due=dueAt(c,c.rung),ke
 function ptick(force){if(!S.settings||(S.mode!=='cloud'&&S.mode!=='local'))return;const now=Date.now(),c=P.cur;dzTick(now);
  if(c){const e=now-c.s,idx=ringIdx(c,e);
   if(idx>(c.rung||0)){const due=dueAt(c,idx);c.rung=idx;saveRun();if(e-due<90e3){const fo=c.kind==='act'&&bk(c.cat)==='fun';notify(c.kind==='break'?`已经休息 ${Math.round(due/MIN)} 分钟`:fo&&idx>1?`${c.act}：超时 ${Math.round((due-tMs(c))/MIN)} 分钟了`:`${c.act}：到你定的时间了`,c.kind==='break'?'想继续就回 Belay 点继续':fo?'精力用完了。之后每 10 分钟提醒一次，停下或换一件事才不响':'想休息就点休息，不点就一直记着');alertNow()}refreshSide()}}
- const ad=$id('awayDur');if(ad&&P.away&&!okNum(P.away.e)){const t=durTxt(now-P.away.t);if(ad.textContent!==t)ad.textContent=t}
+ const ad=$id('awayDur');if(ad&&P.away&&!okNum(P.away.e)){const t=durTxt(now-P.away.t);setTx(ad,t)}
  prender(now,force)}
 const isFun=c=>!!c&&c.kind==='act'&&bk(c.cat)==='fun';
 const PRE_A=[0,25,45,60,90],PRE_B=[5,10,15,20];
@@ -1360,7 +1388,7 @@ function prender(now,force){const c=P.cur,e=c?now-c.s:0,ri=ringInfo(c,now),ringi
  const drain=preview?(en<=0?'dead':en<.2?'low':''):isFun(c)&&T?(over?'dead':en<.2?'low':''):'';
  /* 只在值变了的时候才写：iPad 开着键盘时，页面每被改一次，Safari 就会重新滚动，打字时页面会乱跳 */
  const sd=(k,v)=>{if(BD.dataset[k]!==v)BD.dataset[k]=v};sd('st',st);sd('phase',c&&c.kind==='break'?'break':c?'focus':'idle');sd('face',ringing?'ring':!c?'idle':c.kind==='break'?'break':'focus');sd('cool',cool?skin:'');sd('drain',drain);
- {const ttl=!c?'Belay 每日计划':`${c.kind==='break'?'休息':c.act} ${T&&!over?fmt(T-e):fmtUp(e)} · Belay`;if(document.title!==ttl)document.title=ttl}
+ {const ttl=tr(!c?'Belay 每日计划':`${c.kind==='break'?'休息':c.act} ${T&&!over?fmt(T-e):fmtUp(e)} · Belay`);if(document.title!==ttl)document.title=ttl}
  if(!$id('clock'))return;
 
  const club=skin==='club';
@@ -1370,7 +1398,7 @@ function prender(now,force){const c=P.cur,e=c?now-c.s:0,ri=ringInfo(c,now),ringi
  const cp=$id('cProg');if(cp){const L=+cp.dataset.len;cp.setAttribute('stroke-dashoffset',(L*(1-p)).toFixed(1))}
  const cs=$id('cSun');if(cs)cs.setAttribute('transform',`translate(0 ${(p*66).toFixed(1)})`);
  const cb=$id('cBar');if(cb)cb.setAttribute('width',(p*156).toFixed(1));
- const ce=$id('cEnergy');if(ce){const H=142;ce.setAttribute('y',(50+H*(1-en)).toFixed(1));ce.setAttribute('height',(H*en).toFixed(1));ce.setAttribute('fill',en>.5?'#39ff88':en>.2?'#ffd23f':'#ff3355');const pc=$id('cPct');if(pc){const t=c&&c.kind==='act'&&!T&&!preview?'∞':Math.round(en*100)+'%';if(pc.textContent!==t)pc.textContent=t}}
+ const ce=$id('cEnergy');if(ce){const H=142;ce.setAttribute('y',(50+H*(1-en)).toFixed(1));ce.setAttribute('height',(H*en).toFixed(1));ce.setAttribute('fill',en>.5?'#39ff88':en>.2?'#ffd23f':'#ff3355');const pc=$id('cPct');if(pc){const t=c&&c.kind==='act'&&!T&&!preview?'∞':Math.round(en*100)+'%';setTx(pc,t)}}
  let label,sub;
  if(preview){label='预览：'+lookN(skin);sub=club?'精力会在你定的时间用完，超时就没电':`${S.ui.previewAct?esc(S.ui.previewAct):catN(S.ui.previewCat)}的时候就是这个样子`}
  else if(!c){label=S.ui.pick?`准备：${S.ui.pick}`:'准备好了吗？';sub=S.ui.pick?'点"开始"才开始计时':P.away?'离开期间的那段，在上面点一下补上':'在下面选一件事，再点"开始"；要休息就直接点"休息"'}
@@ -1381,7 +1409,7 @@ function prender(now,force){const c=P.cur,e=c?now-c.s:0,ri=ringInfo(c,now),ringi
  $id('label').textContent=label;$id('sub').textContent=sub;
  
  const tt=$id('tipsTitle');if(tt)tt.textContent=S.settings&&tripNow()?'在飞机上，可以：':BD.dataset.phase==='break'?'现在去：':'休息时可以做点啥';
- const tf=$id('tipsFoot');if(tf){const t=`休息每 ${brkMin()} 分钟提醒一次，点"继续"才结束。`;if(tf.textContent!==t)tf.textContent=t}
+ const tf=$id('tipsFoot');if(tf){const t=`休息每 ${brkMin()} 分钟提醒一次，点"继续"才结束。`;setTx(tf,t)}
  const key=[st,c&&c.kind,c&&c.cat,c&&c.act,c&&c.target,P.audio,!!P.prev,ringing,over,preview,ridx,PS().tone,brkMin(),S.ui.custT,!!P.away,S.ui.pick,S.ui.bfOpen,S.ui.bfWarn,c&&c.pre].join('|');
  if(key===P.lastKey&&!force)return;P.lastKey=key;
  const btn=(act,text,cls='')=>`<button class="btn ${cls}" data-act="${act}">${text}</button>`;let h='';
@@ -1395,7 +1423,7 @@ function prender(now,force){const c=P.cur,e=c?now-c.s:0,ri=ringInfo(c,now),ringi
  if(!hasFocus)$id('presets').innerHTML=pk?preRow('t',PRE_A,tgtOf(pk),`${esc(pk)} 到点提醒我：`):c&&c.kind==='act'?preRow('t',PRE_A,+c.target||0,`${esc(c.act)} 到点提醒我：`):c?preRow('b',PRE_B,brkMin(),'休息每隔多久提醒：'):'';
  let plan='';
  if(!c)plan=`铃声「${esc(toneName(PS().tone))}」 · 休息每 ${brkMin()} 分钟提醒一次`;
- else if(c.kind==='act')plan=`从 <span class="num">${hm(c.s)}</span> 开始${c.pre>=6e4?`（往前补了 ${durTxt(c.pre)}）`:''}${T?(over&&bk(c.cat)==='fun'?` · 下次提醒 <span class="num">${hm(c.s+dueAt(c,ridx+1))}</span>`:` · <span class="num">${hm(c.s+T)}</span> 提醒`):''}`;
+ else if(c.kind==='act')plan=EN?`<span data-nolx>Since <span class="num">${hm(c.s)}</span>${c.pre>=6e4?` (backfilled ${durTxt(c.pre)})`:''}${T?(over&&bk(c.cat)==='fun'?` · next reminder <span class="num">${hm(c.s+dueAt(c,ridx+1))}</span>`:` · rings at <span class="num">${hm(c.s+T)}</span>`):''}</span>`:`从 <span class="num">${hm(c.s)}</span> 开始${c.pre>=6e4?`（往前补了 ${durTxt(c.pre)}）`:''}${T?(over&&bk(c.cat)==='fun'?` · 下次提醒 <span class="num">${hm(c.s+dueAt(c,ridx+1))}</span>`:` · <span class="num">${hm(c.s+T)}</span> 提醒`):''}`;
  else plan=`从 <span class="num">${hm(c.s)}</span> 开始休息 · 下次提醒 <span class="num">${hm(c.s+dueAt(c,ridx+1))}</span>`;
  $id('plan').innerHTML=plan;
  let s='';
@@ -1554,7 +1582,7 @@ const gGrade=p=>(GAME_CFG.grades.find(([x])=>p>=x)||GAME_CFG.grades[GAME_CFG.gra
 const gDaysLeft=()=>G.st.mtn?Math.round((parseD(G.st.mtn.deadline)-parseD(today()))/864e5):0;
 
 /* ---------- 结算：每天的结果在第二天记录起床时间时算（没记就中午 12 点） ---------- */
-const gWakeKey=()=>{const r=(S.settings&&S.settings.routine)||[];const x=r.find(x=>/起床/.test(x.n))||r.find(x=>x.g==='am');return x?rk(x):null};
+const gWakeKey=()=>{const r=(S.settings&&S.settings.routine)||[];const x=r.find(x=>isWakeN(x.n))||r.find(x=>x.g==='am');return x?rk(x):null};
 const gWoke=k=>{const d=S.days[k],w=gWakeKey();return!!(d&&w&&d.rt&&d.rt[w])};
 /* 结算到哪一天之前（不含）：今天记了起床或者过了中午，昨天也能结算 */
 const gSettleUntil=()=>{const t=today();return gWoke(t)||Date.now()>=wallAt(t,GAME_CFG.settleH,0)?t:addDays(t,-1)};
@@ -2142,7 +2170,7 @@ async function gCardMake(){const g=G.st,t=today(),dt=parseD(t),W=1080,H=1350,c=d
   x.imageSmoothingEnabled=sc<1;x.drawImage(o,bx+Math.round((bw-dw)/2),by,dw,dh);x.imageSmoothingEnabled=true;
   x.strokeStyle='rgba(201,193,255,.35)';x.lineWidth=3;x.strokeRect(bx+Math.round((bw-dw)/2),by,dw,dh)}
  finally{G.W=svW;G.H=svH;G.chunks.clear();G.stars=null}
- const F='-apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,sans-serif',txt=(s,X,Y,sz,col,w)=>{x.font=`${w||600} ${sz}px ${F}`;x.fillStyle=col;x.fillText(s,X,Y)};
+ const F='-apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans SC",system-ui,sans-serif',txt=(s,X,Y,sz,col,w)=>{x.font=`${w||600} ${sz}px ${F}`;x.fillStyle=col;x.fillText(tr(s),X,Y)};
  txt('BELAY · 夜攀',60,92,30,'#b9b0ee',700);txt(`${dt.getMonth()+1}月${dt.getDate()}日 ${WD[dt.getDay()]}`,60,170,64,'#ffffff',800);x.textAlign='right';txt('天气：'+WXN[gWx(t)],W-60,92,30,'#b9b0ee',600);x.textAlign='left';
  const d=S.days[t],ms=d?d.three.filter(z=>z.t.trim()):[],dn=ms.filter(z=>z.done).length,{alt,base}=gAlt(),day=g.days[t]||{},X0=660;let Y=300;
  const row=(lab,val,col)=>{txt(lab,X0,Y,28,'#b9b0ee',500);txt(val,X0,Y+52,46,col||'#ffffff',800);Y+=118};
@@ -2151,7 +2179,7 @@ async function gCardMake(){const g=G.st,t=today(),dt=parseD(t),W=1080,H=1350,c=d
  if(gAcc())row('模式','累计','#ff5d8f');else row('生命',gHearts(g.hp),'#ff5d8f');row('称号',gTitle(),'#c9c1ff');
  if(g.mtn){txt(g.mtn.name,X0,Y,30,'#b9b0ee',600);const p=Math.min(1,alt/g.mtn.height);x.fillStyle='#2a2160';x.fillRect(X0,Y+20,360,16);x.fillStyle='#a99cf5';x.fillRect(X0,Y+20,Math.round(360*p),16);txt(`${Math.floor(p*100)}% · 还有 ${gDaysLeft()} 天`,X0,Y+76,28,'#ffffff',600)}
  const q=(()=>{const ids=Object.keys(g.cards).sort((a,b)=>g.cards[b].at-g.cards[a].at);const all=gAllQ();return ids.length?all.find(z=>z.id===ids[0]):all.find(z=>z.id==='q1')})();
- if(q){x.font=`500 34px ${F}`;x.fillStyle='#fff8e6';const lines=[];let cur='';for(const ch of q.t){if(x.measureText(cur+ch).width>W-120){lines.push(cur);cur=ch}else cur+=ch}lines.push(cur);let qy=H-70-lines.length*48;lines.forEach(l=>{x.fillText(l,60,qy);qy+=48});txt('— '+(q.by||''),60,H-50,26,'#b9b0ee',500)}
+ if(q){x.font=`500 34px ${F}`;x.fillStyle='#fff8e6';const lines=[];let cur='';for(const ch of q.t){if(x.measureText(cur+ch).width>W-120){lines.push(cur);cur=ch}else cur+=ch}lines.push(cur);let qy=H-70-lines.length*48;lines.forEach(l=>{x.fillText(tr(l),60,qy);qy+=48});txt('— '+(q.by||''),60,H-50,26,'#b9b0ee',500)}
  if(g.look.name)txt(g.look.name,60,215,30,'#ffd23f',700);
  return new Promise(r=>c.toBlob(b=>r(b),'image/png'))}
 async function gCardOpen(){gOverlay(`<div class="gcardm"><div class="row between"><h2>今日攀登卡</h2><button class="gx" data-act="gov-x" aria-label="关上">×</button></div><p class="mut small">正在画…</p></div>`,'card');
@@ -2185,7 +2213,7 @@ function checkTz(){const m=S.meta,d=devTz();if(!m||!S.settings)return false;if(!
 function tripDiff(tr){let h=(tzOff(tr.to,tr.arr)-tzOff(tr.from,tr.dep))/60;while(h>12)h-=24;while(h<=-12)h+=24;return h}
 function diffSay(tr){const h=tripDiff(tr),a=Math.abs(h);return a<.01?'两地没有时差':`${tzCity(tr.to)}比${tzCity(tr.from)}${h>0?'快':'慢'} ${fmtH(a)} 小时`}
 const clockTxt=m=>{m=((Math.round(m)%1440)+1440)%1440;return`${pad(Math.floor(m/60))}:${pad(m%60)}`};
-function usualBed(){const r=(S.settings.routine||[]).find(x=>x.n==='睡觉'&&x.at);let m=r?toMin(r.at):23*60;if(m<12*60)m+=1440;return m}
+function usualBed(){const r=(S.settings.routine||[]).find(x=>isSleepN(x.n)&&x.at);let m=r?toMin(r.at):23*60;if(m<12*60)m+=1440;return m}
 const fmtIn=(t,tz)=>{const d=inTz(t,tz);return`${d.getMonth()+1}月${d.getDate()}日 ${WD[d.getDay()]} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const hmIn=(t,tz)=>{const d=inTz(t,tz);return`${pad(d.getHours())}:${pad(d.getMinutes())}`};
 /* 倒时差：出发前 3 天每天往目的地挪 1 小时；落地后每天大约能调 1 小时 */
@@ -2319,7 +2347,7 @@ function vPomoSet(){const p=PS(),active=!!P.cur;const cu=P.custom;
  <h3 class="h3">休息时听歌 <span class="mut small" style="font-weight:400">可选</span></h3><label class="mut small" for="musicIn">在 Apple Music 里点「分享 → 拷贝链接」，贴到这里。休息时会出现按钮，一点就打开。</label><input id="musicIn" type="url" inputmode="url" data-in="music" value="${esc(p.music)}" placeholder="https://music.apple.com/…" autocomplete="off" style="margin-top:8px"><p class="mut small" id="musicMsg"></p>
  ${'Notification'in window?`<h3 class="h3">系统通知</h3><label class="row"><input type="checkbox" data-ch="notify" ${p.notify&&Notification.permission==='granted'?'checked':''} style="width:22px;height:22px">到点时弹出通知（电脑浏览器上有用）</label><p class="mut small" id="notifyMsg"></p>`:''}
  <h3 class="h3">挂在后台会响吗？</h3><ul class="hint"><li>点开始后，网页会播一段静音音轨，铃声就藏在音轨里，所以锁屏或切到别的 App 也能响。</li><li>铃声走媒体音量，记得调大。</li><li>计时中如果用别的 App 放歌，会把它挤掉。回到这页点「接上」就好。</li><li>别关掉这个页面。</li></ul></section>`}
-function durTxt(ms){const m=Math.round(ms/60000);return m<60?`${m} 分钟`:`${Math.floor(m/60)} 小时${m%60?` ${m%60} 分`:''}`}
+function durTxt(ms){const m=Math.round(ms/60000);if(EN)return m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?` ${m%60} min`:''}`;return m<60?`${m} 分钟`:`${Math.floor(m/60)} 小时${m%60?` ${m%60} 分`:''}`}
 function catTotals(segs){const t={break:0};CATS().forEach(x=>t[x.id]=0);segs.forEach(x=>{t[x.cat]=(t[x.cat]||0)+Math.max(0,x.e-x.s)});return t}
 function daySegs(k){const d=S.days[k],a=((d&&d.segs)||[]).slice();if(k===today()&&P.cur)a.push({s:P.cur.s,e:Date.now(),cat:P.cur.kind==='break'?'break':P.cur.cat,act:P.cur.kind==='break'?'休息':P.cur.act,live:true,label:P.cur.label||'',...(P.cur.tid?{tid:P.cur.tid}:{}),...(P.cur.fac?{fac:P.cur.fac}:{})});return a.sort((x,y)=>x.s-y.s)}
 
@@ -2345,7 +2373,7 @@ function fillSeg(k,s,e,a,tid,fac){const tk=tid&&taskById(tid),seg=addSeg(k,s,e,a
 const GAP_MIN=15;
 function gapDo(a,tid,fac){const F=S.ui.gapFill;if(!F)return;const k=dayOf(F.s),e=F.o?Date.now():F.e;
  return loadDay(k).then(()=>{const seg=fillSeg(k,F.s,e,a,tid,fac);S.ui.gapFill=null;(S.ui.cpx||(S.ui.cpx={})).gap=null;S.ui.flash={msg:`补上了：${seg.act}${seg.tid?' · '+taskById(seg.tid).t:''} ${hm(F.s)}–${hm(e)}（${durTxt(e-F.s)}）。`,until:Date.now()+5000};render()})}
-const sleepKey=()=>{const r=(S.settings&&S.settings.routine)||[];const x=r.find(x=>/睡觉/.test(x.n));return x?rk(x):null};
+const sleepKey=()=>{const r=(S.settings&&S.settings.routine)||[];const x=r.find(x=>isSleepN(x.n));return x?rk(x):null};
 function dayGaps(k){const d=S.days[k];if(!d)return[];const segs=daySegs(k),rt=d.rt||{},wk=gWakeKey(),sk=sleepKey(),w=wk&&okNum(rt[wk])?rt[wk]:null,sl=sk&&okNum(rt[sk])?rt[sk]:null,isT=k===today();
  if(!segs.length&&w==null)return[];
  const lo=w!=null?w:segs[0].s,hi=sl!=null?sl:isT?Date.now():Math.max(lo,...segs.map(x=>x.e)),L=GAP_MIN*MIN,out=[];let end=lo;
@@ -2371,18 +2399,18 @@ function schOcc(k){return SCH().filter(x=>schOn(x,k)).map(x=>{const s=atDay(k,x.
 const schBack=x=>x.back&&+x.back.min>0?x.back:x.go;
 const schGo=x=>x.go&&+x.go.min>0?+x.go.min:0;
 const schWhen=x=>x.kind==='once'?`${md(x.date)} ${WD[parseD(x.date).getDay()]} · 只这一次`:`每周${(x.wd||[]).slice().sort((a,b)=>a-b).map(i=>SCH_WD[i-1]).join('、')}`;
-const trvVerb=h=>['地铁','公交'].includes(h)?'坐'+h:h||'路上';
+const trvVerb=h=>EN?(h?tr(h):'Commute'):['地铁','公交'].includes(h)?'坐'+h:h||'路上';
 /* 路上推荐多久：这条日程这个方向最近 5 次补过的"路上"取中间值；不到 2 次就用设的 */
 function schTrv(x,dir){const set=dir==='go'?x.go:schBack(x);if(!set||!(+set.min>0))return null;const tag=x.id+'|'+dir,L=[];
  Object.keys(S.days).sort().reverse().forEach(k=>{if(L.length<5)(S.days[k].segs||[]).forEach(z=>{if(z.trv===tag&&L.length<5)L.push((z.e-z.s)/6e4)})});
  if(L.length>=2){L.sort((a,b)=>a-b);return{how:set.how||'',min:Math.round(L[Math.floor(L.length/2)]),src:`最近 ${L.length} 次`}}return{how:set.how||'',min:+set.min,src:'你设的'}}
-function trvAct(){const A=S.settings.acts||(S.settings.acts=[]);let a=A.find(z=>z.n==='路上');if(!a){a={n:'路上',c:CATS().some(c=>c.id==='life'&&!c.del)?'life':(acats()[0]||['life'])[0]};A.push(a);saveSet()}return a.n}
+function trvAct(){const A=S.settings.acts||(S.settings.acts=[]);let a=A.find(z=>z.n==='路上'||z.n==='Commute');if(!a){a={n:EN?'Commute':'路上',c:CATS().some(c=>c.id==='life'&&!c.del)?'life':(acats()[0]||['life'])[0]};A.push(a);saveSet()}return a.n}
 /* 空档 → 推荐：日程开始前 90 分钟内最后一个空档 = 去；结束后 60 分钟内第一个空档 = 回来 */
 function gapSugs(k,G){const out=new Map(),d=S.days[k],no=[...((d&&d.sugNo)||[]),...((d&&d.segs)||[]).filter(z=>z.trv).map(z=>z.trv)];
  schOcc(k).filter(o=>!o.off).forEach(o=>{const go=schTrv(o.x,'go'),bk=schTrv(o.x,'back');
   if(go&&!no.includes(o.x.id+'|go')){const c=G.filter(g=>!out.has(g)&&g.e<=o.s+6e4&&g.e>=o.s-90*6e4).sort((a,b)=>b.e-a.e)[0];if(c){const e=Math.min(c.e,o.s);out.set(c,{o,dir:'go',tag:o.x.id+'|go',how:go.how,src:go.src,s:Math.max(c.s,e-go.min*6e4),e})}}
   if(bk&&!no.includes(o.x.id+'|back')){const c=G.filter(g=>!out.has(g)&&g.s>=o.e-6e4&&g.s<=o.e+60*6e4).sort((a,b)=>a.s-b.s)[0];if(c){const s=Math.max(c.s,o.e);out.set(c,{o,dir:'back',tag:o.x.id+'|back',how:bk.how,src:bk.src,s,e:Math.min(c.e,s+bk.min*6e4)})}}});return out}
-const sugTxt=g=>`${trvVerb(g.how)}${g.dir==='go'?'去'+g.o.x.n:'回来'}？`;
+const sugTxt=g=>EN?`${trvVerb(g.how)} ${g.dir==='go'?'to '+g.o.x.n:'back'}?`:`${trvVerb(g.how)}${g.dir==='go'?'去'+g.o.x.n:'回来'}？`;
 const sugBtns=(k,g,gap,y)=>`<span class="sugb"><button class="sgy" data-act="sug-yes" data-k="${k}" data-s="${g.s}" data-e="${g.e}" data-tag="${esc(g.tag)}" data-how="${esc(g.how)}">是</button>${y==null?`<button class="sgc" data-act="gap-fill" data-s="${gap.s}" data-e="${gap.e}" data-o="${gap.open?1:0}">改</button>`:`<button class="sgc" data-act="sug-edit" data-k="${k}" data-s="${g.s}" data-e="${g.e}" data-how="${esc(g.how)}" data-y="${y.toFixed(0)}">改</button>`}<button class="sgn" data-act="sug-no" data-k="${k}" data-tag="${esc(g.tag)}">不是</button></span>`;
 /* 声音：两声轻的"叮"。iPad 要先点过一下页面才放得出声音 */
 let SCH_AC=null;
@@ -2498,7 +2526,7 @@ async function histDraw(){const o=$id('hov'),g=HIST.g;if(!o||!g)return;const ks=
  const col=catCol(g.k==='cat'?g.c:actCat(g.k==='fac'?(f||{}).a:g.k==='stem'?g.sub:g.n));
  const starts=sits.map(x=>(x.s-dayStart(dayOf(x.s)))/6e4).sort((a,b)=>a-b),med=starts.length?starts[Math.floor(starts.length/2)]:null;
  const rec=n>=6?sits.slice(-Math.min(5,Math.floor(n/2))):[],old=n>=6?sits.slice(0,n-rec.length):[],ra=rec.length?rec.reduce((a,x)=>a+x.ms,0)/rec.length:0,oa=old.length?old.reduce((a,x)=>a+x.ms,0)/old.length:0;
- const trend=rec.length&&oa?(()=>{const d=hgMin(ra)-hgMin(oa);return`最近 ${rec.length} 次平均 ${durTxt(ra)}${Math.abs(d)<3?'，和之前差不多':`，比之前${d>0?'长':'短'} ${Math.abs(d)} 分钟`}`})():'';
+ const trend=rec.length&&oa?(()=>{const d=hgMin(ra)-hgMin(oa);return EN?`Last ${rec.length} times average ${durTxt(ra)}${Math.abs(d)<3?', about the same as before':`, ${Math.abs(d)} min ${d>0?'longer':'shorter'} than before`}`:`最近 ${rec.length} 次平均 ${durTxt(ra)}${Math.abs(d)<3?'，和之前差不多':`，比之前${d>0?'长':'短'} ${Math.abs(d)} 分钟`}`})():'';
  const R=[['4w','最近 4 周'],['3m','3 个月'],['all','全部']];
  const path=hgPath(g).map((p,i)=>`<button class="link" data-act="h-go" data-i="${i}">${esc(hgName(p))}</button>`).join(' › ');
  const lim=HIST.all?n:Math.min(n,20),list=sits.slice().reverse().slice(0,lim).map(x=>{const k=dayOf(x.s),wd=WD[parseD(k).getDay()];return`<li><span class="hd">${md(k)} ${wd}</span><span class="ht num">${hm(x.s)}–${x.live?'现在':hm(x.e)}</span><b class="hm">${durTxt(x.ms)}</b><span class="hl">${x.n>1?`${x.n} 段`:''}${x.labs.length?(x.n>1?' · ':'')+esc(x.labs.slice(0,2).join('、')):g.k==='cat'?esc(x.act):''}</span></li>`}).join('');
@@ -2740,11 +2768,11 @@ function rateRow(r,f,n){return`<div class="rate"><span>${n}</span><div class="ro
 const XF='"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei",system-ui,-apple-system,sans-serif';
 function cssColor(v,fb){try{const el=document.createElement('span');el.style.color=`var(${v})`;el.style.display='none';document.body.appendChild(el);const c=getComputedStyle(el).color;el.remove();return c&&c!=='rgba(0, 0, 0, 0)'?c:fb}catch(e){return fb}}
 const XCJK='⺀-鿿豈-﫿＀-￯　-〿';
-function xWrap(ctx,text,maxW){const out=[],re=new RegExp(`[${XCJK}]|[^\\s${XCJK}]+|\\s+`,'g');String(text||'').split('\n').forEach(par=>{let line='';(par.match(re)||[]).forEach(tok=>{const sp=/^\s+$/.test(tok);if(!line&&sp)return;const t=line+tok;if(ctx.measureText(t).width<=maxW){line=t;return}if(line){out.push(line.replace(/\s+$/,''));line=sp?'':tok}else line=tok;while(line.length>1&&ctx.measureText(line).width>maxW){let i=line.length-1;while(i>1&&ctx.measureText(line.slice(0,i)).width>maxW)i--;out.push(line.slice(0,i));line=line.slice(i)}});out.push(line)});return out}
-function xFit(ctx,t,maxW){if(ctx.measureText(t).width<=maxW)return t;let s=t;while(s.length>1&&ctx.measureText(s+'…').width>maxW)s=s.slice(0,-1);return s+'…'}
+function xWrap(ctx,text,maxW){text=tr(text);const out=[],re=new RegExp(`[${XCJK}]|[^\\s${XCJK}]+|\\s+`,'g');String(text||'').split('\n').forEach(par=>{let line='';(par.match(re)||[]).forEach(tok=>{const sp=/^\s+$/.test(tok);if(!line&&sp)return;const t=line+tok;if(ctx.measureText(t).width<=maxW){line=t;return}if(line){out.push(line.replace(/\s+$/,''));line=sp?'':tok}else line=tok;while(line.length>1&&ctx.measureText(line).width>maxW){let i=line.length-1;while(i>1&&ctx.measureText(line.slice(0,i)).width>maxW)i--;out.push(line.slice(0,i));line=line.slice(i)}});out.push(line)});return out}
+function xFit(ctx,t,maxW){t=tr(t);if(ctx.measureText(t).width<=maxW)return t;let s=t;while(s.length>1&&ctx.measureText(s+'…').width>maxW)s=s.slice(0,-1);return s+'…'}
 function xPaint(ctx,dry,k,C,cards){const W=1080,PX=48,IN=36,d=S.days[k],now=Date.now(),isT=k===today(),dd=parseD(k),CW=W-2*PX-2*IN;let y=PX,ci=0,cy0=0;
  const font=(sz,w)=>{ctx.font=`${w||400} ${sz}px ${XF}`};
- const txt=(t,x,yb,col,sz,w,al)=>{font(sz,w);if(dry)return;ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.textBaseline='alphabetic';ctx.fillText(t,x,yb)};
+ const txt=(t,x,yb,col,sz,w,al)=>{font(sz,w);if(dry)return;ctx.fillStyle=col;ctx.textAlign=al||'left';ctx.textBaseline='alphabetic';ctx.fillText(tr(t),x,yb)};
  const rr=(x,yy,w,h,r,fill,stroke,lw)=>{if(dry)return;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,yy,w,h,r);else ctx.rect(x,yy,w,h);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1;ctx.stroke()}};
  const para=(t,x,maxW,sz,col,w)=>{font(sz,w);xWrap(ctx,t,maxW).forEach(l=>{txt(l,x,y+sz,col,sz,w);y+=Math.round(sz*1.55)})};
  const cardStart=t=>{cy0=y;rr(PX,y,W-2*PX,cards[ci]||10,24,C.card,C.line,2);y+=IN;if(t){txt(t,PX+IN,y+30,C.ink,30,700);y+=54}};
@@ -2867,7 +2895,7 @@ function dzTick(now){const z=P.dz;if(!z)return;const L=z.len*MIN,e=(z.e||now)-z.
  if(!z.e&&!z.rung&&e>=L){z.rung=1;saveRun(0);if(e-L<90e3){notify(`${z.len} 分钟到了`,'泡泡破了，回来吧。');alertNow()}const el=$id('dzcard');if(el)el.outerHTML=vDzCard();return}
  const card=$id('dzcard');if(!card)return;
  if(!z.e&&!z.rung){const p=Math.min(1,e/L),r=6+64*Math.pow(p,.85),cx=DZ_MX+r*.9,cy=DZ_MY-r*.35,b=$id('dzBub');if(b){b.setAttribute('r',r.toFixed(1));b.setAttribute('cx',cx.toFixed(1));b.setAttribute('cy',cy.toFixed(1))}const hi=$id('dzHi');if(hi){hi.setAttribute('d',dzHiPath(cx,cy,r));hi.setAttribute('stroke-width',Math.max(1.5,r*.09).toFixed(1))}const h2=$id('dzHi2');if(h2){h2.setAttribute('cx',(cx-r*.2).toFixed(1));h2.setAttribute('cy',(cy-r*.62).toFixed(1));h2.setAttribute('r',Math.max(1,r*.07).toFixed(1))}const w=p>.85?'2':p>.6?'1':'0';if(card.dataset.w!==w)card.dataset.w=w}
- const t=$id('dzT');if(t&&!z.e){const s=z.rung?'+'+fmtUp(e-L):fmt(L-e);if(t.textContent!==s)t.textContent=s}}
+ const t=$id('dzT');if(t&&!z.e){const s=z.rung?'+'+fmtUp(e-L):fmt(L-e);setTx(t,s)}}
 function allRings(){const a=P.cur?futureRings(P.cur):[],z=P.dz;if(z&&!z.e&&!z.rung){const r=z.s+z.len*MIN-Date.now();if(r>0)a.push(r)}return a.sort((x,y)=>x-y)}
 /* 预计和实际：竖线是预计，色条是实际（番茄钟里选了这件任务计的时间，跨天累加） */
 const diffTxt=(e,s)=>{const d=s-e;return Math.abs(d)<3?'刚好':d>0?'多 '+durTxt(d*6e4):'少 '+durTxt(-d*6e4)};
@@ -2893,7 +2921,7 @@ function vReview(){if(S.ui.revTab==='tm')return vTomorrow();const k=today(),d=S.
  const Q=[['learned','rl','今天学到的一件事（可以试着用英文写）','A bounded monotone sequence always converges.'],['grateful','rg','今天开心或感恩的一件事',''],['moment','rm','今天哪一刻最想去打游戏或看视频，当时在做什么',''],['change','rc','明天只改一件小事','卡题超过 20 分钟就先换到计算题']];
  const rot=Math.round(parseD(k).getTime()/864e5)%4,shown=Q.filter((q,i)=>more||i===rot||String(r[q[0]]||'').trim()),hid=Q.length-shown.length;
  const qh=q=>`${q[0]==='moment'?`${d.distr.length?`<p class="mut small" style="margin:14px 0 0">今天的分心：${d.distr.map(x=>`${hhmm(x.t)} ${esc(x.what)}${x.doing?'（'+esc(x.doing)+'）':''}`).join('；')}</p>`:''}`:''}<label class="lab" for="${q[1]}">${q[2]}</label><textarea id="${q[1]}" data-in="rev-${q[0]}" ${q[3]?`placeholder="${q[3]}"`:''}>${esc(r[q[0]])}</textarea>`;
- const sum=`今天学了 <b class="num">${fmtH(st.min/60)}</b> 小时${t?`（目标 ${t}）`:''}${st.n3?`，必做 ${st.n3} 件做完 ${st.done} 件`:''}${showTab('job')&&st.earn?`，打工 ${money(st.earn)}`:''}。`;
+ const sum=EN?`<span data-nolx>Studied today <b class="num">${fmtH(st.min/60)}</b> h${t?` (goal ${tr(t)})`:''}${st.n3?`, ${st.done} of ${st.n3} must-dos done`:''}${showTab('job')&&st.earn?`, jobs ${money(st.earn)}`:''}.</span>`:`今天学了 <b class="num">${fmtH(st.min/60)}</b> 小时${t?`（目标 ${t}）`:''}${st.n3?`，必做 ${st.n3} 件做完 ${st.done} 件`:''}${showTab('job')&&st.earn?`，打工 ${money(st.earn)}`:''}。`;
  return`${vRevTabs()}<section class="card" style="margin-bottom:20px"><p class="rsum">${sum}</p>${dayBar(k)}${vGaps(k)}<details class="rmore" data-fold="rnum" ${fo.rnum?'open':''}><summary>更多：数字、每一段、预计和实际、导出图片</summary><div class="stats" style="margin:12px 0 16px"><div class="stat"><span class="mut small">三件事</span><b>${st.done} / ${st.n3||3}</b></div><div class="stat"><span class="mut small">有效学习</span><b>${fmtH(st.min/60)} 小时</b><span class="mut small">目标 ${t||'休息'}</span></div><div class="stat"><span class="mut small">一共记录了</span><b>${durTxt(daySegs(k).filter(x=>x.cat!=='break').reduce((a,x)=>a+x.e-x.s,0))}</b><span class="mut small">不算休息</span></div><div class="stat"><span class="mut small">分心</span><b>${durTxt(distrMs(d.segs))}</b><span class="mut small">想分心 ${d.distr.length} 次</span></div>${showTab('job')?`<div class="stat"><span class="mut small">打工</span><b>${money(st.earn||0)}</b></div>`:''}</div>${vPva(d)}<details style="margin-top:10px"><summary>每一段的明细</summary>${vLog(d)}</details><div class="row" style="margin-top:12px"><button class="btn" data-act="exp-day" data-k="${k}">导出今天的图片</button><a class="link" href="#tl">看竖版时间轴</a></div></details></section>
  <div class="grid g2"><section class="card"><h2>晚上回顾</h2>${rateRow(rate,'energy','精力')}${rateRow(rate,'mood','心情')}${rateRow(rate,'focus','专注')}
  ${shown.map(qh).join('')}${hid?`<button class="link" data-act="rev-more" style="margin-top:10px">多写一点（还有 ${hid} 个问题）</button>`:more?`<button class="link" data-act="rev-more" style="margin-top:10px">收起没写的</button>`:''}<div class="row" style="margin-top:14px"><button class="btn ${r.done?'':'pri'}" data-act="rev-done">${r.done?'已复盘 ✓':'复盘完成'}</button></div></section>
@@ -2913,6 +2941,7 @@ const SETPG=[
  {g:'外观',id:'look',n:'风格和外观',ic:SI('<circle cx="12" cy="12" r="8.5"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12.5" cy="7.8" r="1.3"/><circle cx="15.8" cy="10.8" r="1.3"/><path d="M12 20.5c-1.8 0-2-2.2-.6-3.2 1.2-.9 3.4-.3 5.4-1"/>'),c:'#e8452c',sum:()=>{const s=[...TOMATO_STYLES,...OTHER_STYLES].find(x=>x[0]===theme());return s?s[1]:''},v:()=>stylePicker(false)+vLookSet()},
  {g:'外观',id:'game',n:'夜攀',ic:SI('<path d="M3 20l6-10 4 6 3-4 5 8z"/><path d="M17 3.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/>'),c:'#2a1d6e',sum:()=>gOn()?`开着 · 海拔 ${Math.floor(gAlt().alt)} m`:'关着',v:()=>vGameSet()},
  {g:'外观',id:'gbox',n:'补给箱和奖励',ic:SI('<path d="M4 9h16v11H4zM3 6h18v3H3zM12 6v14"/>'),c:'#b8860b',sum:()=>gOn()?`本月 ${gMoney(gMonthWon())}${+G.st.rw.cap?' / '+gMoney(G.st.rw.cap):''} · ✦${G.st.star}`:'夜攀关着',v:()=>gOn()?vBoxSet():'<section class="card"><p>先在"夜攀"里打开游戏。</p></section>'},
+ {g:'外观',id:'lang',n:'语言',ic:SI('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5M12 3.5C9.4 5.9 8.2 8.7 8.2 12s1.2 6.1 3.8 8.5"/>'),c:'#14b8a6',sum:()=>EN?'English':'中文',v:()=>vLangSet()},
  {g:'外观',id:'pages',n:'页面、时段和货币',ic:SI('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9h17M9 9v10.5"/>'),c:'#0ea5e9',sum:()=>`${Object.keys(OPT_TABS).filter(showTab).map(id=>OPT_TABS[id]).join('、')||'只显示常用页面'} · ${curName()}`,v:()=>vPagesSet()},
  {g:'计时',id:'pomo',n:'番茄钟和铃声',ic:SI('<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.8M9.5 3.5h5"/>'),c:'#f08a24',sum:()=>`专注 ${PS().focusMin} 分钟 · ${toneName(PS().tone)}`,v:()=>vPomoSet()},
  {g:'计时',id:'tips',n:'休息建议',ic:SI('<path d="M5 10h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6zM17 11h1.5a2.5 2.5 0 0 1 0 5H17M8.5 3.5c-.8 1.2.8 2 0 3.2M12.5 3.5c-.8 1.2.8 2 0 3.2"/>'),c:'#22a559',sum:()=>{const n=(S.settings.tips||[]).filter(x=>x&&x.t).length;return n?`自己加了 ${n} 条`:'用自带的建议'},v:()=>vTipSet()},
@@ -2922,6 +2951,7 @@ const SETPG=[
  {g:'数据',id:'data',n:'数据与备份',ic:SI('<ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>'),c:'#5b6270',sum:()=>bkAgo().txt,warn:()=>bkAgo().red,v:()=>vDataSet()},
  {g:'数据',id:'help',n:'使用说明',ic:SI('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.7M12 16.8v.2"/>'),c:'#e0803a',sum:()=>'第一次打开时的那几页',v:()=>`<section class="card"><h2>使用说明</h2><p class="mut">第一次打开时的那几页，想再看就点这里。</p><button class="btn pri" data-act="intro-open">再看一遍</button></section>`}];
 const PAGE_DESC={travel:'记下飞行的行程：算到达时是当地几点，出发前后提醒你怎么倒时差；飞行时整个应用换成天空的样子。',money:'记收支、每个账户还剩多少钱、每月预算、存钱目标，房租订阅这类固定账到日子自动记。一个月一棵随季节变化的钱树，年底看 12 棵树的小森林。',proj:'有截止日的项目：每个项目一只怪物在夜攀里追你，没推进就逼近、连着两天没推进就咬你一口；完成时回头把它打倒。',cook:'菜谱本：一道菜可以分几种口味记食材和做法；想做时对着冰箱一样一样确认，缺的进购物清单；记下每次做了什么。',job:'打工的价目、每天要做的活、每月收入。关掉后，"今天"页、复盘和周报里的打工收入也一起藏起来。'};
+function vLangSet(){return`<section class="card" data-nolx><h2>语言 · Language</h2><p class="mut small" style="margin-top:0">换语言会重新载入一下。你自己写的内容（任务、类别的名字）保持原样。<br>Switching reloads the app. Things you typed yourself stay as they are.</p><div class="row"><button class="chip ${EN?'':'on'}" data-act="lang" data-v="zh" aria-pressed="${!EN}">中文</button><button class="chip ${EN?'on':''}" data-act="lang" data-v="en" aria-pressed="${EN}">English</button></div></section>`}
 function vPagesSet(){const L=slotList(),own=id=>{const s=L.find(x=>slotTabs(x).includes(id));return s?s.id:''};
  const slots=`<section class="card"><h2>时段</h2><p class="mut small" style="margin-top:0">上面一排除了今天、番茄钟、时间轴，还会按钟点自动出现几页。每个时段从写的时间开始，到下一个时段开始为止。</p>${L.map(s=>{const id=esc(s.id),ps=slotTabs(s).filter(showTab).map(tabName).join('、');return`<div class="slrow"><input type="text" value="${esc(s.n)}" maxlength="8" data-ch="slot-n" data-id="${id}" aria-label="时段名字">${TIN(`data-ch="slot-at" data-id="${id}" aria-label="${esc(s.n)}从几点开始"`,s.at,'07:00')}<span class="mut small slp">${ps?esc(ps):'不放页面'}</span>${L.length>1?`<button class="x" data-act="slot-del" data-id="${id}" aria-label="删掉${esc(s.n)}">×</button>`:'<span></span>'}</div>`}).join('')}<button class="btn ghost" data-act="slot-add" style="margin-top:8px">加一个时段</button></section>`;
  const pages=`<section class="card" style="margin-top:16px"><h2>页面</h2><p class="mut small" style="margin-top:0">每页可以选在哪个时段自动出现（一个时段最多 ${SLOT_MAX} 页），不自动的在"全部"里。能关掉的页面，关掉只是藏起来，里面的数据都还在。</p>${SLOT_TABS.map(id=>{const opt=!!OPT_TABS[id],on=showTab(id),nm=OPT_TABS[id]||tabName(id);
@@ -2962,7 +2992,7 @@ const DEF_ITEMS=[
  J('trash','倒垃圾','clean',2,10,{t:'none'}),
  J('laundry','洗衣服','laundry',5,40,{t:'week',n:1},{steps:['放进洗衣机','晾干或烘干','叠好']}),
  J('car','洗车','car',5,40,{t:'none'})];
-const defJob=()=>({goal:500,items:clone(DEF_ITEMS),open:[],paid:{},ai:{}});
+const defJob=()=>({goal:500,items:EN?clone(DEF_ITEMS).map(it=>Object.assign(it,{name:tr(it.name),note:tr(it.note),steps:it.steps&&it.steps.map(tr)})):clone(DEF_ITEMS),open:[],paid:{},ai:{}});
 const defKitchen=()=>({dishes:[],shop:[]});
 function freqText(f){f=f||{t:'none'};if(f.t==='days'){const ds=(f.days||[]).slice().sort((a,b)=>(a+6)%7-(b+6)%7);return(ds.length===7?'每天':ds.length?'每周'+ds.map(d=>WD1[d]).join('、'):'还没选日子')+(f.at?' '+f.at:'')}if(f.t==='week')return`每周 ${f.n||1} 次`;if(f.t==='biweek')return`每两周 ${f.n||1} 次`;if(f.t==='month')return`每月 ${f.n||1} 次`;return'想做就做'}
 const itemById=id=>S.job.items.find(x=>x.id===id);
@@ -3029,7 +3059,7 @@ function vJobMonth(){const mk=S.ui.jobMonth||today().slice(0,7),rows=monthRows(m
  const cand=S.job.items.filter(it=>it.status==='agreed'&&!it.wk&&+it.price>0&&+it.min>0&&(it.freq||{}).t==='none').sort((a,b)=>perHour(b)-perHour(a));
  let left=gap;const mix=[];for(const it of cand){if(left<=0)break;const max=Math.max(1,Math.floor(2*wk)),n=Math.min(max,Math.ceil(left/(+it.price)));mix.push([it,n]);left-=n*(+it.price)}
  const mixH=mix.reduce((a,[it,n])=>a+n*(+it.min)/60,0);
- const sugg=gap>0&&daysLeft>0?mix.map(([it,n])=>`<li>「${esc(it.name)}」${n} 次 <span class="mut small">（${money(it.price)} 一次，每小时 ${money(perHour(it))}${wk>=1.5?`，约每周 ${fmtH(n/wk)} 次`:''}）</span></li>`).join(''):'';
+ const sugg=gap>0&&daysLeft>0?mix.map(([it,n])=>`<li>${EN?`"${esc(it.name)}" ${n} times <span class="mut small" data-nolx>(${money(it.price)} each, ${money(perHour(it))} per hour${wk>=1.5?`, about ${fmtH(n/wk)} times a week`:''})</span>`:`「${esc(it.name)}」${n} 次 <span class="mut small">（${money(it.price)} 一次，每小时 ${money(perHour(it))}${wk>=1.5?`，约每周 ${fmtH(n/wk)} 次`:''}）</span>`}</li>`).join(''):'';
  const [y,m]=mk.split('-').map(Number);
  return`<div class="row between" style="margin-bottom:14px"><button class="btn ghost" data-act="jm" data-d="-1">← 上个月</button><b>${y} 年 ${m} 月</b><button class="btn ghost" data-act="jm" data-d="1">下个月 →</button></div>
  <div class="grid g2"><section class="card"><h2>工资目标</h2><label class="row" style="margin-bottom:10px"><span>每月目标 ${esc(curSym().trim())}</span><input type="number" min="0" step="10" value="${goal}" data-in="j-goal" style="width:120px" aria-label="每月目标"></label>
@@ -3187,7 +3217,7 @@ Object.assign(IN,{
  catn:el=>{const x=catOf(el.dataset.id),v=el.value.trim();if(x&&v){x.n=v;saveSet(700)}}});
 Object.assign(CH,{
  'rt-tin':el=>{const d=curDay(),key=el.dataset.k,v=el.value.trim();if(!v){if(d.rt[key]!=null){d.rt[key]=true;saveDay(today());render()}return}const t=todayAt(v);if(t==null){el.setAttribute('aria-invalid','true');flash('看不懂这个时间，试试 21:05 或 2105（24 小时制）。');return}d.rt[key]=t;saveDay(today());render()},
- rt:el=>{const d=curDay(),key=el.dataset.k,it=(S.settings.routine||[]).find(x=>rk(x)===key),n=it?it.n:key;if(el.checked){d.rt[key]=it&&it.nt?true:Date.now();saveDay(today());if(n==='睡觉'&&P.cur){stopAll();S.ui.flash={msg:'晚安。番茄钟的记录已经结束。',until:Date.now()+6000};render();return}}else{delete d.rt[key];saveDay(today())}render()},
+ rt:el=>{const d=curDay(),key=el.dataset.k,it=(S.settings.routine||[]).find(x=>rk(x)===key),n=it?it.n:key;if(el.checked){d.rt[key]=it&&it.nt?true:Date.now();saveDay(today());if(isSleepN(n)&&P.cur){stopAll();S.ui.flash={msg:'晚安。番茄钟的记录已经结束。',until:Date.now()+6000};render();return}}else{delete d.rt[key];saveDay(today())}render()},
  'rtn-nt':el=>{const x=S.settings.routine[+el.dataset.i];if(x){x.nt=el.checked;saveSet()}},
  'rtn-g':el=>{const x=S.settings.routine[+el.dataset.i];if(x){x.g=el.value;saveSet();render()}},
  rd:el=>{const rd=S.ui.rd||(S.ui.rd={});const v=parseFloat(el.value);if(isNaN(v))return;rd[el.dataset.f]=v;const p=document.querySelector('.rampplan');if(p)p.innerHTML=rampPlan(rd)},
@@ -3283,6 +3313,7 @@ Object.assign(ACT,{
  'sug-yes':b=>{const k=b.dataset.k,s=+b.dataset.s,e=+b.dataset.e;return loadDay(k).then(()=>{const r=addSeg(k,s,e,trvAct(),b.dataset.how||'路上'),seg=r.seg;seg.trv=b.dataset.tag;saveDay(k);S.ui.gapFill=null;flash(`补上了：路上（${b.dataset.how||'路上'}）${hm(s)}–${hm(e)}，${durTxt(e-s)}。`);render()})},
  'sug-no':b=>{const d=S.days[b.dataset.k];if(!d)return;(d.sugNo||(d.sugNo=[])).push(b.dataset.tag);saveDay(b.dataset.k);render()},
  'sug-edit':b=>{const k=b.dataset.k;S.ui.tlFill={k,s:hhmm(+b.dataset.s),e:hhmm(+b.dataset.e),a:trvAct(),lab:b.dataset.how||'',y:+b.dataset.y||0,err:''};S.ui.tlSel=null;render()},
+ 'lang':b=>{const v=b.dataset.v==='en'?'en':'zh';if(v===LANG)return;S.settings.lang=v;saveSet(0);setTimeout(()=>location.reload(),500)},
  'gap-open':()=>{S.ui.gapOpen=!S.ui.gapOpen;S.ui.gapFill=null;render()},
  'gap-fill':b=>{const s=+b.dataset.s;S.ui.gapFill=S.ui.gapFill&&S.ui.gapFill.s===s?null:{s,e:+b.dataset.e,o:b.dataset.o==='1'};(S.ui.cpx||(S.ui.cpx={})).gap=null;render()},
  'gap-pick':b=>{const F=S.ui.gapFill;if(!F)return;const n=b.dataset.n,k=dayOf(F.s);if(n!=='__break'&&ringHas(n,k)){showRing(n,{ctx:'gap',k});return}gapDo(n)},
@@ -4238,12 +4269,12 @@ async function chBack(m,s){const hm2=chHM(m[4]||m[1],m[5],m[6]),hm1=chHM(m[1]||m
  const mt=chMatch(q);if(mt&&mt.kind==='fac')return put(mt.f.a,mt.f.id,q===mt.f.n?'':q);if(mt&&mt.kind==='act')return put(mt.a,'',q===mt.a?'':q);
  return{txt:`${hhmm(st)}–${hhmm(e)}${q?`「${q}」`:''}算在哪一类？`,opts:chActOpts(a=>put(a,'',q))}}
 function chRoutine(s){const R=S.settings.routine||[];if(!R.length)return null;const pm=+hhmm(Date.now()).slice(0,2)>=12;let L=[];
- if(/起床|起来了|醒了/.test(s)){const w=gWakeKey();L=R.filter(x=>rk(x)===w)}else if(/睡觉|去睡|要睡|睡了|晚安/.test(s))L=R.filter(x=>x.n==='睡觉').concat(R.filter(x=>/睡/.test(x.n)&&x.n!=='睡觉'&&!/午/.test(x.n)));
+ if(/起床|起来了|醒了/.test(s)){const w=gWakeKey();L=R.filter(x=>rk(x)===w)}else if(/睡觉|去睡|要睡|睡了|晚安/.test(s))L=R.filter(x=>isSleepN(x.n)).concat(R.filter(x=>/睡/.test(x.n)&&x.n!=='睡觉'&&!/午/.test(x.n)));
  else L=R.filter(x=>x.n&&x.n.length>=2&&s.includes(x.n));if(!L.length)return null;
  const d=curDay(),cand=L.filter(x=>!d.rt[rk(x)]),pool=cand.length?cand:L,it=pool.find(x=>(x.g==='am')!==pm)||pool[0],key=rk(it),tm=chTime(s),t=tm?tm.t:Date.now();
  if(t>Date.now()+5*6e4)return{txt:`${hhmm(t)} 还没到`};
  const u=chSnap({days:[today()],run:true}),again=!!d.rt[key];d.rt[key]=it.nt?true:t;saveDay(today());let extra='';
- if(it.n==='睡觉'&&P.cur){stopAll();extra=' 番茄钟停了，晚安。'}else if(it.n==='睡觉')extra=' 晚安。';
+ if(isSleepN(it.n)&&P.cur){stopAll();extra=' 番茄钟停了，晚安。'}else if(isSleepN(it.n))extra=' 晚安。';
  return{txt:`✓ ${it.n}${it.nt?'':' '+hhmm(t)}${again?'（改了时间）':''}${extra}`,undo:u}}
 /* 番茄钟的停 / 继续 / 关铃 / 换：和番茄钟页上的按钮做一样的事（停 = tr-stop：记下时长，回来时问中间做了什么） */
 const CH_STOP=/停止|停下|停掉|停一下|先停|停了|^停|暂停|结束|关掉|关了|不做了|不学了|不写了|不看了|不练了|收工|下班了|做完了|学完了|写完了/;
@@ -4430,7 +4461,7 @@ const gxEase=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
 const gxTs=(x,y)=>[(x-GX.cam.fx)*GX.cam.z+GX.cam.sx,(y-GX.cam.fy)*GX.cam.z+GX.cam.sy];
 
 /* ---------- 画 ---------- */
-function gxTxt(s,x,y,size,col,w,al){const ctx=GX.ctx;ctx.font=`${w||400} ${size}px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif`;const tw=ctx.measureText(s).width;x=gxC(x,tw/2+10,GX.W-tw/2-10);ctx.lineWidth=4;ctx.strokeStyle=`rgba(4,5,10,${.8*al})`;ctx.globalAlpha=al;ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y);ctx.globalAlpha=1}
+function gxTxt(s,x,y,size,col,w,al){const ctx=GX.ctx;ctx.font=`${w||400} ${size}px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif`;const tw=ctx.measureText(s).width;x=gxC(x,tw/2+10,GX.W-tw/2-10);ctx.lineWidth=4;ctx.strokeStyle=`rgba(4,5,10,${.8*al})`;ctx.globalAlpha=al;ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(tr(s),x,y);ctx.globalAlpha=1}
 function gxShip(x,y,a,s,al){const ctx=GX.ctx;ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.globalAlpha=al;const fl=.75+.25*Math.sin(GX.t*31+x);
  const e=ctx.createRadialGradient(-s*.7,0,0,-s*.7,0,s*.8*fl);e.addColorStop(0,'rgba(150,212,255,.95)');e.addColorStop(1,'rgba(150,212,255,0)');ctx.fillStyle=e;ctx.beginPath();ctx.arc(-s*.7,0,s*.8,0,7);ctx.fill();
  ctx.beginPath();ctx.moveTo(s,0);ctx.lineTo(-s*.6,-s*.62);ctx.lineTo(-s*.35,0);ctx.lineTo(-s*.6,s*.62);ctx.closePath();const g=ctx.createLinearGradient(0,-s*.6,0,s*.6);g.addColorStop(0,'#eef2f8');g.addColorStop(1,'#646e80');ctx.fillStyle=g;ctx.fill();
