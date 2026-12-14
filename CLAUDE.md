@@ -116,6 +116,7 @@
 - 树：`lTree(月份)` 画 SVG，叶子 = 预算还剩多少（没预算按收入），落叶按类别颜色。小森林是一年 12 棵 `lTree`。
 - 打工收入不另外存：`jobTx()` 每次从 `stats.days[k].earn`（一天一笔）和 `job.wk`（周结，记在那周周日）算出来，混进 `allTx()`，带 `virt`；点它跳到打工页那天。账户是 `ledger.jobAcct`。打工页关掉时不算。缓存在 `S._jtx`，`save()` 存 stats / job / settings / ledger 时清掉。
 - 周日结账：打工项目 `wk:true`（`wkFrom` 是打开那周的周一）。平时打勾价格是 0、只记次数；`S.job.wk[周一][项目id] = {ok, amt, n, at}`，周日起能结，前两周没结的也能补。`wkPay()` 已经算进 `earnIn` / `jobAgg` / 周报。
+- 猜活、开工时间、提醒、鼓励：代码在"打工：猜今天的活"一段（`jobGuess` / `jobStart` / `jobTick` / `jobCheer` / `vJobLine` / `vJobGuess` / `vJobStart` / `vJobAlarm`），字段写在那段开头的注释里（`S.job.start`、`S.job.alarm`、`S.job.skip`、那天的 `d.jobR`）。猜的活只列出来（"今天可能要做"），点了才加。提醒只在 Belay 开着时响（`schNote`），关着时靠用户自己在 iPad / 手机"时钟"里设的闹钟（`vJobAlarm` 提醒去设、开工时间改了提醒去改）。鼓励的话口吻是温柔的，带真实数字；英文版在 en.js 的 `p` 里一句一句对应，改中文句子时英文也要改。今天页打工那一块从开工前一小时（或 15 点）出现（`jobFoldOn`），顶上一行 `vJobLine`。`route()` 进今天 / 打工页时读最近 21 天（猜开工时间要用）。
 - 补记：打工"今天"页用 `jDay()`（`S.ui.jobDay`，最多往回 14 天），打勾、加、删都作用在那天。
 
 ## 项目追踪（怪物）
