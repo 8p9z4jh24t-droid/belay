@@ -1,5 +1,7 @@
 /* Belay English dictionary. index.html 的 tr()/lx 用它：x = 整段对照，p = 带 {} 的句型（英文里 {} 按顺序填，{0} {1} 指定第几个）。 */
-window.BELAY_EN={"x":{"比如：开始数学分析":"e.g. start calculus",
+window.BELAY_EN={"x":{"放大":"Zoom in",
+"一屏":"Fit",
+"比如：开始数学分析":"e.g. start calculus",
 "发送":"Send",
 "周日":"Sun",
 "周一":"Mon",
