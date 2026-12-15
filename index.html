@@ -46,6 +46,8 @@ body{margin:0;background:var(--paper) var(--bg);color:var(--ink);font:16px/1.55 
 [data-style=tomato] .mini,[data-style=green] .mini,[data-style=berry] .mini,[data-style=night] .mini,[data-style=paper] .mini{display:block}
 [data-style=note] .brand{font-weight:400;font-size:38px}
 .date{color:var(--mut);font-size:15px}
+.hpg{white-space:nowrap}.hpg b{color:var(--ink);font-family:var(--fn)}.hbar{display:inline-block;vertical-align:middle;width:64px;height:6px;margin-left:8px;border-radius:3px;background:var(--line);overflow:hidden}.hbar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.ph .hbar{width:36px;margin-left:6px}.ph .hwd{display:none}
 .sync{margin-left:auto;font-size:13px;color:var(--mut)}
 nav{border-bottom:1px solid var(--line);margin-bottom:20px}
 .navrow{display:flex;gap:2px;overflow-x:auto;align-items:center}
@@ -71,7 +73,8 @@ nav .nb.on{color:var(--acc);font-weight:600;border:0}.nbi{display:flex}.nbi svg{
 .ph .allrow{grid-template-columns:44px minmax(0,1fr)}.ph .allrow a{padding:0 14px;min-height:42px}
 .ph .nbar{position:relative;z-index:1;background:var(--bg)}
 .ph body.kbd nav#nav,.ph body.kbd .chfab{display:none}
-.ph .chfab{bottom:calc(68px + env(safe-area-inset-bottom,0px));right:14px;width:50px;height:50px}
+.ph .chfab{display:none}
+.nb.dot .nbi{position:relative}.nb.dot .nbi::after{content:'';position:absolute;top:-3px;right:-7px;width:10px;height:10px;border-radius:50%;background:#f5b400;border:2px solid var(--bg)}
 .ph .updbar{bottom:calc(70px + env(safe-area-inset-bottom,0px))}
 .ph .pickbar{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 /* ---- 手机：今天页紧一点 ---- */
@@ -190,11 +193,14 @@ textarea{min-height:84px;resize:vertical;line-height:1.5}
 .tkt{overflow-wrap:anywhere;line-height:1.35;padding:6px 0}
 .tmore{width:40px;height:40px;display:grid;place-items:center;border:0;background:none;color:var(--mut);border-radius:10px;cursor:pointer;position:relative;padding:0}.tmore svg{width:16px;height:16px;transition:transform .2s}.tmore[aria-expanded=true] svg{transform:rotate(180deg)}.tmore:hover{background:var(--acc2)}
 .tmore.q::after{content:'';position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--acc);opacity:.75}
-.three.must li.tk{grid-template-columns:22px 44px minmax(0,1fr) 40px!important}
+.three.must li.tk{grid-template-columns:22px 44px minmax(0,1fr) 40px 40px!important}
+.ph .three.must li.tk{grid-template-columns:22px 40px minmax(0,1fr) 36px 36px!important;gap:4px}
 body:not(.dragging) .three.must li.ex{display:none}
 [data-style=paper] .three.must li.tk input[type=text],[data-style=paper] .tlist.want input[type=text]{border-color:transparent;background:transparent;font-size:17px}[data-style=paper] .three.must li.tk input[type=text]:focus,[data-style=paper] .tlist.want input[type=text]:focus{border-color:var(--line);background:var(--card)}
 [data-style=paper] .three.must li.tk,[data-style=paper] .tlist.want li:not(.hintli){border-bottom:1px solid var(--line)}
-.tlist.want li:not(.hintli),.tlist.plist li:not(.idea):not(.hintli){grid-template-columns:22px 44px minmax(0,1fr) 40px 40px}
+.tlist.want li:not(.hintli){grid-template-columns:22px 44px minmax(0,1fr) 40px 40px 40px}.tlist.plist li:not(.idea):not(.hintli){grid-template-columns:22px 44px minmax(0,1fr) 40px 40px}
+.ph .tlist.want li:not(.hintli){grid-template-columns:22px 40px minmax(0,1fr) 36px 36px 36px;gap:4px}.ph .tlist.want .x{width:36px}.ph .tmore{width:36px}
+.tplay{width:40px;height:40px;display:grid;place-items:center;border:0;background:none;color:var(--acc);border-radius:50%;cursor:pointer;padding:0}.tplay svg{width:20px;height:20px}.tplay:hover{background:var(--acc2)}.tplay.on i{width:12px;height:12px;border-radius:50%;background:var(--acc);animation:blink2 1.4s infinite}.ph .tplay{width:36px;height:36px}
 .grip{display:grid;place-items:center;width:22px;height:40px;cursor:grab;touch-action:none;color:var(--mut);border-radius:6px;-webkit-user-select:none;user-select:none}
 .grip svg{width:10px;height:18px;fill:currentColor}.grip.off{cursor:default}
 .grip:not(.off):hover{background:var(--acc2)}
@@ -370,7 +376,10 @@ body.dragging .chfab,body.chon .chfab{display:none}.wrap{padding-bottom:84px}
 .chex .chmore{background:none;border-style:dashed;color:var(--mut)}
 /* 手机：从上面落下来，输入框在最上，下面是回复（最新的在上） */
 .ph .chpanel{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;left:8px;right:8px;width:auto;max-height:min(58vh,520px)}
-.ph .chf{order:1;border-top:0;border-bottom:1px solid var(--line);padding:8px 10px}.ph .chlog{order:2;min-height:0;padding:10px 12px}
+.ph .chf{order:1;border-top:0;border-bottom:1px solid var(--line);padding:8px 10px}.ph .chlog{order:3;min-height:0;padding:10px 12px}
+.chq{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:7px 12px;border-top:1px solid var(--line);scrollbar-width:none}.chq::-webkit-scrollbar{display:none}.chq:empty{display:none}
+.chq .chip{flex:none;min-height:36px;padding:4px 12px;font-size:13.5px;max-width:16em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph .chq{order:2;border-top:0;border-bottom:1px solid var(--line)}
 .ph .chhd{padding:4px 6px 4px 14px}
 .chturn{display:flex;flex-direction:column;gap:8px}.ph .chturn+.chturn{padding-top:10px;border-top:1px dashed var(--line)}.ph .chturn:not(:first-child){opacity:.6}
 .fother{margin:6px 0 -6px;font-size:13px;color:var(--mut)}.fns{margin:0;font-weight:600}
@@ -417,6 +426,8 @@ body.dragging .chfab,body.chon .chfab{display:none}.wrap{padding-bottom:84px}
 .tlgap{position:absolute;left:0;right:3px;border:1.5px dashed var(--line);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut)}
 .tlnow{position:absolute;left:-6px;right:0;border-top:2px solid var(--warn);z-index:3}.tlnow::before{content:"";position:absolute;left:-4px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--warn)}.tlnow span{position:absolute;right:0;top:-20px;font-size:11px;font-weight:700;color:var(--warn);font-family:var(--fn);background:var(--card);padding:0 4px;border-radius:4px}
 .tlr{position:absolute;top:0;bottom:0;left:100%;width:112px}
+.ph .tlwrap{margin-right:50px}.ph .tlh{right:-50px}.ph .tlr{width:50px}.ph .tlrn{left:4px;max-width:46px;overflow:hidden;text-overflow:ellipsis;font-size:11.5px}.ph .tlrn b{display:none}
+.ph .tlsc .tsb0{padding:2px 4px 2px 6px}.ph .tlsc .tst,.ph .tlsc .tsm{display:none}.ph .tlsc .tsn{font-size:12px}.ph .tlsc .tsb{height:24px;padding:0 6px;font-size:11.5px;margin-top:2px}.ph .tlsc .tstick{font-size:0}.ph .tplan.xs .tsn{display:none}
 .tlrl{position:absolute;left:0;right:-8px;border-top:1.5px dashed color-mix(in srgb,var(--ink) 50%,transparent);z-index:2;pointer-events:none}
 .tlrn{position:absolute;left:8px;font-size:12px;white-space:nowrap;color:var(--ink);line-height:18px}.tlrn b{font-family:var(--fn)}
 .tllist li{grid-template-columns:48px minmax(0,1fr)}
@@ -463,8 +474,8 @@ body.dragging .chfab,body.chon .chfab{display:none}.wrap{padding-bottom:84px}
 .chfab.dot::after{content:'';position:absolute;top:4px;right:4px;width:12px;height:12px;border-radius:50%;background:#f5b400;border:2px solid var(--bg)}
 .hilite{animation:hil 2.6s ease-out;border-radius:10px}@keyframes hil{0%,35%{box-shadow:0 0 0 3px var(--acc),0 0 0 9px color-mix(in srgb,var(--acc) 22%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
 .ph .tlgrid{gap:6px}.ph .tlmain{padding-top:10px}.ph .tlhd{margin:0 0 2px}.ph .tlhd .btn{min-height:34px;padding:2px 12px;font-size:14px}
-.ph .tlwrap.wsch .tllane{right:36%}.tlwrap.wsch .tlnow span{right:calc(32% + 6px)}.ph .tlwrap.wsch .tlnow span{right:calc(36% + 6px)}
-.tlsc{position:absolute;top:0;bottom:0;left:68%;right:0;pointer-events:none}.ph .tlsc{left:64%}
+.ph .tlwrap.wsch .tllane{right:78px}.tlwrap.wsch .tlnow span{right:calc(32% + 6px)}.ph .tlwrap.wsch .tlnow span{right:84px}
+.tlsc{position:absolute;top:0;bottom:0;left:68%;right:0;pointer-events:none}.ph .tlsc{left:calc(100% - 74px)}
 .tsb0{position:absolute;left:0;right:0;box-sizing:border-box;padding:4px 14px 4px 10px;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden;line-height:1.35;pointer-events:auto}.tsb0>*{flex:none;max-width:100%}
 .tsrail{position:absolute;top:0;bottom:0;right:0;width:4px;border-radius:2px;background:var(--sc);opacity:.75}.tsb0 .tsrail{right:2px}
 .tsn{border:0;background:none;padding:0;font:600 13.5px/1.35 var(--ff);color:color-mix(in srgb,var(--sc) 62%,var(--ink));cursor:pointer;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -638,6 +649,7 @@ body[data-cool=club][data-st=ringing] .pomo{animation-duration:.4s}
 .gwin{position:relative;margin:0 0 12px;border-radius:18px;overflow:hidden;background:#0a0722;color:#efeaff;-webkit-user-select:none;user-select:none;font-family:var(--ff)}
 .gstage{position:relative;height:clamp(200px,26vw,260px);display:flex;justify-content:center;align-items:flex-start;background:#0a0722;overflow:hidden}
 .gwin[data-k=focus] .gstage{height:190px}
+html:not(.ph) .gwin[data-k=wide] .gstage{height:clamp(170px,15vw,190px)}
 @media(min-width:900px){.gwin[data-k=focus] .gstage{height:300px}.pgrid:has(>.gwin){grid-template-rows:auto 1fr}.pgrid:has(>.gwin)>.gwin{grid-column:2;grid-row:1;margin:0}.pgrid:has(>.gwin)>.pomo{grid-row:1/span 2}.pgrid:has(>.gwin)>.rcol{grid-column:2;grid-row:2}}
 .pgrid>.gwin{margin:0}
 .gcv{display:block;image-rendering:pixelated;image-rendering:crisp-edges;flex:none;cursor:zoom-out}
@@ -990,7 +1002,7 @@ body[data-fly="2"]::before{animation-name:skyflow2}@keyframes skyflow2{to{backgr
 <audio id="preview" playsinline></audio>
 <input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.aac" hidden>
 <button class="chfab" id="chfab" data-act="ch-open" aria-label="说一句"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/></svg></button>
-<section class="chpanel" id="chpanel" role="dialog" aria-label="说一句" hidden><div class="chhd"><b>说一句</b><button class="link" data-act="ch-close" aria-label="关上">关上</button></div><div class="chlog" id="chlog" aria-live="polite"></div><form class="chf" id="chf" autocomplete="off"><input id="chin" type="text" enterkeyhint="send" autocomplete="off" placeholder="比如：开始数学分析" aria-label="说一句"><button class="btn pri" type="submit">发送</button></form></section>
+<section class="chpanel" id="chpanel" role="dialog" aria-label="说一句" hidden><div class="chhd"><b>说一句</b><button class="link" data-act="ch-close" aria-label="关上">关上</button></div><div class="chlog" id="chlog" aria-live="polite"></div><div class="chq" id="chq"></div><form class="chf" id="chf" autocomplete="off"><input id="chin" type="text" enterkeyhint="send" autocomplete="off" placeholder="比如：开始数学分析" aria-label="说一句"><button class="btn pri" type="submit">发送</button></form></section>
 <script src="en.js"></script>
 <script>
 {
@@ -1073,15 +1085,15 @@ const OTHER_STYLES=[['paper','白纸','暖白底、几乎没有框线，最安�
 const TABS=[['today','今天'],['chat','说一句'],['focus','番茄钟'],['tl','时间轴'],['gal','星系'],['job','打工'],['money','记账'],['cook','做饭'],['ideas','Idea'],['proj','项目'],['review','复盘'],['week','周报'],['travel','旅行'],['setup','设置']];
 /* 有些页面不是每个人都用（打工、记账、做饭、项目追踪、旅行），在"设置 → 页面和货币"里打开才显示 */
 const OPT_TABS={job:'打工',money:'记账',cook:'做饭',proj:'项目追踪',travel:'旅行'};
-const showTab=id=>!OPT_TABS[id]||!!(S.settings&&S.settings.show&&S.settings.show[id]);
+const showTab=id=>id==='chat'?isPh():!OPT_TABS[id]||!!(S.settings&&S.settings.show&&S.settings.show[id]);
 const visTabs=()=>TABS.filter(([id])=>showTab(id));
-/* 上面一排：今天、说一句、番茄钟、时间轴一直在；第四个位置跟着时间换（早上星系，傍晚打工和做饭，晚上复盘）；别的都在"全部"里。
+/* 上面一排：今天、番茄钟、时间轴一直在（手机底栏还有"说一句"；iPad 屏幕大，说一句就是右下角的聊天框，不单独占一页）；第四个位置跟着时间换（早上星系，傍晚打工和做饭，晚上复盘）；别的都在"全部"里。
    复盘、周报、Idea、项目是一组（HUB），在这些页面顶上有一排小按钮互相切换 */
 const HUB=['review','week','ideas','proj'];
 /* 手机（窄屏）：导航在底部，排版更紧。html 上有 class="ph" */
 const PHQ=matchMedia('(max-width:600px)'),isPh=()=>PHQ.matches;
 document.documentElement.classList.toggle('ph',isPh());
-PHQ.addEventListener('change',()=>{document.documentElement.classList.toggle('ph',isPh());S.ui.allOpen=false;if(S.settings&&S.mode!=='loading')render()});
+PHQ.addEventListener('change',()=>{document.documentElement.classList.toggle('ph',isPh());S.ui.allOpen=false;if(S.settings&&S.mode!=='loading'){if(S.tab==='chat'&&!isPh()){route();return}render()}});
 const SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const TAB_IC={chat:SV('<path d="M4 5.5h16v10H9.5L5 19.5v-4H4z"/><path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01"/>'),today:SV('<rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8 9.2l1.7 1.7 3.3-3.4M8 15.5h8"/>'),
  focus:SV('<circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.4 1.6M9.5 3.5h5M12 3.5v3"/>'),
@@ -1125,12 +1137,12 @@ function slotList(){const L=S.settings&&Array.isArray(S.settings.slots)&&S.setti
 const slotsW=()=>{const st=S.settings;if(!Array.isArray(st.slots)||!st.slots.length)st.slots=DEF_SLOTS();return st.slots};
 function slotNow(){const L=slotList(),d=LD(Date.now()),m=d.getHours()*60+d.getMinutes();let s=L[L.length-1];L.forEach(x=>{if(hmMin(x.at)<=m)s=x});const tabs=slotTabs(s).filter(showTab).slice(0,SLOT_MAX);return{k:s.id+'|'+tabs.join(','),n:s.n,ic:slotIc(s.at),tabs}}
 const tabName=id=>(TABS.find(t=>t[0]===id)||['',''])[1];
-function navHTML(){const sl=slotNow(),tabs=sl.tabs,cur=HUB.includes(S.tab)&&!tabs.includes(S.tab)?'review':S.tab,fixed=['today','chat','focus','tl'],shown=[...fixed,...tabs],extra=!shown.includes(cur)&&cur!=='setup'?cur:'';
+function navHTML(){const sl=slotNow(),tabs=sl.tabs,cur=HUB.includes(S.tab)&&!tabs.includes(S.tab)?'review':S.tab,fixed=['today','chat','focus','tl'].filter(showTab),shown=[...fixed,...tabs],extra=!shown.includes(cur)&&cur!=='setup'?cur:'';
  const A=id=>`<a href="#${id}" class="${cur===id?'on':''}" ${cur===id?'aria-current="page"':''}>${tabName(id)}</a>`;
  const asg=new Set(),own=ids=>ids.filter(t=>showTab(t)&&!asg.has(t)&&asg.add(t));
  const groups=[...slotList().map(s=>{const ids=own(slotTabs(s));return[s.n,[...ids,...(ids.includes('review')?own(HUB):[])]]}),['其他',[...own(SLOT_TABS),'setup']]].filter(g=>g[1].length);
  if(isPh()){const ex=!shown.includes(cur)?cur:'',cells=[...fixed,...(ex?[ex]:tabs.slice(0,1))];
-  const B=id=>`<a href="#${id}" class="nb ${cur===id?'on':''}" ${cur===id?'aria-current="page"':''}><span class="nbi" aria-hidden="true">${TAB_IC[id]||''}</span><span class="nbl">${tabName(id)}</span></a>`;
+  const B=id=>`<a href="#${id}" class="nb ${cur===id?'on':''}${id==='chat'&&chDue()?' dot':''}" ${cur===id?'aria-current="page"':''}><span class="nbi" aria-hidden="true">${TAB_IC[id]||''}</span><span class="nbl">${tabName(id)}</span></a>`;
   return(S.ui.allOpen?`<div class="allbg" data-act="nav-all"></div><div class="allsheet">${groups.map(([n,ids])=>`<div class="allrow"><span class="lbl">${n}</span><div class="its">${ids.map(id=>`<a href="#${id}" class="${S.tab===id||(id==='review'&&HUB.includes(S.tab))?'on':''}">${tabName(id)}</a>`).join('')}</div></div>`).join('')}</div>`:'')
    +`<div class="nbar">${cells.map(B).join('')}<button class="nb ${S.ui.allOpen?'on':''}" data-act="nav-all" aria-expanded="${!!S.ui.allOpen}"><span class="nbi" aria-hidden="true">${TAB_IC.all}</span><span class="nbl">全部</span></button></div>`}
  return`<div class="navrow">${fixed.map(A).join('')}${tabs.length||extra?'<span class="navsep" aria-hidden="true"></span>':''}${tabs.length&&sl.ic?`<span class="navic" aria-hidden="true">${NAV_IC[sl.ic]}</span>`:''}${tabs.map(A).join('')}${extra?A(extra):''}<span class="navsp"></span><button class="navall" data-act="nav-all" aria-expanded="${!!S.ui.allOpen}">全部</button><a href="#setup" class="gear ${S.tab==='setup'?'on':''}" aria-label="设置" ${S.tab==='setup'?'aria-current="page"':''}>${NAV_IC.gear}</a></div>`
@@ -2287,12 +2299,14 @@ function ancGrab(){if(S.tab==='gal'||S.ancTab!==S.tab||window.scrollY<=0)return 
  for(const e of document.querySelectorAll(ANC_SEL)){const r=e.getBoundingClientRect();if(!r.height||r.bottom<=top)continue;if(r.top>innerHeight)break;if(r.top>=top-1&&!e.closest('.govbg,[hidden]'))return{k:ancKey(e),top:r.top}}return null}
 function ancPut(a){if(!a)return;try{const e=ancFind(a.k);if(!e)return;const d=e.getBoundingClientRect().top-a.top;if(Math.abs(d)>=1)window.scrollBy(0,d)}catch(err){}}
 function render(){const anc=ancGrab();try{render0();tlFit()}finally{S.ancTab=S.tab;ancPut(anc)}try{chDock();syncChDot()}catch(e){}}
+/* 顶上一直显示今天学了多少：今天 4 / 6 小时 + 一条细进度条 */
+function hdrProg(k,t){const h=(S.stats.days[k]?.min||0)/60,pc=Math.min(100,h/t*100);return`<span class="hpg">今天 <b>${fmtH(h)}</b> / ${t} 小时<i class="hbar" aria-hidden="true"><i style="width:${pc.toFixed(1)}%"></i></i></span>`}
 function render0(){
  const st=S.settings;document.documentElement.dataset.style=theme();if(st)setFly();
  const k=today();
  if(S.mode==='loading'||S.mode==='error'||!st){$id('hdr').innerHTML='<div class="brand">Belay</div><span class="date">正在打开…</span>';$id('nav').innerHTML='';$id('app').innerHTML=S.mode==='error'?vError():'<p class="mut">正在读取记录…</p>';return}
  catCSS();const d=parseD(k),t=tgt(k);
- $id('hdr').innerHTML=`<div class="brand">${MINI_TOMATO}Belay</div><span class="date">${d.getMonth()+1}月${d.getDate()}日 ${WD[d.getDay()]} · ${t?`今日目标 ${t} 小时`:'休息日'}</span><span class="sync" id="sync"></span>`;
+ $id('hdr').innerHTML=`<div class="brand">${MINI_TOMATO}Belay</div><span class="date">${d.getMonth()+1}月${d.getDate()}日<span class="hwd"> ${WD[d.getDay()]}</span> · ${t?hdrProg(k,t):'休息日'}</span><span class="sync" id="sync"></span>`;
  syncUI();
  $id("nav").innerHTML=navHTML();S.lastSlot=slotNow().k;
  const fl=S.ui.flash&&Date.now()<S.ui.flash.until?`<p class="flash" id="flashbox" role="status">${esc(S.ui.flash.msg)}</p>`:'';
@@ -2608,7 +2622,7 @@ function vTL(){const k=tlDayKey(),isT=k===today(),d=S.days[k];if(!d)return'<p cl
  segs.sort((a,b)=>a.s-b.s);
  const rts=Object.entries(d.rt||{}).filter(([,t])=>okNum(t)).map(([k2,t])=>[rtName(k2),t]).sort((a,b)=>a[1]-b[1]);
  const d0=dayStart(k),DL=dayLenH(k),pts=[...segs.flatMap(x=>[x.s,x.e]),...schOcc(k).flatMap(o=>[o.s,o.e]),...((d.plan||[]).flatMap(p=>[atDay(k,p.s),atDay(k,p.e)]).filter(x=>x!=null)),...rts.map(r=>r[1]),...(isT?[now]:[])];
- const fit=tlFitOn();let h0=fit?7:5,h1=21;if(pts.length){h0=Math.min(h0,Math.floor((Math.min(...pts)-d0)/36e5));h1=Math.max(h1,Math.ceil((Math.max(...pts)-d0)/36e5))}
+ const fit=tlFitOn();let h0=7,h1=21;if(pts.length){h0=Math.min(h0,Math.floor((Math.min(...pts)-d0)/36e5));h1=Math.max(h1,Math.ceil((Math.max(...pts)-d0)/36e5))}
  h0=Math.max(0,h0);h1=Math.min(DL,Math.max(h1,h0+1));
  const PX=tlPx(h0,h1),lo=d0+h0*36e5,hi=d0+h1*36e5,H=(hi-lo)/6e4*PX,y=t=>(Math.min(hi,Math.max(lo,t))-lo)/6e4*PX;
  const vis=segs.filter(x=>x.e>lo&&x.s<hi),out=[];let cl=[],clEnd=-Infinity,lanes=[];
@@ -2752,13 +2766,16 @@ function ptag(t){const sp=spentMin(t.id),pj=pjOfFac(t.fac),ok=PK()===today(),od=
 /* 详情可以同时开好几个（开一个不收别的，不然下面的任务会突然往上跳） */
 const tkOpenK=(src,i)=>!!(S.ui.tkOpen&&S.ui.tkOpen[src+':'+i])||!!(S.ui.tg&&S.ui.tg.src===src&&String(S.ui.tg.i)===String(i));
 const CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+/* 今天页每件没做完的必做/想做右边一个 ▶，点了直接开始计时（还没归类就去番茄钟挑一类）；正在计这件就闪一个小圆点 */
+const PLAY_IC='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.8v12.4a1 1 0 0 0 1.5.86l10-6.2a1 1 0 0 0 0-1.72l-10-6.2A1 1 0 0 0 8 5.8z" fill="currentColor"/></svg>';
+function tkPlay(src,i,x){if(PK()!==today()||x.done)return'<span></span>';const run=!!(P.cur&&P.cur.kind==='act'&&x.tid&&P.cur.tid===x.tid);return`<button class="tplay ${run?'on':''}" data-act="tk-play" data-src="${src}" data-i="${i}" aria-label="${run?'正在计时，去番茄钟看':'开始计时'}" title="${run?'正在计时':'开始计时'}">${run?'<i></i>':PLAY_IC}</button>`}
 function TMORE(src,i,x){const t=slotTask(x),sub=(t&&t.sub)||x.sub,o=tkOpenK(src,i);return`<button class="tmore ${sub?'':'q'}" data-act="tk-open" data-k="${src}:${esc(i)}" aria-expanded="${o}" aria-label="${o?'收起详情':'看详情：归类和预计'}${sub?'':'（还没归类）'}">${CHEV}</button>`}
 function slotOf(src,i){const d=planDay();return src==='must'?d.three[+i]:src==='want'?d.want[+i]:null}
 function vMust(d){const n=d.three.filter(x=>x.t.trim()).length,dn=d.three.filter(x=>x.t.trim()&&x.done).length,fe=d.three.findIndex(x=>!x.t.trim());
  const ph=isPh(),pn=ph?S.tasks.items.filter(t=>!t.done&&!dayRefs(d).has(t.id)).length:0;
- return`<section class="card tcard"><div class="row between"><h2>${dayWord()}必做</h2><span class="row" style="gap:8px"><span class="mut small">${n?`完成 ${dn}/${n}`:ph?'':'从右边拖过来，或者直接写'}</span>${ph?`<button class="chip pchip" data-act="pool-tog" aria-label="打开总任务栏">总任务栏 <b>${pn}</b></button>`:''}</span></div><ol class="three must">${d.three.map((x,i)=>`<li class="${x.done?'done':''} ${x.t.trim()?'tk':'empty'} ${!x.t.trim()&&i!==fe?'ex':''}" data-drop="must" data-i="${i}">${x.t.trim()?GRIP('must',i):'<span class="grip off"></span>'}<label class="ck"><input type="checkbox" data-ch="three-done" data-i="${i}" ${x.done?'checked':''} ${x.t.trim()?'':'disabled'} aria-label="第 ${i+1} 件完成"><span></span></label><input type="text" data-in="three-t" data-ch="tx-c" data-src="must" data-i="${i}" value="${esc(x.t)}" placeholder="${n?'再加一件必做':['最重要的一件','第二件','第三件'][i]}" aria-label="第 ${i+1} 件">${x.t.trim()?TMORE('must',i,x)+tprog('must',i,x):''}${tmeta('must',i,x)}${tkMenu('must',i)}</li>`).join('')}</ol><p class="warn small" id="over" role="status">${overMsg(PK())}</p></section>`}
+ return`<section class="card tcard"><div class="row between"><h2>${dayWord()}必做</h2><span class="row" style="gap:8px"><span class="mut small">${n?`完成 ${dn}/${n}`:ph?'':'从右边拖过来，或者直接写'}</span>${ph?`<button class="chip pchip" data-act="pool-tog" aria-label="打开总任务栏">总任务栏 <b>${pn}</b></button>`:''}</span></div><ol class="three must">${d.three.map((x,i)=>`<li class="${x.done?'done':''} ${x.t.trim()?'tk':'empty'} ${!x.t.trim()&&i!==fe?'ex':''}" data-drop="must" data-i="${i}">${x.t.trim()?GRIP('must',i):'<span class="grip off"></span>'}<label class="ck"><input type="checkbox" data-ch="three-done" data-i="${i}" ${x.done?'checked':''} ${x.t.trim()?'':'disabled'} aria-label="第 ${i+1} 件完成"><span></span></label><input type="text" data-in="three-t" data-ch="tx-c" data-src="must" data-i="${i}" value="${esc(x.t)}" placeholder="${n?'再加一件必做':['最重要的一件','第二件','第三件'][i]}" aria-label="第 ${i+1} 件">${x.t.trim()?tkPlay('must',i,x)+TMORE('must',i,x)+tprog('must',i,x):''}${tmeta('must',i,x)}${tkMenu('must',i)}</li>`).join('')}</ol><p class="warn small" id="over" role="status">${overMsg(PK())}</p></section>`}
 function vWant(d){const w=d.want,ph=isPh(),lim=ph&&!S.ui.wantAll&&w.length>4?3:w.length,add=!ph||S.ui.wantAdd||!w.length;
- return`<section class="card tcard"><div class="row between"><h2>${dayWord()}想做</h2><span class="row" style="gap:4px"><span class="mut small">${w.length?`完成 ${w.filter(x=>x.done).length}/${w.length}`:''}</span>${ph&&w.length&&!S.ui.wantAdd?'<button class="tplus" data-act="want-plus" aria-label="再加一件想做的">＋</button>':''}</span></div><ul class="tlist want" data-drop="want" data-i="${w.length}">${w.map((x,i)=>i>=lim?'':`<li class="${x.done?'done':''}" data-drop="want" data-i="${i}">${GRIP('want',i)}<label class="ck"><input type="checkbox" data-ch="want-done" data-i="${i}" ${x.done?'checked':''} aria-label="完成"><span></span></label><input type="text" data-in="want-t" data-ch="tx-c" data-src="want" data-i="${i}" value="${esc(x.t)}" aria-label="想做的事">${TMORE('want',i,x)}<button class="x" data-act="want-back" data-i="${i}" aria-label="放回总任务栏" title="放回总任务栏">↩</button>${tprog('want',i,x)}${tmeta('want',i,x)}${tkMenu('want',i)}</li>`).join('')}${lim<w.length?`<li class="hintli"><button class="link wmore" data-act="want-all">还有 ${w.length-lim} 件</button></li>`:''}</ul>
+ return`<section class="card tcard"><div class="row between"><h2>${dayWord()}想做</h2><span class="row" style="gap:4px"><span class="mut small">${w.length?`完成 ${w.filter(x=>x.done).length}/${w.length}`:''}</span>${ph&&w.length&&!S.ui.wantAdd?'<button class="tplus" data-act="want-plus" aria-label="再加一件想做的">＋</button>':''}</span></div><ul class="tlist want" data-drop="want" data-i="${w.length}">${w.map((x,i)=>i>=lim?'':`<li class="${x.done?'done':''}" data-drop="want" data-i="${i}">${GRIP('want',i)}<label class="ck"><input type="checkbox" data-ch="want-done" data-i="${i}" ${x.done?'checked':''} aria-label="完成"><span></span></label><input type="text" data-in="want-t" data-ch="tx-c" data-src="want" data-i="${i}" value="${esc(x.t)}" aria-label="想做的事">${tkPlay('want',i,x)}${TMORE('want',i,x)}<button class="x" data-act="want-back" data-i="${i}" aria-label="放回总任务栏" title="放回总任务栏">↩</button>${tprog('want',i,x)}${tmeta('want',i,x)}${tkMenu('want',i)}</li>`).join('')}${lim<w.length?`<li class="hintli"><button class="link wmore" data-act="want-all">还有 ${w.length-lim} 件</button></li>`:''}</ul>
  ${add?'<div class="add1"><input type="text" id="wantnew" placeholder="再加一件想做的" aria-label="加一件想做的"><button class="btn" data-act="want-add">加</button></div>':''}</section>`}
 function vPool(d){const refs=dayRefs(d),items=S.tasks.items.filter(t=>!t.done&&!refs.has(t.id)),done=S.tasks.items.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)),open=isPh()?!!S.ui.poolSheet:S.meta.poolOpen!==false,ideas=poolIdeas();
  if(!open)return`<aside class="card pool closed" data-drop="pool"><button class="pooltab" data-act="pool-tog" aria-expanded="false"><span class="ptl">总任务栏</span><b>${items.length}</b><span aria-hidden="true">${isPh()?'›':'‹'}</span></button></aside>`;
@@ -3058,7 +3075,7 @@ const SETPG=[
 const PAGE_DESC={travel:'记下飞行的行程：算到达时是当地几点，出发前后提醒你怎么倒时差；飞行时整个应用换成天空的样子。',money:'记收支、每个账户还剩多少钱、每月预算、存钱目标，房租订阅这类固定账到日子自动记。一个月一棵随季节变化的钱树，年底看 12 棵树的小森林。',proj:'有截止日的项目：每个项目一只怪物在夜攀里追你，没推进就逼近、连着两天没推进就咬你一口；完成时回头把它打倒。',cook:'菜谱本：一道菜可以分几种口味记食材和做法；想做时对着冰箱一样一样确认，缺的进购物清单；记下每次做了什么。',job:'打工的价目、每天要做的活、每月收入。关掉后，"今天"页、复盘和周报里的打工收入也一起藏起来。'};
 function vLangSet(){return`<section class="card" data-nolx><h2>语言 · Language</h2><p class="mut small" style="margin-top:0">换语言会重新载入一下。你自己写的内容（任务、类别的名字）保持原样。<br>Switching reloads the app. Things you typed yourself stay as they are.</p><div class="row"><button class="chip ${EN?'':'on'}" data-act="lang" data-v="zh" aria-pressed="${!EN}">中文</button><button class="chip ${EN?'on':''}" data-act="lang" data-v="en" aria-pressed="${EN}">English</button></div></section>`}
 function vPagesSet(){const L=slotList(),own=id=>{const s=L.find(x=>slotTabs(x).includes(id));return s?s.id:''};
- const slots=`<section class="card"><h2>时段</h2><p class="mut small" style="margin-top:0">上面一排除了今天、说一句、番茄钟、时间轴，还会按钟点自动出现几页。每个时段从写的时间开始，到下一个时段开始为止。</p>${L.map(s=>{const id=esc(s.id),ps=slotTabs(s).filter(showTab).map(tabName).join('、');return`<div class="slrow"><input type="text" value="${esc(s.n)}" maxlength="8" data-ch="slot-n" data-id="${id}" aria-label="时段名字">${TIN(`data-ch="slot-at" data-id="${id}" aria-label="${esc(s.n)}从几点开始"`,s.at,'07:00')}<span class="mut small slp">${ps?esc(ps):'不放页面'}</span>${L.length>1?`<button class="x" data-act="slot-del" data-id="${id}" aria-label="删掉${esc(s.n)}">×</button>`:'<span></span>'}</div>`}).join('')}<button class="btn ghost" data-act="slot-add" style="margin-top:8px">加一个时段</button></section>`;
+ const slots=`<section class="card"><h2>时段</h2><p class="mut small" style="margin-top:0">上面一排除了今天、番茄钟、时间轴（手机上还有说一句），还会按钟点自动出现几页。每个时段从写的时间开始，到下一个时段开始为止。</p>${L.map(s=>{const id=esc(s.id),ps=slotTabs(s).filter(showTab).map(tabName).join('、');return`<div class="slrow"><input type="text" value="${esc(s.n)}" maxlength="8" data-ch="slot-n" data-id="${id}" aria-label="时段名字">${TIN(`data-ch="slot-at" data-id="${id}" aria-label="${esc(s.n)}从几点开始"`,s.at,'07:00')}<span class="mut small slp">${ps?esc(ps):'不放页面'}</span>${L.length>1?`<button class="x" data-act="slot-del" data-id="${id}" aria-label="删掉${esc(s.n)}">×</button>`:'<span></span>'}</div>`}).join('')}<button class="btn ghost" data-act="slot-add" style="margin-top:8px">加一个时段</button></section>`;
  const pages=`<section class="card" style="margin-top:16px"><h2>页面</h2><p class="mut small" style="margin-top:0">每页可以选在哪个时段自动出现（一个时段最多 ${SLOT_MAX} 页），不自动的在"全部"里。能关掉的页面，关掉只是藏起来，里面的数据都还在。</p>${SLOT_TABS.map(id=>{const opt=!!OPT_TABS[id],on=showTab(id),nm=OPT_TABS[id]||tabName(id);
   return`<div class="pgrow"><label class="tog"><span><b>${nm}</b>${PAGE_DESC[id]?`<br><span class="mut small">${PAGE_DESC[id]}</span>`:''}</span>${opt?`<input type="checkbox" data-ch="show-tab" data-id="${id}" ${on?'checked':''}>`:''}</label>${on?`<div class="pgsl"><span class="mut small">自动出现在</span><select data-ch="slot-tab" data-id="${id}" aria-label="${nm}在哪个时段自动出现"><option value="">不自动</option>${L.map(s=>`<option value="${esc(s.id)}" ${own(id)===s.id?'selected':''}>${esc(s.n)}（${esc(s.at)} 起）</option>`).join('')}</select></div>`:''}</div>`}).join('')}</section>`;
  const chs=`<section class="card" style="margin-top:16px"><h2>说一句</h2><label class="tog"><span><b>打开 Belay 先到「说一句」</b><br><span class="mut small">不勾就先到「今天」</span></span><input type="checkbox" data-ch="ch-set" data-id="chHome" ${S.settings.chHome?'checked':''}></label><label class="tog" style="margin-top:10px"><span><b>早上和晚上主动说话</b><br><span class="mut small">早上带你排今天，晚上 8 点后带你复盘。只在打开「说一句」时说，不会推送。</span></span><input type="checkbox" data-ch="ch-set" data-id="chTalk" ${S.settings.chTalk!==false?'checked':''}></label></section>`;
@@ -3155,11 +3172,12 @@ function jobGuess(k){k=k||today();if(!JOBS_ON())return[];const inT=new Set(dayJo
   if((sk[it.id]||[]).filter(x=>x>=addDays(k,-14)).length>=2)sc*=.6;
   if(sc>=.9&&why)out.push({it,why,sc})});
  return out.sort((a,b)=>b.sc-a.sc).slice(0,4)}
-function jobStartGuess(){const k0=today(),T=[];for(let i=1;i<=21;i++){const k=addDays(k0,-i),d=S.days[k];if(!d)continue;let m=Infinity;
+function jobStartGuess(){const k0=today(),T=[],TS=[],mm=m=>{const[h,mi]=hhmm(m).split(':').map(Number);return h*60+mi};for(let i=1;i<=21;i++){const k=addDays(k0,-i),d=S.days[k];if(!d)continue;let m=Infinity,ms=Infinity;
   (d.jobs||[]).forEach(e=>{if(e.done&&okNum(e.doneAt)&&dayOf(e.doneAt)===k){const it=itemById(e.iid);m=Math.min(m,e.doneAt-(+(it&&it.min)||0)*6e4)}});
-  (d.segs||[]).forEach(x=>{if(bk(x.cat)==='job')m=Math.min(m,x.s)});
-  if(m<Infinity&&dayOf(m)===k){const[h,mi]=hhmm(m).split(':').map(Number);T.push(h*60+mi)}}
- if(T.length<2)return'';T.sort((a,b)=>a-b);const v=Math.round(T[Math.floor(T.length/2)]/5)*5;return`${String(Math.floor(v/60)).padStart(2,'0')}:${String(v%60).padStart(2,'0')}`}
+  (d.segs||[]).forEach(x=>{if(bk(x.cat)==='job')ms=Math.min(ms,x.s)});
+  if(m<Infinity&&dayOf(m)===k)T.push(mm(m));if(ms<Infinity&&dayOf(ms)===k)TS.push(mm(ms))}
+ /* 打工项目打勾最准（给自己做的午饭记成"做饭"不算开工）；打勾不到两天，才退回看"打工"类的记录 */
+ const U=T.length>=2?T:TS;if(U.length<2)return'';U.sort((a,b)=>a-b);const v=Math.round(U[Math.floor(U.length/2)]/5)*5;return`${String(Math.floor(v/60)).padStart(2,'0')}:${String(v%60).padStart(2,'0')}`}
 const jobStart=()=>(S.job&&S.job.start)||jobStartGuess()||'17:00';
 const jobStartAt=k=>atDay(k,jobStart());
 function jobToday(k){const L=dayJobs(k).filter(e=>!e.done),min=L.reduce((a,e)=>a+(+(itemById(e.iid)||{}).min||0),0),earn=L.reduce((a,e)=>a+(+e.base||0),0);return{L,min,earn}}
@@ -3180,8 +3198,9 @@ function jobCheer(e,k){const list=dayJobs(k),done=list.filter(x=>x.done),n=done.
  if(s>=3)return jPick([`连着 ${s} 天都${nm}了，真的很棒${plus}。`,`${nm}已经连着 ${s} 天了，谢谢你一直坚持${plus}。`]);
  if(n===1)return jPick([`第一件做完啦${plus}。开了头，后面就顺了。`,`${nm}做完了${plus}，今天开了个好头。`]);
  return jPick([`辛苦啦，这是今天第 ${n} 件了，已经赚了 ${money(eT)}。还剩 ${left} 件，慢慢来。`,`${nm}做完了${plus}。还剩 ${left} 件，一件一件来就好。`,`谢谢你帮家里${nm}～ 今天第 ${n} 件了${plus}。`])}
-function vJobLine(){if(!JOBS_ON())return'';const k=today(),st=jobStartAt(k),now=Date.now();if(!st||now<st-36e5)return'';const{L}=jobToday(k),G=jobGuess(k);if(!L.length&&!G.length)return'';
- return`<a class="schline jline" href="#job"><span class="schr" style="background:${esc(catCol('job'))}"></span>${now>=st?'该打工了':`${hm(st)} 开工`}：<b>${L.length?esc(jNames(L)):'今天还没排'}</b>${G.length?` <span class="mut">· 可能还要做 ${esc(jNames(G,2))}</span>`:''}</a>`}
+function vJobLine(){if(!JOBS_ON())return'';const k=today(),st=jobStartAt(k),now=Date.now();if(!st||now<st-36e5)return'';const{L:L0}=jobToday(k),G=jobGuess(k);if(!L0.length&&!G.length)return'';
+ const pl=(((S.days[k]||{}).plan)||[]).filter(p=>!p.st&&!p.r&&atDay(k,p.e)>now).slice(0,3),L=L0.filter(e=>!pl.some(p=>p.iid?p.iid===e.iid:p.n===e.name));if(!L.length&&!G.length)return'';
+ return`<a class="schline jline" href="#job"><span class="schr" style="background:${esc(catCol('job'))}"></span>${now>=st?'该打工了':`${hm(st)} 开工`}${L.length?`：<b>${esc(jNames(L))}</b>`:L0.length?'':'：<b>今天还没排</b>'}${G.length?` <span class="mut">· 可能还要做 ${esc(jNames(G,2))}</span>`:''}</a>`}
 function vJobStart(){const g=jobStartGuess(),own=S.job.start||'';return`<div class="jstart"><span>开工时间</span>${TIN('data-ch="job-start" aria-label="开工时间"',own,g||'17:00')}<span class="mut small">${own?`<button class="link small" data-act="job-start-auto">${g?`改回按记录猜（${g}）`:'清掉'}</button>`:g?'按你最近几次开始打工的时间猜的，可以改':'还没有记录，先填一个吧'}</span></div>`}
 function vJobGuess(){const G=jobGuess(today());if(!G.length)return'';return`<section class="card jguess"><div class="row between"><h2>今天可能要做</h2>${G.length>1?'<button class="link" data-act="jg-all">都加上</button>':''}</div><ul class="jlist">${G.map(g=>`<li><div><b>${esc(g.it.name)}</b><span class="mut small">${esc(g.why)}${+g.it.price&&!g.it.wk?' · '+money(g.it.price):''}</span></div><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn ghost" data-act="jg-add" data-id="${esc(g.it.id)}">加进今天</button><button class="x" data-act="jg-no" data-id="${esc(g.it.id)}" aria-label="今天不做${esc(g.it.name)}" title="今天不做">×</button></span></li>`).join('')}</ul></section>`}
 function vJobAlarm(){const s=jobStart(),a=S.job.alarm;if(a==='no')return'';
@@ -4229,7 +4248,7 @@ async function doBackup(b){if(S.ui.bkBusy)return'busy';S.ui.bkBusy=true;let r='f
 function bkAgo(){const t=S.meta&&S.meta.lastBackup;if(!t)return{txt:'还没备份过',red:true};const n=Math.round((parseD(today())-parseD(dayOf(t)))/864e5);return{txt:n<=0?'今天备份过了':`距离上次备份已 ${n} 天`,red:n>2}}
 function vBkBanner(){const m=S.meta||{};if(m.bkSnooze===today())return'';const t=m.lastBackup;let msg;
  if(!t){if(Object.keys(S.stats.days).length<3)return'';msg='还没备份过。'}else{const n=Math.round((parseD(today())-parseD(dayOf(t)))/864e5);if(n<7)return'';msg=`已经 ${n} 天没备份了。`}
- return`<section class="card bkban" role="status"><p><b>${msg}</b><span class="mut small"> 存一份到"文件"App，万一 iPad 出问题，记录还在。</span></p><button class="btn pri" data-act="bk-save" ${S.ui.bkBusy?'disabled':''}>现在备份</button><button class="link" data-act="bk-later">明天再说</button></section>`}
+ return`<section class="card bkban" role="status"><p><b>${msg}</b><span class="mut small"> 存一份到"文件"App，万一${isPh()?'手机':' iPad '}出问题，记录还在。</span></p><button class="btn pri" data-act="bk-save" ${S.ui.bkBusy?'disabled':''}>现在备份</button><button class="link" data-act="bk-later">明天再说</button></section>`}
 function vBackupCard(){const a=bkAgo();return`<section class="card" style="margin-top:20px"><div class="row between"><div><h2 style="margin-bottom:4px">备份</h2><p class="small ${a.red?'warn':'mut'}" style="margin:0">${a.txt}${a.red?'，今晚存一份吧':''}</p></div><button class="btn pri" data-act="bk-save" ${S.ui.bkBusy?'disabled':''}>备份全部数据</button></div>${S.ui.bkMsg?`<p class="small" style="margin:10px 0 0">${esc(S.ui.bkMsg)}</p>`:''}<p class="mut small" style="margin:8px 0 0">要从备份恢复，去"设置"最下面。</p></section>`}
 function vDataSet(){const a=bkAgo();return`<section class="card" id="dataset"><h2>数据与备份</h2><p class="small" style="margin-top:0">记录只存在这台 iPad 上，不会上传到任何地方。删掉主屏幕图标或者清除 Safari 网站数据，记录就没了，所以要备份。备份会生成一个 .json 文件，里面是从第一天到现在的全部记录，只留最新的一份就够了。</p>${(()=>{const u=storeUsed(),kb=Math.max(1,Math.round(u/1024)),hi=u>3.5e6;return`<p class="small ${hi?'warn':'mut'}" style="margin-top:0">已经用了约 ${kb>=1024?(kb/1024).toFixed(1)+' MB':kb+' KB'}，浏览器一般给 5 MB 左右${hi?'，快满了，记得备份，并告诉 Claude 换更大的存储方式':'，还很宽裕'}。</p>`})()}<div class="row"><button class="btn pri" data-act="bk-save" ${S.ui.bkBusy?'disabled':''}>备份全部数据</button><span class="small ${a.red?'warn':'mut'}">${a.txt}</span></div>${S.ui.bkMsg?`<p class="small">${esc(S.ui.bkMsg)}</p>`:''}
  <p class="mut small">超过 7 天没备份，"今天"页上会提醒你。</p><p class="lab">从备份恢复</p><label class="btn" style="display:inline-flex;align-items:center">选择备份文件<input type="file" accept=".json,application/json,.txt,text/plain" data-ch="imp-file" hidden></label>${vImport()}</section>${vSnaps()}`}
@@ -4294,9 +4313,12 @@ Object.assign(CH,{
   try{const p=parseBackup(await f.text());const cur=await allDocs();p.name=f.name;p.curDays=Object.keys(cur).filter(k=>k.startsWith('d-')).length;S.ui.imp=p;S.ui.impBk=!p.curDays}catch(e){S.ui.imp=null;S.ui.impMsg=e&&e.message||'读不了这个文件'}
   render();const bx=$id('impbox')||$id('dataset');if(bx)bx.scrollIntoView({block:'start'})}});
 async function safeLoadWeek(){try{await loadWeek(S.ui.weekOf||monday(today()))}catch(e){S.err=errMsg(e);syncUI()}}
-async function route(){const h=location.hash.slice(1);S.tab=visTabs().some(t=>t[0]===h)?h:!h&&S.settings&&S.settings.chHome&&!S._routed?'chat':"today";S._routed=1;if(S.tab!=='job')S.ui.jobDay=null;if(S.ui.fc)ckClose();if(S.ui.lf)lClose();S.ui.delKey=null;if(S.tab!=='focus'){S.ui.segPre=null;S.ui.dzF=null}S.ui.custT=null;S.ui.allOpen=false;S.ui.poolSheet=false;S.ui.wantAll=false;S.ui.ftAll=false;S.ui.wantAdd=false;S.ui.tkOpen=null;S.ui.prog=null;S.ui.nsTid=null;S.ui.swOpen=false;S.ui.skinOpen=false;S.ui.pick=null;S.ui.pickTid=null;S.ui.pickFac=null;S.ui.tg=null;S.ui.conv=null;S.ui.tkMenu=null;S.ui.tkEdit=null;closeRing();S.ui.bkMsg='';S.ui.bfOpen=false;S.ui.bfWarn='';S.ui.tlFill=null;S.ui.tlSel=null;S.ui.gapFill=null;if(S.ui.keepSch)S.ui.keepSch=0;else{S.ui.schOpen=false;S.ui.schF=null}S.ui.editDay=S.ui.editDay&&S.tab==='today';if(S.tab!=='review')S.ui.revTab='';
+async function route(){let h=location.hash.slice(1);const chUp=!isPh()&&(h==='chat'||!h&&S.settings&&S.settings.chHome&&!S._routed);
+ /* iPad 没有"说一句"页：#chat 留在原来那页（或今天），打开右下角的聊天框 */
+ if(h==='chat'&&!isPh()){h=S.tab&&S.tab!=='chat'&&visTabs().some(t=>t[0]===S.tab)?S.tab:'today';history.replaceState(null,'','#'+h)}
+ S.tab=visTabs().some(t=>t[0]===h)?h:!h&&S.settings&&S.settings.chHome&&!S._routed&&isPh()?'chat':"today";S._routed=1;if(S.tab!=='job')S.ui.jobDay=null;if(S.ui.fc)ckClose();if(S.ui.lf)lClose();S.ui.delKey=null;if(S.tab!=='focus'){S.ui.segPre=null;S.ui.dzF=null}S.ui.custT=null;S.ui.allOpen=false;S.ui.poolSheet=false;S.ui.wantAll=false;S.ui.ftAll=false;S.ui.wantAdd=false;S.ui.tkOpen=null;S.ui.prog=null;S.ui.nsTid=null;S.ui.swOpen=false;S.ui.skinOpen=false;S.ui.pick=null;S.ui.pickTid=null;S.ui.pickFac=null;S.ui.tg=null;S.ui.conv=null;S.ui.tkMenu=null;S.ui.tkEdit=null;closeRing();S.ui.bkMsg='';S.ui.bfOpen=false;S.ui.bfWarn='';S.ui.tlFill=null;S.ui.tlSel=null;S.ui.gapFill=null;if(S.ui.keepSch)S.ui.keepSch=0;else{S.ui.schOpen=false;S.ui.schF=null}S.ui.editDay=S.ui.editDay&&S.tab==='today';if(S.tab!=='review')S.ui.revTab='';
  if(S.mode==='cloud'||S.mode==='local'){try{if(S.tab==='review'||S.tab==='today')await loadDay(addDays(today(),1));if(['today','proj','review','gal'].includes(S.tab)&&S.proj&&S.proj.weekly.length)await loadWeek(monday(S.ui.revTab==='tm'&&S.tab==='review'?addDays(today(),1):today()));if(S.tab==='week')await loadWeek(S.ui.weekOf||monday(today()));if(S.tab==='tl')await loadDay(tlDayKey());if((S.tab==='job'||S.tab==='today')&&!S._jobLd&&showTab('job')){S._jobLd=1;await Promise.all([...Array(21)].map((_,i)=>loadDay(addDays(today(),-i-1)).catch(()=>{})))}if(S.tab==='gal')await Promise.all([loadWeek(monday(today())),...[...Array(14)].map((_,i)=>loadDay(addDays(today(),-i)))])}catch(e){S.err=errMsg(e)}}
- render();if(S.ui.scrollTo){const el=$id(S.ui.scrollTo);S.ui.scrollTo=null;if(el)el.scrollIntoView({block:'start'})}else window.scrollTo(0,0);hiApply()}
+ render();if(S.ui.scrollTo){const el=$id(S.ui.scrollTo);S.ui.scrollTo=null;if(el)el.scrollIntoView({block:'start'})}else window.scrollTo(0,0);hiApply();if(chUp)chShow(true)}
 const isEditing=()=>{if(DRG)return true;const a=document.activeElement;return!!a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)};
 function tick(){if(S.mode!=='cloud'&&S.mode!=='local')return;
  const k=today();if(k!==S.lastDay){S.lastDay=k;lRunFixed();if(P.away&&dayOf(P.away.t)!==k){P.away=null;saveRun(0)}loadDay(k).then(()=>{if(!isEditing())render()},e=>{S.err=errMsg(e);syncUI()});return}
@@ -4697,7 +4719,7 @@ function vPlanAsk(){const p=planAsk();if(!p)return'';const c=P.cur;return`<secti
 function vPlanLine(){const k=today(),d=S.days[k],now=Date.now(),L=((d&&d.plan)||[]).filter(p=>!p.st&&!p.r&&atDay(k,p.e)>now);if(!L.length)return'';
  return`<a class="schline" href="#tl"><span class="schr" style="background:${esc(L[0].a==='__break'?catCol('break'):catCol(actCat(L[0].a)))}"></span>接下来：<b>${esc(L.slice(0,3).map(p=>`${p.s} ${p.n}`).join(' · '))}</b>${L.length>3?` <span class="mut">· 还有 ${L.length-3} 件</span>`:''}</a>`}
 function tlPlanCol(k,y,lo,hi){const L=(((S.days[k]||{}).plan)||[]).map(p=>({p,s:atDay(k,p.s),e:atDay(k,p.e)})).filter(o=>o.s!=null&&o.e!=null&&o.e>lo&&o.s<hi);
- return L.map(({p,s,e})=>{const top=y(s),h=Math.max(12,y(e)-top-1),col=p.a==='__break'?catCol('break'):catCol(actCat(p.a));return`<div data-pid="${esc(p.id)}" class="tsb0 tplan ${h<40?'sm':''} ${p.st==='skip'||p.st==='done'?'off':''}" style="top:${top.toFixed(1)}px;height:${h.toFixed(1)}px;--sc:${esc(col)}"><i class="tsrail"></i><b class="tsn">${esc(p.n)}</b><span class="tst">${p.s}–${p.e}</span><span class="tsm">排的${p.st==='skip'?'<em>没做</em>':p.st==='on'?' · 开始了':p.st==='done'?' · 做完了':''}</span></div>`}).join('')}
+ return L.map(({p,s,e})=>{const top=y(s),h=Math.max(12,y(e)-top-1),col=p.a==='__break'?catCol('break'):catCol(actCat(p.a));return`<div data-pid="${esc(p.id)}" class="tsb0 tplan ${h<40?'sm':''}${h<16?' xs':''} ${p.st==='skip'||p.st==='done'?'off':''}" style="top:${top.toFixed(1)}px;height:${h.toFixed(1)}px;--sc:${esc(col)}"><i class="tsrail"></i><b class="tsn">${esc(p.n)}</b><span class="tst">${p.s}–${p.e}</span><span class="tsm">排的${p.st==='skip'?'<em>没做</em>':p.st==='on'?' · 开始了':p.st==='done'?' · 做完了':''}</span></div>`}).join('')}
 function chReport(){const k=today(),txt=dayText(k);return{txt:`<details class="chrep" open><summary>今天的日报</summary><pre>${esc(txt)}</pre></details>`,html:true,opts:[{l:'复制日报',f:()=>{copyOut(txt);return{txt:'复制好了。打开 AI，粘贴进去，再说一句想让它帮你看什么。'}}}]}}
 /* ============ 说一句页（chat）
    一天一段对话，存在那天 d.chat（最多 80 条，只存字，按钮和撤销不存）。浮动面板和这一页是同一段对话。
@@ -4721,7 +4743,7 @@ function vChat(){return`<div class="chdock" id="chdock" aria-hidden="true"></div
 function chDue(){const k=today(),d=S.days[k];if(!d||S.settings.chTalk===false)return'';const h=LD(Date.now()).getHours();
  if(h>=4&&h<12&&!d.chatAm)return'am';if(h>=20&&!d.chatPm&&!(d.rev&&d.rev.done))return'pm';return''}
 async function chProact(){const w=chDue();if(!w||CHT.flow&&CHT.flow.kind===w)return;const r=await chFlow(w);if(r){r.nt=1;CHT.msgs.push(r);if(r.pend)CHT.pend=r.pend;chPersist();chDraw();syncChDot()}}
-function syncChDot(){const f=$id('chfab');if(f)f.classList.toggle('dot',!!chDue())}
+function syncChDot(){const w=!!chDue(),f=$id('chfab');if(f)f.classList.toggle('dot',w);const n=document.querySelector('#nav .nb[href="#chat"]');if(n)n.classList.toggle('dot',w)}
 function vChatLine(){const w=chDue();if(!w)return'';return`<a class="schline chline" href="#chat"><span class="schr" style="background:var(--acc)"></span>${w==='am'?'早上好。Belay 带你排一下今天 →':'今天快结束了。Belay 带你复盘 →'}</a>`}
 /* ---- 一问一答 ---- */
 const CH_SKIP=/^(?:跳过|跳过吧|不用了?|没有了?|算了|下一个|下一步|没什么|无|skip|next|no|nope|nothing|none)$/i;
@@ -4833,7 +4855,16 @@ const CH_EX=EN?['start math','must do today read 30 pages','tomorrow could do ti
 function chEx3(){const h=LD(Date.now()).getHours();let st=EN?'start math':'开始数学分析';try{const m=(curDay().three||[]).find(x=>x&&x.t&&!x.done);if(m)st=(EN?'start ':'开始')+m.t}catch(e){}
  if(EN)return h>=4&&h<11?['I got up at 7',st,'must do today read 30 pages']:h>=11&&h<17?[st,'did math from 3pm to 5pm','spent 25 on lunch']:h>=17&&h<20?[st,'spent 30 on dinner','tomorrow could do tidy notes']:['I washed up','going to bed','tomorrow could do tidy notes'];
  return h>=4&&h<11?['我7点起床了',st,'今天必做 读书 30页']:h>=11&&h<17?[st,'下午3点到5点做了数学','读书读了 5 页']:h>=17&&h<20?[st,JOBS_ON()?'10分钟洗碗，30分钟打扫房间':'记一笔 晚饭 30','明天想做 整理笔记']:['我洗漱好了','日报','我要睡觉了']}
-function chDraw(){const lg=$id('chlog');if(!lg)return;chDayLoad();const ph=isPh(),e3=chEx3(),rest=CH_EX.filter(x=>!e3.includes(x)),C=x=>`<button class="chip" data-act="ch-ex" data-v="${esc(x)}">${esc(x)}</button>`;
+/* 输入框旁边一排快捷按钮：点了就等于说了那句话（补记空白直接带去复盘页） */
+function chQuick(){const k=today(),d=S.days[k];if(!d)return[];const Q=[],h=LD(Date.now()).getHours();
+ if(P.cur&&P.cur.kind==='act')Q.push(['休息一下','休息']);
+ else{const n=[...(d.three||[]),...(d.want||[])].find(x=>x&&x.t&&x.t.trim()&&!x.done);if(n)Q.push([`开始「${n.t.trim()}」`,'开始'+n.t.trim()])}
+ if(h>=4&&h<12&&!d.chatAm)Q.push(['排今天','排今天']);
+ if(h>=20&&!(d.rev&&d.rev.done))Q.push(['复盘','复盘']);
+ if(JOBS_ON()&&dayJobs(k).some(e=>!e.done))Q.push(['今天打工有什么','今天打工有什么']);
+ const G=dayGaps(k).filter(g=>!g.open);if(G.length)Q.push([`补记没记的 ${G.length} 段`,'#gap']);
+ Q.push(['日报','日报']);return Q}
+function chDraw(){const lg=$id('chlog');if(!lg)return;chDayLoad();const QQ=chQuick(),ph=isPh(),e3=chEx3().filter(x=>!QQ.some(q=>q[1]===x)),rest=CH_EX.filter(x=>!e3.includes(x)),C=x=>`<button class="chip" data-act="ch-ex" data-v="${esc(x)}">${esc(x)}</button>`;
  const ex=`<div class="chex">${e3.map(C).join('')}${CHT.exAll?rest.map(C).join(''):`<button class="chip chmore" data-act="ch-exall">更多说法…</button>`}</div>`;
  const intro=CHT.msgs.length?'':`<div class="chm bot">想做什么，直接说一句${ph?'':'。点键盘上的 🎤 可以用说的'}。比如：${ex}</div>`;
  const B=(x,i)=>x.me?`<div class="chm me">${esc(x.txt)}</div>`:
@@ -4841,7 +4872,8 @@ function chDraw(){const lg=$id('chlog');if(!lg)return;chDayLoad();const ph=isPh(
   ${x.undo||chLinks(x).length?`<div class="row">${x.undone?'<span class="mut small">已撤销</span>':`${x.undo?`<button class="chip" data-act="ch-undo" data-i="${i}">撤销</button><button class="chip" data-act="ch-edit" data-i="${i}">改</button>`:''}${chLinks(x).map((l,j)=>`<button class="chip chgo" data-act="ch-go" data-i="${i}" data-j="${j}">${esc(l[1])} →</button>`).join('')}`}</div>`:''}</div>`;
  /* 手机：输入框在上面，最新的一问一答排在最上 */
  if(ph){const T=[];CHT.msgs.forEach((x,i)=>{if(x.me||x.nt||!T.length)T.push([]);T[T.length-1].push(B(x,i))});lg.innerHTML=intro+T.reverse().map(t=>`<div class="chturn">${t.join('')}</div>`).join('');lg.scrollTop=0}
- else{lg.innerHTML=intro+CHT.msgs.map(B).join('');lg.scrollTop=lg.scrollHeight}}
+ else{lg.innerHTML=intro+CHT.msgs.map(B).join('');lg.scrollTop=lg.scrollHeight}
+ const q=$id('chq');if(q)q.innerHTML=QQ.map(([l,v])=>`<button class="chip" data-act="ch-q" data-v="${esc(v)}">${esc(l)}</button>`).join('')}
 function chShow(on){if(CHT.dock&&!on)return;CHT.open=on;const p=$id('chpanel');if(!p)return;p.hidden=!on;document.body.classList.toggle('chon',on);if(!on)CHT.exAll=false;if(on){chDayLoad();chDraw();chVV();const i=$id('chin');if(i)try{i.focus({preventScroll:true})}catch(e){i.focus()}chProact()}}
 function chVV(){if(CHT.dock){chPos();return}const p=$id('chpanel'),v=window.visualViewport;if(!p||!v)return;const kb=Math.max(0,window.innerHeight-v.height-v.offsetTop);
  if(isPh()){p.style.bottom='';p.style.top=v.offsetTop>0?`${v.offsetTop+8}px`:'';p.style.maxHeight=kb?`${Math.max(180,v.height-16)}px`:'';p.classList.toggle('kb',kb>0);return}p.style.bottom=kb?`${kb+8}px`:'';p.style.maxHeight=kb?`${Math.max(200,v.height-24)}px`:''}
@@ -4852,7 +4884,12 @@ function chUndo(i){const x=CHT.msgs[i];if(!x||!x.undo||x.undone)return;x.undone=
 document.addEventListener('submit',e=>{if(e.target&&e.target.id==='chf'){e.preventDefault();chSend()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CHT.open&&!CHT.dock)chShow(false)});
 Object.assign(ACT,{
- 'ch-open':()=>chShow(true),
+ 'ch-open':()=>{if(isPh()){location.hash='#chat';return}chShow(true)},
+ 'ch-q':b=>{const v=b.dataset.v;if(v==='#gap'){hiGo(['review','',null,'#gapbox',()=>{S.ui.gapOpen=true}]);return}const i=$id('chin');if(!i)return;i.value=v;chSend()},
+ 'tk-play':b=>{const k=today(),d=S.days[k],i=+b.dataset.i,x=b.dataset.src==='must'?d.three[i]:(d.want||[])[i];if(!x||!x.t.trim()||x.done)return;
+  if(P.cur&&P.cur.kind==='act'&&x.tid&&P.cur.tid===x.tid){location.hash='#focus';return}
+  if(!x.tid)linkTask(x);const t=taskById(x.tid);if(!t)return;saveDay(k);if(t.sub){startAct(t.sub,t.id);return}
+  hiGo(['focus','',null,'#acts',()=>{S.ui.nsTid=t.id;S.ui.cpOpen=null}])},
  'ch-close':()=>chShow(false),
  'ch-ex':b=>{const i=$id('chin');if(i){i.value=b.dataset.v;try{i.focus({preventScroll:true})}catch(e){i.focus()}}},
  'ch-exall':()=>{CHT.exAll=true;chDraw()},
