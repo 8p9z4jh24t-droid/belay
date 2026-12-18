@@ -4342,8 +4342,8 @@ async function init(){S.mode='loading';S.err='';render();S.mode='local';
 /* ============ 说一句（聊天框） ============
    右下角的圆按钮，每页都有。打字，或者用 iPad 键盘上的麦克风说；按固定的规则听懂（不联网、不用 AI），直接做，回一张结果卡（撤销 / 改）。
    只有看不准的时候才问（给几个按钮选）。撤销 = 把做之前存下的快照放回去（chSnap）。聊天记录只在内存里，刷新就没了。
-   听得懂的句子见 chRun 里的顺序：撤销 → 一串任务（"其中…"）→ 必做/想做 → 新项目 → 日程（chSch）→ 周项目 → 记账 → 补记时间段 → 固定流程 → 休息/停 → 开始番茄钟。 */
-const CHT={open:false,msgs:[],pend:null};
+   听得懂的句子见 chRun 里的顺序：撤销 → 一串任务（"其中…"）→ 挪任务（chMove）→ 必做/想做 → 新项目 → 日程（chSch）→ 周项目 → 记账 → 补记时间段 → 固定流程 → 休息/停 → 开始番茄钟。 */
+const CHT={open:false,msgs:[],pend:null,lastT:null};
 const CN_D={零:0,〇:0,一:1,二:2,两:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9};
 function cnInt(s){s=String(s==null?'':s).trim();if(/^\d+(\.\d+)?$/.test(s))return+s;
  const m=/^([一二两三四五六七八九])?十([一二三四五六七八九])?$/.exec(s);if(m)return(m[1]?CN_D[m[1]]:1)*10+(m[2]?CN_D[m[2]]:0);
@@ -4411,8 +4411,10 @@ function chStart(q){q=chTrim(q.replace(/番茄钟|番茄|计时|一下|一会儿
   return go(()=>startAct(t.sub,t.id),`${t.sub} · ${t.t}`)}
  if(m.kind==='fac')return go(()=>startAct(m.f.a,null,m.f.id),`${m.f.a} › ${m.f.n}`);
  return go(()=>startAct(m.a),m.a)}
-function chPlace(k,t,dst,idx){const d=S.days[k];if(dst==='pool'||!d)return'总任务栏';const sl={t:t.t,est:+t.est||0,sub:t.sub||'',done:false,tid:t.id},day=k===today()?'今天':'明天';if(EN){const D=k===today()?'Today':'Tomorrow';if(dst==='must'){const e=x=>!x.t||!x.t.trim();let i=idx>=1&&idx<=3&&e(d.three[idx-1])?idx-1:d.three.findIndex(e);if(i>=0){d.three[i]=sl;return`${D}'s must-do #${i+1}`}d.want.push(Object.assign({id:uid()},sl));return`${D}'s could-do (must-do is full)`}d.want.push(Object.assign({id:uid()},sl));return`${D}'s could-do`}
- if(dst==='must'){const e=x=>!x.t||!x.t.trim();let i=idx>=1&&idx<=3&&e(d.three[idx-1])?idx-1:d.three.findIndex(e);if(i>=0){d.three[i]=sl;return`${day}必做${i+1}`}d.want.push(Object.assign({id:uid()},sl));return`${day}想做（必做满了）`}
+/* 必做第 i 格（从 0 数）插进 sl：原来的往下挪到第一个空格；下面没有空格就把第 3 条挤到想做最前面（返回被挤出来的那条） */
+function mustIns(d,i,sl){const th=d.three,E=x=>!x||!x.t||!x.t.trim();let j=i;while(j<3&&!E(th[j]))j++;let out=null;if(j>=3){out=th[2];j=2}for(let q=j;q>i;q--)th[q]=th[q-1];th[i]=sl;if(out){linkTask(out);const w=Object.assign({id:uid()},out);delete w.moved;d.want.unshift(w)}return out}
+function chPlace(k,t,dst,idx){const d=S.days[k];if(dst==='pool'||!d)return'总任务栏';const sl={t:t.t,est:+t.est||0,sub:t.sub||'',done:false,tid:t.id},day=k===today()?'今天':'明天',e=x=>!x.t||!x.t.trim();if(EN){const D=k===today()?'Today':'Tomorrow';if(dst==='must'){const i=idx>=1&&idx<=3?idx-1:d.three.findIndex(e);if(i>=0){const out=mustIns(d,i,sl);return`${D}'s must-do #${i+1}${out?` ("${out.t}" moved to could-do)`:''}`}d.want.push(Object.assign({id:uid()},sl));return`${D}'s could-do (must-do is full)`}d.want.push(Object.assign({id:uid()},sl));return`${D}'s could-do`}
+ if(dst==='must'){const i=idx>=1&&idx<=3?idx-1:d.three.findIndex(e);if(i>=0){const out=mustIns(d,i,sl);return`${day}必做${i+1}${out?`（原来的「${out.t}」挪到了想做）`:''}`}d.want.push(Object.assign({id:uid()},sl));return`${day}想做（必做满了）`}
  d.want.push(Object.assign({id:uid()},sl));return day+'想做'}
 function chMkTask(raw,min){const dd=chDur(raw);min=min||dd.min;const title=chTrim(dd.rest)||chTrim(raw);if(!title)return null;
  const m=chMatch(title);let sub='',fac='';if(m&&m.kind==='fac'){fac=m.f.id;sub=m.f.a}else if(m&&m.kind==='act')sub=m.a;
@@ -4422,12 +4424,93 @@ function chQty(s){const m=s.replace(/第\s*[\d零〇一二两三四五六七八�
 const chTk=(t,where)=>`${t.t}${t.est?(EN?` (${fmtMin(+t.est)})`:`（${fmtMin(+t.est)}）`):''}`+(where?` → ${where}`:'');
 async function chTasks(day,items){const k=day==='明天'?addDays(today(),1):today();await loadDay(k);const u=chSnap({days:[k],tasks:true}),out=[];
  const T=[];items.forEach(it=>{const t=chMkTask(it.t,it.min);if(!t)return;T.push(t);out.push(chTk(t,chPlace(k,t,it.dst,it.idx)))});if(!out.length)return{txt:'没看出要做什么'};
- saveTasks();saveDay(k);return{txt:'✓ 记好了：<br>'+out.map(esc).join('<br>'),html:true,undo:u,link:[k===today()?'today':'review',k===today()?'去今天':'去明天计划',k===today()?null:()=>{S.ui.revTab='tm'},()=>tkEl(T[0].id)]}}
+ saveTasks();saveDay(k);CHT.lastT={ids:T.map(t=>t.id)};return{txt:'✓ 记好了：<br>'+out.map(esc).join('<br>'),html:true,undo:u,opts:chMustOpts(k,T.map(t=>t.id)),link:[k===today()?'today':'review',k===today()?'去今天':'去明天计划',k===today()?null:()=>{S.ui.revTab='tm'},()=>tkEl(T[0].id)]}}
 function chMulti(day,list,cl){const items=list.split(/[、,，]/.test(list)?/[、,，]+|和|跟/:/[、,，\s]+|和|跟/).map(chTrim).filter(Boolean).map(t=>({t,dst:'want',idx:0,min:0}));let last=null;
  cl.split(/[，,；;。]/).map(s=>s.trim()).filter(Boolean).forEach(c=>{const m=/^(.+?)\s*(?:是|为|放|算|当|就)\s*(必做|想做)\s*(?:第?\s*([1-3一二三])\s*(?:个|件)?)?(.*)$/.exec(c);
   if(m){const n=chTrim(m[1]);let it=items.find(x=>x.t===n)||items.find(x=>x.t.includes(n)||n.includes(x.t));if(!it){it={t:n,dst:'want',idx:0,min:0};items.push(it)}it.dst=m[2]==='必做'?'must':'want';it.idx=m[3]?cnInt(m[3]):0;const d=chDur(m[4]||'');if(d.min)it.min=d.min;last=it}
   else{const d=chDur(c);if(d.min&&last)last.min=d.min}});
  return chTasks(day,items.sort((a,b)=>(a.dst==='must'?0:1)-(b.dst==='must'?0:1)))}
+/* 列出来的几件事 → [{t,min}]："的事，A以及B""A、B这两件事""第一，A；第二，B"。
+   按逗号、顿号、分号、以及、还有、另外、然后分开；"和"不拆（"听力和口语练习"多半是一件），除非说了"这两件事"而按标点分出来的不够数。
+   只有时长（"大概1小时"）或只有数量（"30页"）的一段算前一件的。开头的"的事、的有、是、这几件事："和"第一，"这类去掉（chLead）。 */
+const CH_LEAD=/^(的|这些|以下|下面|这|那)?\s*((?:[几一两二三四五六七八九十]|\d+)\s*(?:件|个|样|项))?\s*(事情?|事儿|东西|任务|安排|计划)?\s*(有|是|包括|如下|就是|主要是|分别是)?\s*([:：，,。；;])?\s*/;
+function chLead(x){x=String(x||'');for(let n=0;n<5;n++){const m=CH_LEAD.exec(x);if(m&&m[0]&&(m[1]==='的'||(m[1]||m[2])&&(m[3]||m[4]||m[5])||m[3]&&(m[4]||m[5]))){x=x.slice(m[0].length);continue}
+  const y=x.replace(/^\s*(?:是|如下|以下)\s*[:：，,]?\s*/,'').replace(/^第\s*[一二三四五六七八九十]\s*(?:件事?|个|条|项)?\s*(?:是|就是)\s*/,'').replace(/^(?:第\s*[一二三四五六七八九十]\s*(?:件事?|个|条|项)?|首先|其次|再就是|最后)\s*(?:[:：，,]\s*|$)/,'').replace(/^(?:首先|其次|再就是|最后)\s*(?:是|就是)\s*/,'');if(y===x)break;x=y}return x.trim()}
+function chTkList(x){x=chLead(chTrim(x));let want=0;
+ x=x.replace(/\s*(?:(?:这|那)\s*([几两二三四五六七八九十]|\d+)\s*(?:件|个|样|项)\s*(?:事情?|事儿|东西|任务)?|([几两二三四五六七八九十]|\d+)\s*(?:件|个|样|项)\s*(?:事情?|事儿|东西|任务))\s*$/,(_,a,b)=>{want=cnInt(a||b)||0;return''}).replace(/\s*(?:等等?|之类的?|(?:就)?这些(?:事情?)?|就这样)\s*$/,'');
+ let P=x.split(/[、，,；;。\n]|以及|还有|另外|然后|再加上/).map(chTrim).filter(Boolean);if(want>P.length)P=[].concat(...P.map(p=>p.split(/和|跟|与/))).map(chTrim).filter(Boolean);
+ const out=[];P.forEach(p=>{p=chLead(p);if(!p||/^(?:和|等等?|就这些|这些|没了|就这样)$/.test(p))return;const L=out[out.length-1];
+  if(L){const d=chDur(p);if(d.min&&!chTrim(d.rest.replace(/大概|大约|预计|估计|左右|差不多|约|要|用|花|得/g,''))){L.min=d.min;return}const q=chQty(p);if(q&&!chTrim(p.replace(q.s,''))){L.t+=' '+p;return}}
+  out.push({t:p,min:0})});return out}
+/* 加完任务的回复卡：放进想做的、必做还有空格，就给"放进必做"按钮（一件一个，最多 3 个）；点了挪过去，剩下的按钮接着给 */
+function chMustOpts(k,ids,named){const d=S.days[k];if(!d)return undefined;const W=ids.filter(id=>(d.want||[]).some(x=>x.tid===id)),free=d.three.filter(x=>!x.t||!x.t.trim()).length;if(!W.length||!free)return undefined;
+ const nm=id=>{const s=String((taskById(id)||{}).t||'');return s.length>10?s.slice(0,9)+'…':s},ok=id=>()=>{const d=S.days[k];return!!d&&(d.want||[]).some(x=>x.tid===id)&&d.three.some(x=>!x.t||!x.t.trim())};
+ if(W.length===1&&ids.length===1&&!named)return[{l:EN?'Make it must-do':'放进必做',f:()=>chMvBtn(k,W[0],ids),ok:ok(W[0])}];
+ return W.slice(0,3).map(id=>({l:EN?`"${nm(id)}" → must-do`:`「${nm(id)}」放必做`,f:()=>chMvBtn(k,id,ids),ok:ok(id)}))}
+/* 必做满了：问放第几条（pk(n)），或者放想做（pw） */
+function chFullAsk(k,pk,pw){const d=S.days[k],tm=k!==today();return{txt:EN?`${tm?'Tomorrow':'Today'}'s must-do is full (${d.three.map((x,i)=>`${i+1}. ${esc(x.t)}`).join(', ')}). Which spot? The one there moves down; #3 goes to the top of could-do.`:`${tm?'明天':'今天'}的必做满了（${d.three.map((x,i)=>`${i+1} ${esc(x.t)}`).join('、')}）。放第几条？原来那条往下挪，第 3 条挪到想做最前面。`,html:true,
+ opts:[...[1,2,3].map(n=>({l:EN?`#${n}`:`第 ${n} 条`,f:()=>pk(n)})),{l:EN?'Could-do instead':'放想做',f:pw}]}}
+async function chMvBtn(k,id,ids){const r=await chMvDo([{tid:id}],{day:k,lst:'must',pos:0});if(r&&r.undo){const o=chMustOpts(k,ids.filter(x=>x!==id),true);if(o)r.opts=o}return r}
+/* ---- 挪任务 ----
+   "把X放到今天必做第一条""X改成必做""把它挪到明天""这些都放必做""把想做第一条放到必做""放到总任务栏"。
+   X = 名字（今天、明天的必做/想做和总任务栏里没做完的，字对不上按读音）、"必做/想做第N条"，或"上面/刚才/这个/它/这些"= CHT.lastT
+   （上一条回复加的或挪的任务；App 重开后不记得，就用今天最后新建的那件）。说"这个"而上一条有几件，就问是哪件（带"都放"）。
+   只说"明天/今天"不说必做想做 = 原来在必做还放必做，原来在想做或总任务栏放想做。
+   必做第 N 条有东西：插进去，原来的往下挪，第 3 条挤到想做最前面（mustIns）；没说第几条又满了就问放第几条。
+   "是/当/算"这种弱的说法（"背单词是必做"）只在认出了任务时才算；没有"把"、名字也没认出、又不是放进必做/想做，就交给后面的规则。 */
+const CH_MV=new RegExp('^(?:我要|我想|我|你)?\\s*(?:请|帮我|给我)?\\s*(把|将)?\\s*(.*?)\\s*(?:也|都|全都|全部|统统)?\\s*(?:给我|帮我)?\\s*((?:放|挪|移|搬|改|换|调|拿|加|排|变|设|拖|丢|弄|当|算|是)(?:到|在|进|去|成|为|回|入)?(?:去|到)?)\\s*(今天|今日|明天)?\\s*(?:的)?\\s*(必做|想做|总任务栏|任务栏|任务池)?\\s*(?:里面?|中|那里|那儿|那边)?\\s*(?:的)?\\s*(?:第\\s*([1-3一二三])\\s*(?:条|个|件|项|位|格)?|([1-3一二三])\\s*(?:条|个|件|项|位|格)?|(最前面?|最上面?|最开始|开头|第一位))?\\s*(?:吧|去|了|啊|呀|哦|好了|就行)?$');
+const CH_PRON=/上面|上边|刚才|刚刚|前面|我说的|说的|刚加的|这个|那个|这件|那件|这条|那条|这一[条件个]|这些|那些|它们|它|这两件?|那两件?|这几件?|那几件?|上一条/,CH_PRON_G=new RegExp(CH_PRON.source,'g');
+const chMvKey=l=>l.tid?{tid:l.tid}:{x:l.x};
+function chMvScore(q,n){q=String(q||'').replace(/\s+/g,'').toLowerCase();n=String(n||'').replace(/\s+/g,'').toLowerCase();if(!q||!n)return 0;if(q===n)return 100;if(n.length>=2&&q.includes(n))return 50+n.length;if(q.length>=2&&n.includes(q))return 40+q.length;if(pyIn(q,n))return 15+n.length;if(q.length>=2&&pyIn(n,q))return 10+q.length;return 0}
+/* 今天、明天的必做/想做（all = 打了勾的也算）+ 总任务栏里没做完、也不在这两天格子里的 */
+function chMvLoc(all){const k0=today(),k1=addDays(k0,1),L=[],seen=new Set();[k0,k1].forEach(k=>{const d=S.days[k];if(!d)return;d.three.forEach(x=>{if(x.t&&x.t.trim()&&(all||!x.done))L.push({k,src:'must',x,tid:x.tid||'',t:x.t.trim()})});(d.want||[]).forEach(x=>{if(x.t&&x.t.trim()&&(all||!x.done))L.push({k,src:'want',x,tid:x.tid||'',t:x.t.trim()})})});
+ L.forEach(l=>{if(l.tid)seen.add(l.tid)});S.tasks.items.forEach(t=>{if(!t.done&&!seen.has(t.id))L.push({k:'',src:'pool',tid:t.id,t:t.t,task:t})});return L}
+/* 找 X 说的是哪件：{keys} 找到了 / {amb} 有几件一样像 / {q} 没找到（q = 去掉代词以后的名字） */
+function chMvFind(X,s){const k0=today(),k1=addDays(k0,1);let m;
+ if(m=/^(今天|明天)?\s*的?\s*(必做|想做)\s*(?:里面?|中)?\s*的?\s*(?:第\s*)?([1-9一二三四五六七八九])\s*(?:条|个|件|项)?$/.exec(X)){const d=S.days[m[1]==='明天'?k1:k0],x=d&&(m[2]==='必做'?d.three:d.want)[cnInt(m[3])-1];return x&&x.t&&x.t.trim()?{keys:[x.tid?{tid:x.tid}:{x}]}:{q:''}}
+ const q=X.replace(/(?:今天|明天)?的?(?:必做|想做|总任务栏|任务栏)(?:里面?|中)?的?/g,' ').replace(CH_PRON_G,' ').replace(/^[\s的我了都也]+|[\s的我了都也]+$/g,'').replace(/\s+/g,'');
+ if(q.length>=2){let best=0,hit=[];chMvLoc(false).forEach(l=>{const v=Math.max(chMvScore(q,l.t),chMvScore(X,l.t));if(!v)return;const sc=v+(l.k===k0?2:l.src==='pool'?1:0);if(sc>best){best=sc;hit=[l]}else if(sc===best&&!hit.some(h=>h.tid&&h.tid===l.tid))hit.push(l)});
+  if(hit.length===1)return{keys:[chMvKey(hit[0])]};if(hit.length)return{amb:hit.slice(0,6)}}
+ if(q.length<2||CH_PRON.test(X)){const A=chMvLoc(true);let locs=((CHT.lastT&&CHT.lastT.ids)||[]).map(id=>A.find(l=>l.tid===id)).filter(Boolean);
+  if(!locs.length){const t0=dayStart(k0),c=chMvLoc(false).map(l=>[l,(taskById(l.tid)||{}).ct||0]).filter(a=>a[1]>=t0).sort((a,b)=>b[1]-a[1]);if(c.length)locs=[c[0][0]]}
+  if(locs.length){const one=/这个|那个|这件|那件|这条|那条|这一[条件个]|它(?!们)/.test(X)&&!/这些|那些|它们|这两|那两|这几|那几|都|全部|全都|统统/.test(s);return one&&locs.length>1?{amb:locs}:{keys:locs.map(chMvKey)}}}
+ return{q}}
+async function chMove(s){const m=CH_MV.exec(s);if(!m||!(m[4]||m[5]))return null;
+ const k0=today(),k1=addDays(k0,1);await loadDay(k0);await loadDay(k1).catch(()=>{});
+ const o={day:m[4]==='明天'?k1:m[4]?k0:null,lst:m[5]==='必做'?'must':m[5]==='想做'?'want':m[5]?'pool':'',pos:m[6]||m[7]?cnInt(m[6]||m[7]):m[8]?1:0};
+ const X=chTrim(m[2]||''),weak=/^[当算是]/.test(m[3]),pron=!X||CH_PRON.test(X),r=chMvFind(X,s),nm=t=>t.length>14?t.slice(0,13)+'…':t;
+ if(r.keys)return chMvDo(r.keys,o);
+ if(r.amb)return{txt:EN?'Which one?':'是哪件？',opts:[...r.amb.map(l=>({l:nm(l.t),f:()=>chMvDo([chMvKey(l)],o)})),{l:EN?'All of them':'都放',f:()=>chMvDo(r.amb.map(chMvKey),o)}]};
+ const toList=o.lst==='must'||o.lst==='want';if(!toList&&(weak||!m[1]&&!pron))return null;
+ const opts=chMvLoc(false).filter(l=>l.k!==k1).slice(0,6).map(l=>({l:nm(l.t),f:()=>chMvDo([chMvKey(l)],o)})),newOk=!pron&&toList&&r.q&&r.q.length>=2;
+ const dk=o.day||k0,mk=(dst,idx)=>chTasks(dk===k1?'明天':'今天',[{t:r.q,dst,idx,min:0}]);
+ if(newOk)opts.unshift({l:EN?`New task "${nm(r.q)}"`:`新建「${nm(r.q)}」`,f:()=>{const d=S.days[dk];return o.lst==='must'&&!o.pos&&d&&!d.three.some(x=>!x.t||!x.t.trim())?chFullAsk(dk,x=>mk('must',x),()=>mk('want',0)):mk(o.lst,o.pos)}});
+ if(!opts.length)return{txt:EN?'There are no unfinished tasks to move.':'现在没有没做完的任务可以挪。'};
+ return{txt:newOk?(EN?`There's no task called "${r.q}". Make a new one, or move one of these?`:`没找到「${r.q}」这件任务。新建一个，还是挪下面哪件？`):(EN?'Which task?':'是哪件？'),opts}}
+async function chMvDo(keys,o){const k0=today(),k1=addDays(k0,1);await loadDay(k0);await loadDay(k1).catch(()=>{});
+ const A=chMvLoc(true),locs=[];keys.forEach(y=>{const l=y.tid?A.find(l=>l.tid===y.tid):A.find(l=>l.x===y.x);if(l&&!locs.includes(l))locs.push(l)});
+ if(!locs.length)return{txt:EN?"Couldn't find that task any more.":'没找到这件任务（可能已经删掉或撤销了）。'};
+ const dn=k=>k===k1?(EN?'tomorrow':'明天'):(EN?'today':'今天'),E=x=>!x||!x.t||!x.t.trim();
+ const P=locs.map(l=>{const lst=o.lst||(l.src==='pool'?'want':l.src);return{l,lst,k:lst==='pool'?'':(o.day||l.k||k0)}});
+ const same=P.filter(p=>!o.pos&&p.l.src===p.lst&&p.l.k===p.k),go=P.filter(p=>!same.includes(p));
+ const at=p=>p.lst==='pool'?(EN?'the task bar':'总任务栏'):p.lst==='must'?(EN?`${dn(p.k)}'s must-do #${S.days[p.k].three.indexOf(p.l.x)+1}`:`${dn(p.k)}必做 ${S.days[p.k].three.indexOf(p.l.x)+1}`):(EN?`${dn(p.k)}'s could-do`:`${dn(p.k)}想做`);
+ const sameTxt=same.map(p=>EN?`"${esc(p.l.t)}" is already in ${at(p)}.`:`「${esc(p.l.t)}」已经在${at(p)}了。`);
+ if(!go.length)return{txt:sameTxt.join('<br>'),html:true};
+ if(!o.pos)for(const k of[k0,k1]){const n=go.filter(p=>p.lst==='must'&&p.k===k).length;if(!n)continue;const d=S.days[k],free=d.three.filter(E).length+go.filter(p=>p.l.src==='must'&&p.l.k===k).length;
+  if(n>free)return chFullAsk(k,x=>chMvDo(keys,Object.assign({},o,{pos:x})),()=>chMvDo(keys,Object.assign({},o,{lst:'want',pos:0})))}
+ const u=chSnap({days:[k0,k1].filter(k=>S.days[k]),tasks:true}),touch=new Set();
+ go.forEach(p=>{const l=p.l;if(l.src==='pool'){const t=l.task;p.it={t:t.t,est:+t.est||0,sub:t.sub||'',done:false,tid:t.id};return}if(!l.x.tid)linkTask(l.x);p.it=Object.assign({},l.x);delete p.it.id;delete p.it.moved});
+ go.forEach(p=>{const l=p.l;if(l.src==='pool')return;const d=S.days[l.k];touch.add(l.k);if(l.src==='must'){const i=d.three.indexOf(l.x);if(i>=0)d.three[i]={t:'',est:0,done:false}}else{const i=d.want.indexOf(l.x);if(i>=0)d.want.splice(i,1)}});
+ const lines=[],notes=[],J={};
+ go.forEach(p=>{const it=p.it,nm=esc(it.t);if(p.lst==='pool'){lines.push(`${nm} → ${EN?'task bar':'总任务栏'}`);return}
+  const d=S.days[p.k],j=J[p.k+p.lst]||0;J[p.k+p.lst]=j+1;touch.add(p.k);
+  if(p.lst==='must'){const i=o.pos?o.pos-1+j:d.three.findIndex(E);
+   if(i<0||i>2){d.want.unshift(Object.assign({id:uid()},it));lines.push(EN?`${nm} → ${dn(p.k)}'s could-do (must-do only has 3)`:`${nm} → ${dn(p.k)}想做（必做只有 3 条）`);return}
+   const out=mustIns(d,i,it);lines.push(EN?`${nm} → ${dn(p.k)}'s must-do #${i+1}`:`${nm} → ${dn(p.k)}必做 ${i+1}`);if(out)notes.push(EN?`"${esc(out.t)}" moved to the top of ${dn(p.k)}'s could-do.`:`原来的「${esc(out.t)}」挪到了${dn(p.k)}想做最前面。`);return}
+  const i=o.pos?Math.min(o.pos-1+j,d.want.length):d.want.length;d.want.splice(i,0,Object.assign({id:uid()},it));lines.push(EN?`${nm} → ${dn(p.k)}'s could-do${o.pos?` #${i+1}`:''}`:`${nm} → ${dn(p.k)}想做${o.pos?` 第 ${i+1} 条`:''}`)});
+ touch.forEach(k=>saveDay(k));saveTasks();
+ CHT.lastT={ids:go.map(p=>p.it.tid).filter(Boolean)};const f=go[0],tid=f.it.tid;
+ return{txt:'✓ '+lines.join('<br>')+(notes.length?'<br>'+notes.join('<br>'):'')+(sameTxt.length?'<br>'+sameTxt.join('<br>'):''),html:true,undo:u,link:f.k===k1?['review',EN?'See tomorrow':'去明天计划',()=>{S.ui.revTab='tm'},()=>tkEl(tid)]:lkTask({id:tid})}}
 function chProj(rest){rest=chNorm(rest);let link='';rest=rest.replace(/(?:关联|连到|连上|针对|挂到|挂在|关于)\s*([^\s，,。]+)/,(_,a)=>{link=a;return' '});
  const dt=chDate(rest);if(dt)rest=dt.rest;const name=chTrim(rest.replace(/截止(?:日期?)?|之前|为止|到期|ddl|deadline|叫做?|名字是|前$/gi,' '));
  if(!name)return{txt:'项目叫什么？比如"新项目 期末复习 12月20号截止"'};if(pjOn().length>=PJ_MAX)return{txt:`同时最多追踪 ${PJ_MAX} 个项目，先完成或放弃一个吧`};
@@ -4539,6 +4622,9 @@ function chEn(raw){let s=String(raw||'').trim();if(!s||CJK1.test(s)||!/[a-z]/i.t
  if(m=/^(今天|明天)?\s*,?\s*(?:i(?:'ll| will| want to| wanna|'m going to| am going to| plan to| need to)\s+do|to ?do|plan)\s*:?\s*(.+?)\s*(?:;|\.|,?\s*where|,?\s*with)\s*(.+\bis\s+(?:a\s+)?(?:must|could|want).*)$/i.exec(s)){
   const cl=m[3].split(/\s*[,;]\s*/).map(c=>c.replace(/\s+is\s+(?:a\s+)?must[- ]?do\s*#?\s*([1-3])?/i,(_,n)=>'是必做'+(n||'')).replace(/\s+is\s+(?:a\s+)?(?:could|want)[- ]?(?:to[- ])?do/i,'是想做')).join('，');
   return`${m[1]||'今天'}要做 ${m[2].split(/\s*(?:,|\band\b)\s*/).filter(Boolean).join('、')} 其中 ${cl}`}
+ {const PR=x=>/^(?:it|that|this|that one|this one|that task|this task)$/i.test(x.trim())?'这个':/^(?:them|these|those|all of them|both|both of them|all|these tasks|those tasks)$/i.test(x.trim())?'这些':x;
+  if(m=/^(?:please\s+)?(?:move|put|switch|shift)\s+(.+?)\s+(?:to|into|in|onto|on)\s+(?:the\s+|my\s+)?(今天|明天)?\s*(?:'s\s+)?(?:(must[- ]?dos?|could[- ]?dos?|want[- ]?to[- ]?dos?|task ?bar|tasks|pool)\s*(?:list\s*)?)?(?:(?:#|no\.?\s*|number\s*)?([1-3])|(?:at\s+)?(?:the\s+)?(top|first|front))?$/i.exec(s)){if(m[2]||m[3])return`把${PR(m[1])}放到${m[2]||''}${m[3]?(/^must/i.test(m[3])?'必做':/^(?:could|want)/i.test(m[3])?'想做':'总任务栏'):''}${m[4]||(m[5]?'1':'')}`}
+  if(m=/^make\s+(.+?)\s+(?:a\s+|my\s+|the\s+)?(?:(今天|明天)\s*(?:'s\s+)?)?(must[- ]?do|could[- ]?do)\s*(?:#?\s*([1-3]))?$/i.exec(s))return`把${PR(m[1])}放到${m[2]||''}${/^must/i.test(m[3])?'必做':'想做'}${m[4]||''}`}
  if(m=/^(?:(今天|明天)\s*)?(must[- ]?dos?|could[- ]?dos?|want to do|to[- ]?dos?)\s*(?:(今天|明天)\s*)?(?:#?([1-3])\s+)?:?\s*(.+)$/i.exec(s))return`${m[1]||m[3]||'今天'}${/^must/i.test(m[2])?'必做':'想做'}${m[4]||''} ${m[5].split(/\s*[;,]\s*/).join('；')}`;
  if(m=/^(今天|明天)\s*,?\s*(?:i\s+)?(want to|wanna|could|might|would like to|should|need to|have to|must)\s+(?:do\s+)?(.+)$/i.exec(s))return`${m[1]}${/need|have|must/i.test(m[2])?'必做':'想做'} ${m[3]}`;
  if(m=/^(?:add\s+(?:a\s+)?|new\s+)?task\s*:?\s+(.+)$/i.exec(s)||/^add\s+(.+?)\s+to\s+(?:the\s+|my\s+)?(?:task ?bar|tasks|list|to-?do list)$/i.exec(s))return'任务 '+m[1];
@@ -4567,8 +4653,9 @@ async function chRun(raw){const s=chNorm(chClean(chEn(raw)));if(!s)return null;l
  if(/^(?:早上好|早安|早|带我排今天|排(?:一下)?今天|今天(?:要)?(?:怎么排|做什么|干什么|干啥|有什么安排))(?:吧|呀|啊)?$/.test(s)){const r=await chFlow('am');if(r)return r}
  if(/^(撤销|撤回|取消|刚才那个不要了?)$/.test(s)){const i=CHT.msgs.map(x=>!!(x.undo&&!x.undone)).lastIndexOf(true);if(i<0)return{txt:'没有能撤销的'};chUndo(i);return{txt:'撤销了上一条'}}
  if(m=/^(?:我)?(今天|明天)?\s*(?:要做|想做|打算做|计划做|要)\s*(.+?)\s*[，,。；;]?\s*其中\s*(.+)$/.exec(s))return chMulti(m[1],m[2],m[3]);
- if(m=/^(?:我)?(今天|明天)?\s*(?:的)?\s*(必做|想做|要做)\s*(?:第?\s*([1-3一二三])(?=[\s:：，,]))?\s*[:：]?\s*(.+)$/.exec(s)){const dst=m[2]==='必做'?'must':'want',idx=m[3]?cnInt(m[3]):0;return chTasks(m[1]||'今天',m[4].split(/[、；;]/).map(chTrim).filter(Boolean).map((t,i)=>({t,dst,idx:i?0:idx,min:0})))}
- if(m=/^(?:加个?|记个?|新)?任务\s*[:：]?\s*(.+)$/.exec(s)){const u=chSnap({tasks:true}),t=chMkTask(m[1]);if(!t)return{txt:'任务叫什么？'};saveTasks();return{txt:'✓ 放进总任务栏：'+chTk(t),undo:u,link:lkTask(t,'去总任务栏看')}}
+ {const mv=await chMove(s);if(mv)return mv}
+ if(m=/^(?:我)?(今天|明天)?\s*(?:的)?\s*(必做|想做|要做)\s*(?:第?\s*([1-3一二三])\s*(?:条|个|件|项)?(?=[\s:：，,是]))?\s*[:：]?\s*(.+)$/.exec(s)){const dst=m[2]==='必做'?'must':'want',idx=m[3]?cnInt(m[3]):0;return chTasks(m[1]||'今天',chTkList(m[4]).map((x,i)=>({t:x.t,dst,idx:i?0:idx,min:x.min})))}
+ if(m=/^(?:加个?|记个?|新)?任务\s*[:：]?\s*(.+)$/.exec(s)){const u=chSnap({tasks:true}),t=chMkTask(m[1]);if(!t)return{txt:'任务叫什么？'};saveTasks();CHT.lastT={ids:[t.id]};return{txt:'✓ 放进总任务栏：'+chTk(t),undo:u,link:lkTask(t,'去总任务栏看')}}
  if(m=/^(?:我要|帮我)?(?:新建?|建一?个|开一?个|加一?个)\s*(?:新)?项目\s*[:：]?\s*(.*)$/.exec(s))return chProj(m[1]);
  {const hb=chHabit(s);if(hb)return hb}
  {const sc=chSch(s);if(sc)return sc}
@@ -4753,7 +4840,7 @@ function fAsk(txt,fn,opts){const F=CHT.flow,i=F&&F.i;return{txt,html:true,opts:[
 async function flowNext(pre){const F=CHT.flow;let r=null;while(F&&CHT.flow===F&&F.i<F.steps.length){r=await F.steps[F.i++]();if(r)break}
  if(!r){CHT.flow=null;r={txt:''}}else if(F&&CHT.flow===F&&F.i>=F.steps.length&&!r.pend&&!(r.opts||[]).some(o=>o.l!=='复制日报'))CHT.flow=null;if(pre)r=Object.assign({},r,{txt:pre+(r.txt?'<br><br>'+r.txt:''),html:true});if(!r.txt)r.txt='好。';return r}
 const fAck=(r,pre)=>flowNext(pre||(r&&r.txt?(r.html?r.txt:esc(r.txt)):'')).then(n=>Object.assign(n,r&&r.undo?{undo:r.undo}:{},r&&r.link?{link:r.link}:{}));
-const chList=s=>s.split(/[，,、；;。\n]|然后|还有|以及|和(?=[^\s]{2})/).map(chTrim).filter(Boolean).slice(0,6);
+const chList=s=>chLead(String(s||'').replace(/^(?:我)?\s*(?:今天|明天)?\s*(?:的)?\s*(?:必做|想做|要做|打算做|计划做)\s*/,'')).split(/[，,、；;。\n]|然后|还有|以及|和(?=[^\s]{2})/).map(chTrim).filter(Boolean).slice(0,6);
 async function chFlow(kind){const k=today();await loadDay(k);await loadDay(addDays(k,1)).catch(()=>{});await loadDay(addDays(k,-1)).catch(()=>{});const d=S.days[k];if(!d)return null;
  if(kind==='am')d.chatAm=1;else d.chatPm=1;saveDay(k);
  CHT.flow={kind,i:0,steps:kind==='am'?chAmSteps(k):chPmSteps(k)};syncChDot();return flowNext()}
@@ -4850,7 +4937,7 @@ function pyAt(q,n){q=String(q||'').replace(/\s+/g,'');n=String(n||'').replace(/\
 /* 两段字读音对上几个（给"是哪个？"排顺序） */
 const pySim=(a,b)=>{const A=pyOf(a),B=pyOf(b);let n=0;B.forEach(x=>{if(A.some(y=>y.some(z=>x.includes(z))))n++});return n};
 /* ---- 画面 ---- */
-const CH_EX=EN?['start math','must do today read 30 pages','tomorrow could do tidy notes','I got up at 7','I washed up','going to bed','stop the pomodoro','did math from 3pm to 5pm','spent 25 on lunch','math 6 hours this week','every Tue, Thu 2pm to 3:40pm calculus class, subway 40 min','new project final review due Dec 20 linked to math',"today I'll do vocab, read paper, run; vocab is must-do 1, 1 hour, read paper is could-do"]:['开始数学分析','今天必做 读书 30页','明天想做 整理笔记','我7点起床了','我洗漱好了','我要睡觉了','停止番茄钟','下午3点到5点做了数学','记一笔 午饭 25','这周数学 6 小时','每周二、四 下午2点到3点40 高数课 坐地铁40分钟','新项目 期末复习 12月20号截止 关联数学','我今天要做 背单词 读论文 跑步，其中背单词是必做1，1小时，读论文是想做','10分钟洗碗，30分钟打扫房间，10分钟洗车','刚才洗碗10分钟，打扫房间半小时，都做完了','洗碗做完了','读书读了 5 页','数分第三章做完了','今天打工有什么','日报'];
+const CH_EX=EN?['start math','must do today read 30 pages','tomorrow could do tidy notes','move vocab to must-do 1','I got up at 7','I washed up','going to bed','stop the pomodoro','did math from 3pm to 5pm','spent 25 on lunch','math 6 hours this week','every Tue, Thu 2pm to 3:40pm calculus class, subway 40 min','new project final review due Dec 20 linked to math',"today I'll do vocab, read paper, run; vocab is must-do 1, 1 hour, read paper is could-do"]:['开始数学分析','今天必做 读书 30页','明天想做 整理笔记','把背单词放到必做第一条','我7点起床了','我洗漱好了','我要睡觉了','停止番茄钟','下午3点到5点做了数学','记一笔 午饭 25','这周数学 6 小时','每周二、四 下午2点到3点40 高数课 坐地铁40分钟','新项目 期末复习 12月20号截止 关联数学','我今天要做 背单词 读论文 跑步，其中背单词是必做1，1小时，读论文是想做','10分钟洗碗，30分钟打扫房间，10分钟洗车','刚才洗碗10分钟，打扫房间半小时，都做完了','洗碗做完了','读书读了 5 页','数分第三章做完了','今天打工有什么','日报'];
 /* 这个钟点最可能说的三句（第一件没做完的必做用真名字） */
 function chEx3(){const h=LD(Date.now()).getHours();let st=EN?'start math':'开始数学分析';try{const m=(curDay().three||[]).find(x=>x&&x.t&&!x.done);if(m)st=(EN?'start ':'开始')+m.t}catch(e){}
  if(EN)return h>=4&&h<11?['I got up at 7',st,'must do today read 30 pages']:h>=11&&h<17?[st,'did math from 3pm to 5pm','spent 25 on lunch']:h>=17&&h<20?[st,'spent 30 on dinner','tomorrow could do tidy notes']:['I washed up','going to bed','tomorrow could do tidy notes'];
@@ -4868,7 +4955,7 @@ function chDraw(){const lg=$id('chlog');if(!lg)return;chDayLoad();const QQ=chQui
  const ex=`<div class="chex">${e3.map(C).join('')}${CHT.exAll?rest.map(C).join(''):`<button class="chip chmore" data-act="ch-exall">更多说法…</button>`}</div>`;
  const intro=CHT.msgs.length?'':`<div class="chm bot">想做什么，直接说一句${ph?'':'。点键盘上的 🎤 可以用说的'}。比如：${ex}</div>`;
  const B=(x,i)=>x.me?`<div class="chm me">${esc(x.txt)}</div>`:
-  `<div class="chm bot ${x.undone?'undone':''}">${x.html?x.txt:esc(x.txt)}${x.ex?ex:''}${x.opts&&!x.used?`<div class="row">${x.opts.map((o,j)=>`<button class="chip" data-act="ch-opt" data-i="${i}" data-j="${j}">${esc(o.l)}</button>`).join('')}</div>`:''}
+  `<div class="chm bot ${x.undone?'undone':''}">${x.html?x.txt:esc(x.txt)}${x.ex?ex:''}${x.opts&&!x.used&&x.opts.some(o=>!o.ok||o.ok())?`<div class="row">${x.opts.map((o,j)=>o.ok&&!o.ok()?'':`<button class="chip" data-act="ch-opt" data-i="${i}" data-j="${j}">${esc(o.l)}</button>`).join('')}</div>`:''}
   ${x.undo||chLinks(x).length?`<div class="row">${x.undone?'<span class="mut small">已撤销</span>':`${x.undo?`<button class="chip" data-act="ch-undo" data-i="${i}">撤销</button><button class="chip" data-act="ch-edit" data-i="${i}">改</button>`:''}${chLinks(x).map((l,j)=>`<button class="chip chgo" data-act="ch-go" data-i="${i}" data-j="${j}">${esc(l[1])} →</button>`).join('')}`}</div>`:''}</div>`;
  /* 手机：输入框在上面，最新的一问一答排在最上 */
  if(ph){const T=[];CHT.msgs.forEach((x,i)=>{if(x.me||x.nt||!T.length)T.push([]);T[T.length-1].push(B(x,i))});lg.innerHTML=intro+T.reverse().map(t=>`<div class="chturn">${t.join('')}</div>`).join('');lg.scrollTop=0}
